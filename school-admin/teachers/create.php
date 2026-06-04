@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once __DIR__ . '/../../Super admin/config/smtp.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
 
@@ -66,7 +67,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             $stmt->execute();
             
-            $_SESSION['success'] = "Teacher {$first_name} {$last_name} registered successfully!";
+            // Generate a random password
+            $raw_password = substr(str_shuffle('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*'), 0, 10);
+            $hashed_password = password_hash($raw_password, PASSWORD_DEFAULT);
+            $full_name = $first_name . ' ' . $last_name;
+            
+            // Create user account for login
+            if (!empty($email)) {
+                $userQuery = "INSERT INTO users (school_id, role, name, email, password, status) VALUES (:sid, 'teacher', :uname, :uemail, :upass, 'active')";
+                $userStmt = $conn->prepare($userQuery);
+                $userStmt->execute([
+                    ':sid' => $school_id,
+                    ':uname' => $full_name,
+                    ':uemail' => $email,
+                    ':upass' => $hashed_password
+                ]);
+                
+                // Send Email
+                $subject = "Welcome to ShalaHub - Your Teacher Account Details";
+                $emailBody = "
+                <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;'>
+                    <h2 style='color: #1f2937;'>Welcome, {$full_name}!</h2>
+                    <p style='color: #4b5563; line-height: 1.5;'>Your teacher account has been successfully created. You can use the following credentials to access the portal:</p>
+                    <div style='background-color: #f3f4f6; padding: 15px; border-radius: 6px; margin: 20px 0;'>
+                        <p style='margin: 0 0 10px 0;'><b>Login ID / Email:</b> {$email}</p>
+                        <p style='margin: 0;'><b>Password:</b> {$raw_password}</p>
+                    </div>
+                    <p style='color: #4b5563; line-height: 1.5;'>For security reasons, we strongly recommend changing your password after your first login.</p>
+                </div>";
+                
+                sendEmail($email, $subject, $emailBody);
+                $_SESSION['success'] = "Teacher {$full_name} registered! Credentials emailed to {$email}.";
+            } else {
+                $_SESSION['success'] = "Teacher {$full_name} registered! (No email provided for login credentials)";
+            }
+            
             echo "<script>window.location.href = 'index.php';</script>";
             exit;
         } catch (PDOException $e) {
