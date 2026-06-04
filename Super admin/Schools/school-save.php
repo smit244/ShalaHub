@@ -60,7 +60,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Commit transaction
         $conn->commit();
 
-        $_SESSION['success'] = "School '$school_name' created successfully! The School Admin password is: <b>$random_password</b> (Please note this down)";
+        // Send Email to School Admin
+        require_once __DIR__ . '/../config/smtp.php';
+        $subject = "Welcome to ShalaHub - Your School Account";
+        $emailBody = "
+            <html>
+            <body style='font-family: Arial, sans-serif; line-height: 1.6;'>
+                <h2>Welcome to ShalaHub, {$school_name}!</h2>
+                <p>Your school has been successfully registered on our portal.</p>
+                <p>You can login to your school admin panel using the credentials below:</p>
+                <div style='background: #f4f4f4; padding: 15px; border-radius: 5px; margin: 15px 0;'>
+                    <p style='margin:0;'><b>Login ID / Email:</b> {$email}</p>
+                    <p style='margin:0; margin-top:5px;'><b>Password:</b> {$random_password}</p>
+                </div>
+                <p>Please login and change your password immediately.</p>
+                <p>Regards,<br>ShalaHub Super Admin</p>
+            </body>
+            </html>
+        ";
+        
+        sendEmail($email, $subject, $emailBody);
+
+        $_SESSION['success'] = "School '$school_name' created successfully! Login credentials have been emailed to <b>$email</b>.";
         header("Location: index.php");
         exit;
 

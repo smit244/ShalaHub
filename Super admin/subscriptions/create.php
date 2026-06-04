@@ -17,6 +17,13 @@ try {
     if($stmt) $schools = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch(PDOException $e) {}
 
+// Fetch active plans for dropdown
+$activePlans = [];
+try {
+    $stmt = $conn->query("SELECT plan_name, monthly_price, yearly_price FROM plans WHERE status = 'active' ORDER BY monthly_price ASC");
+    if($stmt) $activePlans = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch(PDOException $e) {}
+
 $pageTitle = 'Add Subscription - ShalaHub';
 $page = 'subscriptions';
 $topbarTitle = 'Add Subscription';
@@ -63,9 +70,13 @@ require_once __DIR__ . '/../includes/topbar.php';
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Plan Name <span class="text-red-500">*</span></label>
                             <select name="plan_name" required class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none bg-white">
-                                <option value="Basic Plan">Basic Plan</option>
-                                <option value="Pro Plan">Pro Plan</option>
-                                <option value="Enterprise Plan">Enterprise Plan</option>
+                                <option value="">-- Choose a Plan --</option>
+                                <?php foreach($activePlans as $plan): ?>
+                                    <option value="<?php echo htmlspecialchars($plan['plan_name']); ?>">
+                                        <?php echo htmlspecialchars($plan['plan_name']); ?> 
+                                        (₹<?php echo $plan['monthly_price']; ?>/mo)
+                                    </option>
+                                <?php endforeach; ?>
                             </select>
                         </div>
 

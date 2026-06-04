@@ -17,10 +17,9 @@ $transactions = [];
 $totalRevenue = 0;
 
 try {
-    $query = "SELECT sub.*, sch.school_name, p.plan_name 
+    $query = "SELECT sub.*, sch.school_name 
               FROM subscriptions sub 
               LEFT JOIN schools sch ON sub.school_id = sch.id 
-              LEFT JOIN plans p ON sub.plan_id = p.id 
               WHERE sub.amount > 0 AND DATE(sub.created_at) >= :start_date AND DATE(sub.created_at) <= :end_date
               ORDER BY sub.created_at DESC";
     $stmt = $conn->prepare($query);

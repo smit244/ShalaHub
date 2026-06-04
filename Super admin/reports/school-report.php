@@ -13,10 +13,9 @@ $conn = $database->getConnection();
 $schools = [];
 
 try {
-    $query = "SELECT s.*, p.plan_name 
+    $query = "SELECT s.*, sub.plan_name 
               FROM schools s 
               LEFT JOIN subscriptions sub ON s.id = sub.school_id AND sub.status = 'active'
-              LEFT JOIN plans p ON sub.plan_id = p.id 
               ORDER BY s.created_at DESC";
     $stmt = $conn->query($query);
     if($stmt) {

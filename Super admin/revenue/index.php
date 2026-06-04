@@ -15,10 +15,9 @@ $totalRevenue = 0;
 
 try {
     // Fetch all subscription payments (assuming amount is stored in subscriptions)
-    $query = "SELECT sub.*, sch.school_name, p.plan_name 
+    $query = "SELECT sub.*, sch.school_name 
               FROM subscriptions sub 
               LEFT JOIN schools sch ON sub.school_id = sch.id 
-              LEFT JOIN plans p ON sub.plan_id = p.id 
               WHERE sub.amount > 0 
               ORDER BY sub.created_at DESC";
     $stmt = $conn->query($query);

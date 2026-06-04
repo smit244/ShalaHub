@@ -48,10 +48,9 @@ if ($type === 'schools') {
     $output = fopen('php://output', 'w');
     fputcsv($output, ['Transaction ID', 'School Name', 'Plan', 'Amount (INR)', 'Date']);
     
-    $query = "SELECT sub.id, sch.school_name, p.plan_name, sub.amount, sub.created_at 
+    $query = "SELECT sub.id, sch.school_name, sub.plan_name, sub.amount, sub.created_at 
               FROM subscriptions sub 
               LEFT JOIN schools sch ON sub.school_id = sch.id 
-              LEFT JOIN plans p ON sub.plan_id = p.id 
               WHERE sub.amount > 0 AND DATE(sub.created_at) >= :start_date AND DATE(sub.created_at) <= :end_date
               ORDER BY sub.created_at DESC";
               
