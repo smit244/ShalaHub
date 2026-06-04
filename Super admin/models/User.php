@@ -17,6 +17,9 @@ class User {
 
     // નવો યુઝર બનાવો (Registration)
     public function create($name, $email, $password) {
+        if ($this->conn === null) {
+            die("Database connection failed. Please check your database configuration.");
+        }
         $query = "INSERT INTO " . $this->table_name . " (name, email, password) VALUES (:name, :email, :password)";
         
         $stmt = $this->conn->prepare($query);
@@ -39,6 +42,9 @@ class User {
 
     // ઈમેલ પહેલેથી છે કે નહિ તે ચેક કરો
     public function emailExists($email) {
+        if ($this->conn === null) {
+            die("Database connection failed. Please check your database configuration.");
+        }
         $query = "SELECT id FROM " . $this->table_name . " WHERE email = ? LIMIT 0,1";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(1, $email);
@@ -48,6 +54,9 @@ class User {
 
     // લોગિન ચેક કરો
     public function authenticate($email, $password) {
+        if ($this->conn === null) {
+            die("Database connection failed. Please check your database configuration.");
+        }
         $query = "SELECT id, name, password FROM " . $this->table_name . " WHERE email = ? LIMIT 0,1";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(1, $email);
