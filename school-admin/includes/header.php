@@ -30,12 +30,12 @@ $base_url = (isset($base_url)) ? $base_url : '';
                     },
                     colors: {
                         brand: {
-                            50: '#f0fdfa',
-                            100: '#ccfbf1',
-                            500: '#14b8a6', // Teal as primary for school-admin
-                            600: '#0d9488',
-                            700: '#0f766e',
-                            900: '#134e4a',
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
                         }
                     }
                 }
@@ -50,10 +50,14 @@ $base_url = (isset($base_url)) ? $base_url : '';
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
-        .sidebar-item { transition: all 0.2s ease-in-out; }
-        .sidebar-active { background-color: rgba(255, 255, 255, 0.15); border-left: 4px solid #fff; }
-        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .sidebar-item { transition: all 0.2s ease; position: relative; color: #4b5563; }
+        .sidebar-item:hover { background-color: #f8fafc; color: #2563eb; }
+        .sidebar-active { background-color: #eff6ff !important; color: #2563eb !important; font-weight: 600; }
+        .sidebar-active::before { content: ''; position: absolute; left: -16px; top: 10%; height: 80%; width: 4px; background-color: #2563eb; border-radius: 0 4px 4px 0; }
+        
+        .glass-card { background: #ffffff; border: 1px solid #f1f5f9; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease; }
+        .glass-card:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
     </style>
 </head>
-<body class="flex h-screen overflow-hidden">
+<body class="flex h-screen overflow-hidden text-gray-800">
