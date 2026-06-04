@@ -63,7 +63,7 @@ class AuthController {
 
             sendEmail($email, $subject, $message);
 
-            $_SESSION['success'] = "રજીસ્ટ્રેશન સફળ રહ્યું! લોકલ પર ઈમેલ બંધ હોવાથી તમારો પાસવર્ડ અહી છે: <b>$password</b>";
+            $_SESSION['success'] = "રજીસ્ટ્રેશન સફળ રહ્યું! તમને ઈમેલ મોકલવામાં આવ્યો છે. (પાસવર્ડ: <b>$password</b>)";
             header("Location: ../login.php");
         } else {
             $_SESSION['error'] = "રજીસ્ટ્રેશન માં ભૂલ આવી. કૃપા કરીને ફરી પ્રયાસ કરો.";

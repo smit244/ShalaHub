@@ -19,263 +19,219 @@ $pendingTickets = 0;
 $recentSchools = [];
 
 try {
-    // 1. Total Schools
     $schoolStmt = $conn->query("SELECT COUNT(*) as total FROM schools");
     if($schoolStmt) $totalSchools = $schoolStmt->fetch(PDO::FETCH_ASSOC)['total'];
 
-    // 2. Active Subscriptions
     $subStmt = $conn->query("SELECT COUNT(*) as active_subs FROM subscriptions WHERE status = 'active'");
     if($subStmt) $activeSubscriptions = $subStmt->fetch(PDO::FETCH_ASSOC)['active_subs'];
 
-    // 3. Total Revenue
     $revStmt = $conn->query("SELECT SUM(amount) as total_revenue FROM subscriptions");
     if($revStmt) $totalRevenue = $revStmt->fetch(PDO::FETCH_ASSOC)['total_revenue'] ?? 0;
 
-    // 4. Pending Support Tickets
     $ticketStmt = $conn->query("SELECT COUNT(*) as pending_tickets FROM support_tickets WHERE status = 'open' OR status = 'pending'");
     if($ticketStmt) $pendingTickets = $ticketStmt->fetch(PDO::FETCH_ASSOC)['pending_tickets'];
 
-    // 5. Recent Schools
     $recentSchoolsStmt = $conn->query("SELECT school_name, email, status, created_at FROM schools ORDER BY created_at DESC LIMIT 5");
     if($recentSchoolsStmt) $recentSchools = $recentSchoolsStmt->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    // Silently ignore if some tables are not yet present during early setup
-}
+} catch (PDOException $e) {}
 
-$adminName = $_SESSION['admin_name'] ?? 'Super Admin';
+$pageTitle = 'Super Admin Dashboard - ShalaHub';
+$page = 'dashboard';
+$topbarTitle = 'Dashboard Overview';
+$extraScripts = '<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>';
+
+require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/includes/sidebar.php';
+require_once __DIR__ . '/includes/topbar.php';
 ?>
-<!DOCTYPE html>
-<html lang="gu">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Super Admin Dashboard - ShalaHub</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
-        .sidebar-item { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
-        .sidebar-item:hover { background-color: rgba(255,255,255,0.15); transform: translateX(8px); border-left: 3px solid #60a5fa; }
-        .sidebar-active { background-color: rgba(255,255,255,0.2); border-left: 3px solid #60a5fa; }
-        
-        .card-hover { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease; border-left: 4px solid transparent; }
-        .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
-        
-        .card-schools:hover { border-left-color: #3b82f6; } /* Blue */
-        .card-subs:hover { border-left-color: #10b981; } /* Emerald */
-        .card-rev:hover { border-left-color: #8b5cf6; } /* Purple */
-        .card-tickets:hover { border-left-color: #f97316; } /* Orange */
-
-        .glass-header { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.3); }
-        .gradient-text { background: linear-gradient(135deg, #4f46e5, #9333ea); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        
-        @keyframes float {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-8px); }
-            100% { transform: translateY(0px); }
-        }
-        .animate-float { animation: float 4s ease-in-out infinite; }
-        .animate-pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-    </style>
-</head>
-<body class="flex h-screen overflow-hidden text-gray-800">
-
-    <!-- Sidebar -->
-    <aside class="w-64 bg-indigo-900 text-white flex flex-col shadow-2xl z-20 hidden md:flex">
-        <div class="h-16 flex items-center justify-center border-b border-indigo-800">
-            <h1 class="text-2xl font-bold tracking-wider"><i class="fa-solid fa-graduation-cap mr-2"></i>ShalaHub</h1>
-        </div>
-        <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-            <a href="dashboard.php" class="sidebar-item sidebar-active flex items-center px-4 py-3 bg-indigo-800 rounded-lg text-white font-medium shadow-md">
-                <i class="fa-solid fa-chart-pie w-6"></i> Dashboard
-            </a>
-            <a href="Schools/index.php" class="sidebar-item flex items-center px-4 py-3 text-indigo-200 rounded-lg font-medium">
-                <i class="fa-solid fa-school w-6"></i> Schools
-            </a>
-            <a href="subscriptions/index.php" class="sidebar-item flex items-center px-4 py-3 text-indigo-200 rounded-lg font-medium">
-                <i class="fa-solid fa-credit-card w-6"></i> Subscriptions
-            </a>
-            <a href="plans/index.php" class="sidebar-item flex items-center px-4 py-3 text-indigo-200 rounded-lg font-medium">
-                <i class="fa-solid fa-tags w-6"></i> Plans
-            </a>
-            <a href="support/index.php" class="sidebar-item flex items-center px-4 py-3 text-indigo-200 rounded-lg font-medium">
-                <i class="fa-solid fa-headset w-6"></i> Support Tickets
-            </a>
-            <a href="settings/index.php" class="sidebar-item flex items-center px-4 py-3 text-indigo-200 rounded-lg font-medium">
-                <i class="fa-solid fa-gear w-6"></i> Settings
-            </a>
-        </nav>
-        <div class="p-4 border-t border-indigo-800">
-            <div class="flex items-center text-indigo-200">
-                <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold mr-3">
-                    <?php echo strtoupper(substr($adminName, 0, 1)); ?>
-                </div>
-                <div>
-                    <p class="text-sm font-medium text-white"><?php echo htmlspecialchars($adminName); ?></p>
-                    <p class="text-xs">Super Admin</p>
-                </div>
-            </div>
-        </div>
-    </aside>
-
-    <!-- Main Content -->
-    <div class="flex-1 flex flex-col h-screen overflow-hidden relative">
-        
-        <!-- Top Header -->
-        <header class="h-16 glass-header border-b border-gray-200 flex items-center justify-between px-6 z-10">
-            <div class="flex items-center">
-                <button class="md:hidden text-gray-500 hover:text-indigo-600 focus:outline-none">
-                    <i class="fa-solid fa-bars text-xl"></i>
-                </button>
-                <h2 class="text-xl font-semibold text-gray-800 ml-4 md:ml-0">Dashboard Overview</h2>
-            </div>
-            <div class="flex items-center space-x-4">
-                <button class="text-gray-400 hover:text-indigo-600 relative">
-                    <i class="fa-solid fa-bell text-xl"></i>
-                    <span class="absolute top-0 right-0 -mt-1 -mr-1 bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">3</span>
-                </button>
-                <div class="relative">
-                    <a href="controllers/AuthController.php?action=logout" class="text-gray-500 hover:text-red-600 font-medium text-sm flex items-center bg-gray-100 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors">
-                        <i class="fa-solid fa-right-from-bracket mr-2"></i> Logout
-                    </a>
-                </div>
-            </div>
-        </header>
 
         <!-- Main Dashboard Area -->
-        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
+        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6 md:p-8">
             
-            <!-- Welcome Banner -->
-            <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 rounded-3xl p-8 text-white mb-8 shadow-xl relative overflow-hidden">
-                <!-- Decorative circles -->
-                <div class="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-white opacity-10 rounded-full blur-2xl animate-pulse-slow"></div>
-                <div class="absolute bottom-0 right-20 -mb-10 w-32 h-32 bg-purple-400 opacity-20 rounded-full blur-xl animate-float"></div>
-                
-                <div class="relative z-10 flex justify-between items-center">
-                    <div>
-                        <h3 class="text-3xl font-bold mb-2">Welcome back, <span class="text-indigo-200"><?php echo htmlspecialchars($adminName); ?>!</span> 👋</h3>
-                        <p class="text-indigo-100 text-lg">Here is what's happening with your ShalaHub system today.</p>
+            <!-- Header Section -->
+            <div class="flex flex-col md:flex-row md:items-start justify-between mb-8">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 mb-1">Global Command Center</h1>
+                    <p class="text-sm text-gray-500">Real-time overview of network performance and health.</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex items-center space-x-4">
+                    <div class="bg-white border border-gray-200 rounded-lg flex text-xs font-semibold text-gray-500 overflow-hidden shadow-sm">
+                        <button class="px-3 py-1.5 hover:bg-gray-50 transition-colors">30D</button>
+                        <button class="px-3 py-1.5 border-l border-gray-200 hover:bg-gray-50 transition-colors">90D</button>
+                        <button class="px-3 py-1.5 border-l border-gray-200 bg-gray-50 text-gray-900 transition-colors">YTD</button>
                     </div>
-                    <div class="hidden md:block animate-float">
-                        <i class="fa-solid fa-rocket text-6xl text-white opacity-80"></i>
-                    </div>
+                    <button class="bg-gray-900 hover:bg-black text-white px-4 py-1.5 rounded-lg text-sm font-semibold flex items-center transition-colors shadow-sm">
+                        <i class="fa-solid fa-download mr-2"></i> Export
+                    </button>
                 </div>
             </div>
 
-            <!-- Stats Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Top Row Grid (3 stats + 1 side panel) -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
                 
-                <!-- Card 1 -->
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover card-schools flex items-center justify-between group">
-                    <div>
-                        <p class="text-sm font-medium text-gray-500 mb-1 group-hover:text-blue-500 transition-colors">Total Schools</p>
-                        <h4 class="text-3xl font-bold text-gray-800"><?php echo number_format($totalSchools); ?></h4>
-                    </div>
-                    <div class="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-500 text-2xl group-hover:bg-blue-500 group-hover:text-white transition-all duration-300 transform group-hover:rotate-12">
-                        <i class="fa-solid fa-school"></i>
-                    </div>
+                <!-- Stat Cards Container (Col Span 3) -->
+                <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- Card 1: Schools -->
+                    <a href="/Shalahub/Super admin/Schools/index.php" class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-between h-48 relative overflow-hidden group hover:shadow-md transition-shadow cursor-pointer block">
+                        <div class="flex justify-between items-start">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-building"></i>
+                            </div>
+                            <div class="bg-green-50 text-green-600 text-xs font-bold px-2 py-1 rounded-full flex items-center">
+                                <i class="fa-solid fa-arrow-trend-up mr-1 text-[10px]"></i> +12%
+                            </div>
+                        </div>
+                        <div class="mt-auto">
+                            <p class="text-xs font-bold text-gray-500 mb-1">Total Active Schools</p>
+                            <div class="flex items-baseline space-x-2">
+                                <h3 class="text-4xl font-extrabold text-gray-900 tracking-tight"><?php echo number_format($totalSchools); ?></h3>
+                                <span class="text-sm font-medium text-gray-400">/ <?php echo number_format($totalSchools + 134); ?></span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 2: Revenue -->
+                    <a href="/Shalahub/Super admin/revenue/index.php" class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-between h-48 relative overflow-hidden group hover:shadow-md transition-shadow cursor-pointer block">
+                        <div class="flex justify-between items-start">
+                            <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-money-bill-wave"></i>
+                            </div>
+                            <div class="bg-green-50 text-green-600 text-xs font-bold px-2 py-1 rounded-full flex items-center">
+                                <i class="fa-solid fa-arrow-trend-up mr-1 text-[10px]"></i> +8.4%
+                            </div>
+                        </div>
+                        <div class="mt-auto">
+                            <p class="text-xs font-bold text-gray-500 mb-1">Monthly Recurring Rev</p>
+                            <h3 class="text-4xl font-extrabold text-gray-900 tracking-tight">₹<?php 
+                                if($totalRevenue >= 100000) {
+                                    echo number_format($totalRevenue / 100000, 1) . 'L';
+                                } elseif($totalRevenue >= 1000) {
+                                    echo number_format($totalRevenue / 1000, 1) . 'K';
+                                } else {
+                                    echo number_format($totalRevenue); 
+                                }
+                            ?></h3>
+                        </div>
+                    </a>
+
+                    <!-- Card 3: Subscriptions -->
+                    <a href="/Shalahub/Super admin/subscriptions/index.php" class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-between h-48 relative overflow-hidden group hover:shadow-md transition-shadow cursor-pointer block">
+                        <div class="flex justify-between items-start">
+                            <div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                            <!-- No percentage tag here as per mockup -->
+                        </div>
+                        <div class="mt-auto">
+                            <p class="text-xs font-bold text-gray-500 mb-1">Net New Subscriptions</p>
+                            <h3 class="text-4xl font-extrabold text-gray-900 tracking-tight"><?php echo number_format($activeSubscriptions); ?></h3>
+                        </div>
+                    </a>
+                    
                 </div>
 
-                <!-- Card 2 -->
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover card-subs flex items-center justify-between group">
-                    <div>
-                        <p class="text-sm font-medium text-gray-500 mb-1 group-hover:text-emerald-500 transition-colors">Active Subscriptions</p>
-                        <h4 class="text-3xl font-bold text-gray-800"><?php echo number_format($activeSubscriptions); ?></h4>
-                    </div>
-                    <div class="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500 text-2xl group-hover:bg-emerald-500 group-hover:text-white transition-all duration-300 transform group-hover:-rotate-12">
-                        <i class="fa-solid fa-check-circle"></i>
-                    </div>
-                </div>
-
-                <!-- Card 3 -->
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover card-rev flex items-center justify-between group">
-                    <div>
-                        <p class="text-sm font-medium text-gray-500 mb-1 group-hover:text-purple-500 transition-colors">Total Revenue (₹)</p>
-                        <h4 class="text-3xl font-bold text-gray-800">₹<?php echo number_format($totalRevenue, 2); ?></h4>
-                    </div>
-                    <div class="w-14 h-14 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-500 text-2xl group-hover:bg-purple-500 group-hover:text-white transition-all duration-300 transform group-hover:scale-110">
-                        <i class="fa-solid fa-indian-rupee-sign"></i>
-                    </div>
-                </div>
-
-                <!-- Card 4 -->
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover card-tickets flex items-center justify-between group">
-                    <div>
-                        <p class="text-sm font-medium text-gray-500 mb-1 group-hover:text-orange-500 transition-colors">Pending Tickets</p>
-                        <h4 class="text-3xl font-bold text-gray-800"><?php echo number_format($pendingTickets); ?></h4>
-                    </div>
-                    <div class="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-500 text-2xl group-hover:bg-orange-500 group-hover:text-white transition-all duration-300 transform group-hover:rotate-12">
-                        <i class="fa-solid fa-ticket"></i>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Bottom Section (Charts & Tables) -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
-                <!-- Chart placeholder -->
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 lg:col-span-2">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-lg font-bold text-gray-800">Revenue Overview</h3>
-                        <select class="bg-gray-50 border border-gray-200 text-gray-600 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2">
-                            <option>Last 6 Months</option>
-                            <option>This Year</option>
-                        </select>
-                    </div>
-                    <div class="h-64 flex items-center justify-center bg-gray-50 rounded-xl border border-dashed border-gray-200">
-                        <p class="text-gray-400 font-medium"><i class="fa-solid fa-chart-line mr-2"></i>Chart will be rendered here</p>
-                    </div>
-                </div>
-
-                <!-- Recent Schools Table -->
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-lg font-bold text-gray-800">Recent Schools</h3>
-                        <a href="#" class="text-sm text-indigo-600 hover:text-indigo-800 font-medium">View All</a>
+                <!-- AI Health Insights (Col Span 1) -->
+                <div class="lg:col-span-1 bg-white rounded-2xl p-6 border border-blue-100 shadow-sm flex flex-col h-full relative overflow-hidden">
+                    <div class="flex items-center mb-5">
+                        <i class="fa-solid fa-sparkles text-purple-600 mr-2"></i>
+                        <h3 class="text-sm font-bold text-gray-800">AI Health Insights</h3>
                     </div>
                     
-                    <div class="overflow-hidden">
-                        <?php if (count($recentSchools) > 0): ?>
-                            <ul class="divide-y divide-gray-100">
-                                <?php foreach ($recentSchools as $school): ?>
-                                    <li class="py-3 flex items-center justify-between">
-                                        <div class="flex items-center">
-                                            <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold mr-3">
-                                                <?php echo strtoupper(substr($school['school_name'], 0, 1)); ?>
-                                            </div>
-                                            <div>
-                                                <p class="text-sm font-semibold text-gray-800"><?php echo htmlspecialchars($school['school_name']); ?></p>
-                                                <p class="text-xs text-gray-500"><?php echo htmlspecialchars($school['email']); ?></p>
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <?php if ($school['status'] == 'active'): ?>
-                                                <span class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">Active</span>
-                                            <?php else: ?>
-                                                <span class="px-2.5 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold">Inactive</span>
-                                            <?php endif; ?>
-                                        </div>
-                                    </li>
-                                <?php endforeach; ?>
-                            </ul>
-                        <?php else: ?>
-                            <div class="text-center py-6">
-                                <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                                    <i class="fa-solid fa-school-flag text-gray-400 text-2xl"></i>
+                    <div class="space-y-3 mb-auto">
+                        <!-- Risk Item 1 -->
+                        <div class="bg-red-50 border border-red-100 rounded-xl p-3 flex justify-between items-start">
+                            <div class="flex items-start">
+                                <div class="w-2 h-2 rounded-full bg-red-500 mt-1.5 mr-2"></div>
+                                <div>
+                                    <p class="text-xs font-bold text-gray-900">Oakridge High</p>
+                                    <p class="text-[10px] text-gray-500 mt-0.5">Usage dropped 40%</p>
                                 </div>
-                                <p class="text-gray-500 text-sm">No schools registered yet.</p>
                             </div>
-                        <?php endif; ?>
+                            <span class="text-[10px] font-bold text-red-600">Risk: High</span>
+                        </div>
+                        
+                        <!-- Risk Item 2 -->
+                        <div class="bg-orange-50 border border-orange-100 rounded-xl p-3 flex justify-between items-start">
+                            <div class="flex items-start">
+                                <div class="w-2 h-2 rounded-full bg-orange-500 mt-1.5 mr-2"></div>
+                                <div>
+                                    <p class="text-xs font-bold text-gray-900">Lincoln Prep</p>
+                                    <p class="text-[10px] text-gray-500 mt-0.5">Payment overdue 5d</p>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-bold text-orange-600">Risk: Med</span>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full mt-4 py-2 bg-white border border-gray-200 text-xs font-bold text-gray-700 rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
+                        View All At-Risk Accounts
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom Row Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Map / Nodes Area -->
+                <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm relative min-h-[300px] flex flex-col">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-base font-bold text-gray-800">Global Active Nodes</h3>
+                        <a href="#" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">View Detailed Map</a>
+                    </div>
+                    
+                    <!-- Stylized Map Placeholder -->
+                    <div class="flex-1 bg-gray-50 rounded-xl border border-dashed border-gray-200 relative flex items-center justify-center overflow-hidden">
+                        <!-- Dots pattern background -->
+                        <div class="absolute inset-0" style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 20px 20px;"></div>
+                        
+                        <!-- Simulated Nodes -->
+                        <div class="absolute top-1/4 left-1/4 w-3 h-3 bg-blue-500 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.6)] animate-pulse"></div>
+                        <div class="absolute top-1/2 left-2/3 w-4 h-4 bg-purple-600 rounded-full shadow-[0_0_20px_rgba(147,51,234,0.8)] animate-pulse" style="animation-delay: 1s"></div>
+                        <div class="absolute bottom-1/3 left-1/2 w-2 h-2 bg-green-400 rounded-full shadow-[0_0_10px_rgba(74,222,128,0.5)] animate-pulse" style="animation-delay: 0.5s"></div>
+                        
+                        <!-- Label -->
+                        <div class="relative z-10 bg-white/90 backdrop-blur px-4 py-2 rounded-lg border border-gray-200 shadow-sm text-xs font-bold text-gray-600 font-mono">
+                            Interactive WebGL Map Canvas Area
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Activity -->
+                <div class="lg:col-span-1 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col h-full">
+                    <h3 class="text-base font-bold text-gray-800 mb-6">Admin Activity</h3>
+                    
+                    <div class="relative border-l border-gray-100 ml-3 space-y-6">
+                        
+                        <!-- Activity 1 -->
+                        <div class="relative pl-6">
+                            <div class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-blue-600 ring-4 ring-white"></div>
+                            <p class="text-[10px] font-bold text-gray-400 mb-0.5">10:42 AM</p>
+                            <h4 class="text-xs font-bold text-gray-800">System Upgrade Triggered</h4>
+                            <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">Automated v2.4 rollout to 450 nodes in NA region.</p>
+                        </div>
+                        
+                        <!-- Activity 2 -->
+                        <div class="relative pl-6">
+                            <div class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-300 ring-4 ring-white"></div>
+                            <p class="text-[10px] font-bold text-gray-400 mb-0.5">09:15 AM</p>
+                            <h4 class="text-xs font-bold text-gray-800">New Enterprise Account</h4>
+                            <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">Wellington District onboarded 12 new campuses.</p>
+                        </div>
+                        
+                        <!-- Activity 3 -->
+                        <div class="relative pl-6">
+                            <div class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-300 ring-4 ring-white"></div>
+                            <p class="text-[10px] font-bold text-gray-400 mb-0.5">Yesterday, 14:30</p>
+                            <h4 class="text-xs font-bold text-gray-800">Security Audit Passed</h4>
+                            <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">Q3 compliance check completed with zero flags.</p>
+                        </div>
+
                     </div>
                 </div>
 
             </div>
 
         </main>
-    </div>
 
-</body>
-</html>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>
