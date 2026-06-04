@@ -33,7 +33,13 @@ if ($conn) {
             <h1 class="text-2xl font-bold text-gray-900">Fees Directory</h1>
             <p class="text-sm text-gray-500 mt-1">Manage all fee structures in your school.</p>
         </div>
-        <div class="mt-4 md:mt-0 flex gap-3">
+        <div class="mt-4 md:mt-0 flex gap-3 flex-wrap">
+            <a href="receipts.php" class="bg-gray-100 text-gray-700 border border-gray-200 px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition-colors shadow-sm flex items-center">
+                <i class="fa-solid fa-receipt mr-2"></i> Receipts
+            </a>
+            <a href="due-fees.php" class="bg-rose-50 text-rose-600 border border-rose-100 px-4 py-2 rounded-lg font-medium hover:bg-rose-100 transition-colors shadow-sm flex items-center">
+                <i class="fa-solid fa-triangle-exclamation mr-2"></i> Due Fees
+            </a>
             <a href="fee-collection.php" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors shadow-sm flex items-center">
                 <i class="fa-solid fa-indian-rupee-sign mr-2"></i> Collect Fees
             </a>

@@ -1,0 +1,61 @@
+<?php
+session_start();
+require_once __DIR__ . '/../../Super admin/config/database.php';
+
+if (!isset($_SESSION['school_id'])) {
+    header("Location: ../../index.php");
+    exit();
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $class_id = $_POST['class_id'] ?? '';
+    $section_id = $_POST['section_id'] ?? '';
+    $subject_id = $_POST['subject_id'] ?? '';
+    $teacher_id = $_POST['teacher_id'] ?? '';
+    $day_name = $_POST['day_name'] ?? '';
+    $start_time = $_POST['start_time'] ?? '';
+    $end_time = $_POST['end_time'] ?? '';
+    
+    if (empty($class_id) || empty($section_id) || empty($subject_id) || empty($teacher_id) || empty($day_name) || empty($start_time) || empty($end_time)) {
+        $_SESSION['error'] = "All fields are required.";
+        header("Location: create.php");
+        exit();
+    }
+    
+    $database = new Database();
+    $conn = $database->getConnection();
+    
+    if ($conn) {
+        try {
+            $query = "INSERT INTO timetable (class_id, section_id, subject_id, teacher_id, day_name, start_time, end_time) 
+                      VALUES (:class_id, :section_id, :subject_id, :teacher_id, :day_name, :start_time, :end_time)";
+            $stmt = $conn->prepare($query);
+            $stmt->bindParam(':class_id', $class_id);
+            $stmt->bindParam(':section_id', $section_id);
+            $stmt->bindParam(':subject_id', $subject_id);
+            $stmt->bindParam(':teacher_id', $teacher_id);
+            $stmt->bindParam(':day_name', $day_name);
+            $stmt->bindParam(':start_time', $start_time);
+            $stmt->bindParam(':end_time', $end_time);
+            
+            if ($stmt->execute()) {
+                $_SESSION['success'] = "Schedule period added successfully!";
+                header("Location: index.php?class_id={$class_id}&section_id={$section_id}");
+                exit();
+            } else {
+                $_SESSION['error'] = "Failed to save period.";
+            }
+        } catch (PDOException $e) {
+            $_SESSION['error'] = "Database error: " . $e->getMessage();
+        }
+    } else {
+        $_SESSION['error'] = "Database connection failed.";
+    }
+    
+    header("Location: create.php");
+    exit();
+} else {
+    header("Location: index.php");
+    exit();
+}
+?>
