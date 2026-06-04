@@ -56,6 +56,11 @@
                 <span>Notifications</span>
             </a>
             
+            <a href="<?php echo $basePath; ?>backups/index.php" class="sidebar-item <?php echo ($currentPage == 'backups') ? 'sidebar-active' : ''; ?> flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors">
+                <i class="fa-solid fa-database w-6 text-lg <?php echo ($currentPage == 'backups') ? 'text-blue-600' : 'text-gray-400'; ?>"></i> 
+                <span>Backups</span>
+            </a>
+            
             <a href="<?php echo $basePath; ?>settings/index.php" class="sidebar-item <?php echo ($currentPage == 'settings') ? 'sidebar-active' : ''; ?> flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors">
                 <i class="fa-solid fa-gear w-6 text-lg <?php echo ($currentPage == 'settings') ? 'text-blue-600' : 'text-gray-400'; ?>"></i> 
                 <span>Settings</span>
