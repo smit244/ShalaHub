@@ -41,49 +41,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
-    <div class="max-w-3xl mx-auto">
+<main class="flex-1 overflow-x-hidden overflow-y-auto p-6 lg:p-8">
+    <div class="max-w-3xl mx-auto fade-up">
         
-        <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center justify-between mb-7">
             <div>
-                <a href="exam-list.php" class="text-sm text-blue-600 hover:underline mb-2 inline-block"><i class="fa-solid fa-arrow-left mr-1"></i> Back to Exams</a>
+                <a href="exam-list.php" class="text-xs font-semibold text-indigo-500 hover:text-indigo-700 transition-colors uppercase tracking-wider mb-2 inline-flex items-center"><i class="fa-solid fa-arrow-left mr-1"></i> Back to Exams</a>
                 <h1 class="text-2xl font-bold text-gray-900">Create New Exam</h1>
             </div>
         </div>
 
         <?php if (isset($error)): ?>
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm">
-                <?php echo htmlspecialchars($error); ?>
+            <div class="bg-rose-50 border border-rose-100 text-rose-700 p-4 mb-6 rounded-xl shadow-sm flex items-center">
+                <i class="fa-solid fa-circle-exclamation text-rose-500 mr-3 text-lg"></i>
+                <span class="font-medium text-sm"><?php echo htmlspecialchars($error); ?></span>
             </div>
         <?php endif; ?>
 
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="p-6 border-b border-gray-100 bg-gray-50">
-                <h3 class="font-bold text-gray-800"><i class="fa-solid fa-file-circle-plus text-blue-500 mr-2"></i> Exam Details</h3>
+        <div class="panel rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="px-6 py-5 border-b border-gray-100 bg-white flex items-center">
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 mr-3">
+                    <i class="fa-solid fa-file-circle-plus text-sm"></i>
+                </div>
+                <h3 class="font-bold text-gray-900">Exam Details</h3>
             </div>
             
             <form method="POST" action="" class="p-6">
                 <div class="mb-5">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Exam Name *</label>
-                    <input type="text" name="exam_name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Mid Term Examination 2023-24">
+                    <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Exam Name <span class="text-rose-500">*</span></label>
+                    <input type="text" name="exam_name" required class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-indigo-500 focus:border-indigo-500 transition-all form-input" placeholder="e.g. Mid Term Examination 2026-27">
                 </div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Start Date *</label>
-                        <input type="date" name="start_date" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Start Date <span class="text-rose-500">*</span></label>
+                        <input type="date" name="start_date" required class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-indigo-500 focus:border-indigo-500 transition-all form-input">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">End Date *</label>
-                        <input type="date" name="end_date" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">End Date <span class="text-rose-500">*</span></label>
+                        <input type="date" name="end_date" required class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-indigo-500 focus:border-indigo-500 transition-all form-input">
                     </div>
                 </div>
 
-                <div class="flex items-center justify-end border-t border-gray-100 pt-6 mt-2">
-                    <a href="exam-list.php" class="bg-white border border-gray-300 text-gray-700 px-6 py-2.5 rounded-lg font-medium hover:bg-gray-50 transition-colors mr-3">
+                <div class="flex items-center justify-end border-t border-gray-100 pt-6">
+                    <a href="exam-list.php" class="bg-white border border-gray-200 text-gray-600 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-colors mr-3">
                         Cancel
                     </a>
-                    <button type="submit" class="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-blue-700 transition-colors shadow-sm flex items-center">
+                    <button type="submit" class="bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-sm shadow-indigo-600/20 flex items-center">
                         <i class="fa-solid fa-check mr-2"></i> Save Exam
                     </button>
                 </div>
