@@ -9,11 +9,15 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
 
     <!-- Logo -->
     <div class="h-16 flex items-center px-5 border-b border-white/[0.06]">
-        <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center text-white mr-3">
-            <i class="fa-solid fa-graduation-cap text-xs"></i>
-        </div>
-        <div>
-            <h1 class="text-sm font-bold text-white leading-none tracking-tight">ShalaHub ERP</h1>
+        <?php if (!empty($_SESSION['school_logo'])): ?>
+            <img src="/Shalahub/uploads/logos/<?php echo htmlspecialchars($_SESSION['school_logo']); ?>" alt="Logo" class="w-8 h-8 rounded-lg object-contain bg-white mr-3">
+        <?php else: ?>
+            <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center text-white mr-3">
+                <i class="fa-solid fa-graduation-cap text-xs"></i>
+            </div>
+        <?php endif; ?>
+        <div class="overflow-hidden">
+            <h1 class="text-sm font-bold text-white leading-none tracking-tight truncate w-40" title="<?php echo htmlspecialchars($schoolName); ?>"><?php echo htmlspecialchars($schoolName); ?></h1>
             <p class="text-[9px] text-white/25 font-medium uppercase tracking-widest mt-0.5">School Admin</p>
         </div>
     </div>

@@ -13,6 +13,7 @@ $database = new Database();
 $conn = $database->getConnection();
 
 $student = null;
+$school = null;
 if ($conn) {
     try {
         $stmt = $conn->prepare("
@@ -25,11 +26,16 @@ if ($conn) {
         $stmt->bindParam(':sid', $school_id);
         $stmt->execute();
         $student = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        $schoolStmt = $conn->prepare("SELECT * FROM schools WHERE id = :sid");
+        $schoolStmt->bindParam(':sid', $school_id);
+        $schoolStmt->execute();
+        $school = $schoolStmt->fetch(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {}
 }
 
-if (!$student) {
-    die("Student not found.");
+if (!$student || !$school) {
+    die("Student or School not found.");
 }
 ?>
 <!DOCTYPE html>
@@ -59,11 +65,19 @@ if (!$student) {
     <div class="cert-container shadow-xl bg-white relative print-border border-4 border-red-900 p-8 flex flex-col bg-watermark">
         
         <!-- Header -->
-        <div class="text-center mb-6">
-            <h1 class="text-3xl font-bold text-red-900 uppercase tracking-widest mb-1">ShalaHub Academy</h1>
-            <p class="text-gray-700 text-sm font-semibold mb-1">AFFILIATED TO THE CENTRAL BOARD OF SECONDARY EDUCATION</p>
-            <p class="text-gray-600 text-xs">123 Education Hub, Knowledge City, State - 380001</p>
-            <p class="text-gray-600 text-xs">School Code: 12345 | Affiliation No: 987654</p>
+        <div class="text-center mb-6 flex items-center justify-between">
+            <div class="w-20 h-20 flex-shrink-0">
+                <?php if (!empty($school['logo'])): ?>
+                    <img src="../../uploads/logos/<?php echo htmlspecialchars($school['logo']); ?>" alt="Logo" class="w-full h-full object-contain">
+                <?php endif; ?>
+            </div>
+            <div class="flex-1 px-4">
+                <h1 class="text-3xl font-bold text-red-900 uppercase tracking-widest mb-1"><?php echo htmlspecialchars($school['school_name']); ?></h1>
+                <p class="text-gray-700 text-sm font-semibold mb-1">AFFILIATED TO THE CENTRAL BOARD OF SECONDARY EDUCATION</p>
+                <p class="text-gray-600 text-xs"><?php echo htmlspecialchars($school['address']); ?></p>
+                <p class="text-gray-600 text-xs">School Code: <?php echo htmlspecialchars($school['school_code']); ?></p>
+            </div>
+            <div class="w-20 h-20 flex-shrink-0"></div>
         </div>
 
         <div class="border-b-2 border-red-900 mb-6"></div>

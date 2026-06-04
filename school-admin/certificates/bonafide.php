@@ -13,6 +13,7 @@ $database = new Database();
 $conn = $database->getConnection();
 
 $student = null;
+$school = null;
 if ($conn) {
     try {
         $stmt = $conn->prepare("
@@ -25,11 +26,16 @@ if ($conn) {
         $stmt->bindParam(':sid', $school_id);
         $stmt->execute();
         $student = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        $schoolStmt = $conn->prepare("SELECT * FROM schools WHERE id = :sid");
+        $schoolStmt->bindParam(':sid', $school_id);
+        $schoolStmt->execute();
+        $school = $schoolStmt->fetch(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {}
 }
 
-if (!$student) {
-    die("Student not found.");
+if (!$student || !$school) {
+    die("Student or School not found.");
 }
 ?>
 <!DOCTYPE html>
@@ -58,10 +64,18 @@ if (!$student) {
     <div class="cert-container shadow-xl bg-white relative print-border border-[10px] border-blue-900 p-12 flex flex-col">
         
         <!-- Header -->
-        <div class="text-center mb-10 border-b-2 border-gray-300 pb-6">
-            <h1 class="text-4xl font-bold text-blue-900 uppercase tracking-wider mb-2">ShalaHub Academy</h1>
-            <p class="text-gray-600">123 Education Hub, Knowledge City, State - 380001</p>
-            <p class="text-gray-600">Email: info@shalahub.com | Phone: +91 9876543210</p>
+        <div class="text-center mb-10 border-b-2 border-gray-300 pb-6 flex items-center justify-between">
+            <div class="w-24 h-24 flex-shrink-0">
+                <?php if (!empty($school['logo'])): ?>
+                    <img src="../../uploads/logos/<?php echo htmlspecialchars($school['logo']); ?>" alt="Logo" class="w-full h-full object-contain">
+                <?php endif; ?>
+            </div>
+            <div class="flex-1 px-4">
+                <h1 class="text-4xl font-bold text-blue-900 uppercase tracking-wider mb-2"><?php echo htmlspecialchars($school['school_name']); ?></h1>
+                <p class="text-gray-600"><?php echo htmlspecialchars($school['address']); ?></p>
+                <p class="text-gray-600">Email: <?php echo htmlspecialchars($school['email'] ?: '-'); ?> | Phone: <?php echo htmlspecialchars($school['phone'] ?: '-'); ?></p>
+            </div>
+            <div class="w-24 h-24 flex-shrink-0"></div> <!-- Placeholder for balance -->
         </div>
 
         <!-- Title -->
