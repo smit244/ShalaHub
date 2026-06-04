@@ -1,6 +1,6 @@
 <?php
 $currentPage = isset($page) ? $page : 'dashboard';
-$basePath = (isset($base_url)) ? $base_url : '';
+$basePath = '/Shalahub/school-admin/';
 $adminName = $_SESSION['school_admin_name'] ?? 'Admin';
 $schoolName = $_SESSION['school_name'] ?? 'School';
 ?>
@@ -38,6 +38,21 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
 
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Academics</p>
 
+        <a href="<?php echo $basePath; ?>academic-years/index.php" class="nav-item <?php echo ($currentPage == 'academic-years') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-calendar-alt"></i>
+            <span>Academic Years</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>classes/index.php" class="nav-item <?php echo ($currentPage == 'classes') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-layer-group"></i>
+            <span>Classes & Sections</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>subjects/index.php" class="nav-item <?php echo ($currentPage == 'subjects') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-book"></i>
+            <span>Subjects</span>
+        </a>
+
         <a href="<?php echo $basePath; ?>students/index.php" class="nav-item <?php echo ($currentPage == 'students') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-users"></i>
             <span>Students</span>
@@ -48,14 +63,43 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Teachers</span>
         </a>
 
+        <a href="<?php echo $basePath; ?>timetable/index.php" class="nav-item <?php echo ($currentPage == 'timetable') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-clock"></i>
+            <span>Class Timetable</span>
+        </a>
+
         <a href="<?php echo $basePath; ?>attendance/student-attendance.php" class="nav-item <?php echo ($currentPage == 'attendance') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-clipboard-check"></i>
             <span>Attendance</span>
         </a>
 
-        <a href="<?php echo $basePath; ?>exams/exam-list.php" class="nav-item <?php echo ($currentPage == 'exams') ? 'active' : ''; ?>">
+        <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Learning</p>
+
+        <a href="<?php echo $basePath; ?>assignments/index.php" class="nav-item <?php echo ($currentPage == 'assignments') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-file-signature"></i>
+            <span>Assignments</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>homework/index.php" class="nav-item <?php echo ($currentPage == 'homework') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-book-open-reader"></i>
+            <span>Homework</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>study-materials/index.php" class="nav-item <?php echo ($currentPage == 'study-materials') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-folder-open"></i>
+            <span>Study Materials</span>
+        </a>
+
+        <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Exams & Results</p>
+
+        <a href="<?php echo $basePath; ?>exams/exam-list.php" class="nav-item <?php echo ($currentPage == 'exams' && strpos($_SERVER['PHP_SELF'], 'exam-subjects') === false) ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-file-pen"></i>
-            <span>Exams & Results</span>
+            <span>Exams List</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>exams/exam-subjects.php" class="nav-item <?php echo (strpos($_SERVER['PHP_SELF'], 'exam-subjects') !== false) ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-calendar-days"></i>
+            <span>Exam Timetable</span>
         </a>
 
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Administration</p>
@@ -65,9 +109,24 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Fees Collection</span>
         </a>
 
+        <a href="<?php echo $basePath; ?>certificates/index.php" class="nav-item <?php echo ($currentPage == 'certificates') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-certificate"></i>
+            <span>Certificates</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>reports/index.php" class="nav-item <?php echo ($currentPage == 'reports') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-chart-line"></i>
+            <span>Reports</span>
+        </a>
+
         <a href="<?php echo $basePath; ?>communication/notices.php" class="nav-item <?php echo ($currentPage == 'communication') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-bullhorn"></i>
             <span>Notices / Comms</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>school-profile/index.php" class="nav-item <?php echo ($currentPage == 'school-profile') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-school"></i>
+            <span>School Profile</span>
         </a>
 
         <a href="<?php echo $basePath; ?>settings/school-settings.php" class="nav-item <?php echo ($currentPage == 'settings') ? 'active' : ''; ?>">

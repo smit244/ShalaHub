@@ -1,6 +1,6 @@
 <?php
 $currentPage = isset($page) ? $page : 'dashboard';
-$basePath = (isset($base_url)) ? $base_url : '';
+$basePath = '/Shalahub/student/';
 $studentName = $_SESSION['student_name'] ?? 'Student';
 $schoolName = $_SESSION['school_name'] ?? 'School';
 ?>
