@@ -83,7 +83,7 @@ if ($conn) {
                 <tbody class="divide-y divide-gray-100">
                     <?php if (empty($classes)): ?>
                         <tr>
-                            <td colspan="3" class="p-8 text-center text-gray-500">
+                            <td colspan="4" class="p-8 text-center text-gray-500">
                                 <i class="fa-solid fa-layer-group text-4xl mb-3 text-gray-300"></i>
                                 <p>No classes found. Click 'Add Class' to get started.</p>
                             </td>
@@ -99,7 +99,10 @@ if ($conn) {
                                 </td>
                                 <td class="p-4 text-right">
                                     <div class="flex justify-end space-x-2">
-                                        <a href="edit.php?id=<?php echo $cls['id']; ?>" class="text-gray-400 hover:text-orange-500 transition-colors p-1" title="Edit">
+                                        <a href="subjects.php?class_id=<?php echo $cls['id']; ?>" class="bg-indigo-50 text-indigo-600 hover:bg-indigo-100 px-3 py-1 rounded text-xs font-medium transition-colors border border-indigo-100 flex items-center" title="Manage Subjects">
+                                            <i class="fa-solid fa-book mr-1.5"></i> Subjects
+                                        </a>
+                                        <a href="edit.php?id=<?php echo $cls['id']; ?>" class="text-gray-400 hover:text-orange-500 transition-colors p-1 ml-2" title="Edit">
                                             <i class="fa-regular fa-pen-to-square"></i>
                                         </a>
                                         <button onclick="confirmDelete(<?php echo $cls['id']; ?>)" class="text-gray-400 hover:text-red-600 transition-colors p-1" title="Delete">
