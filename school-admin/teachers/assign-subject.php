@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_subject'])) {
                 exit;
             }
         } catch (PDOException $e) {
-            $_SESSION['error'] = "Error assigning subject.";
+            $_SESSION['error'] = "Error assigning subject: " . $e->getMessage();
         }
     }
 }

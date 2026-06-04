@@ -105,7 +105,7 @@ if ($conn) {
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
         
         <!-- Total Students -->
-        <div class="glass-card rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center hover:shadow-md transition-shadow">
+        <a href="students/index.php" class="glass-card rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center hover:shadow-md transition-shadow block">
             <div class="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-2xl mr-4">
                 <i class="fa-solid fa-user-graduate"></i>
             </div>
@@ -113,10 +113,10 @@ if ($conn) {
                 <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Students</p>
                 <h3 class="text-2xl font-bold text-gray-900 mt-1"><?php echo number_format($totalStudents); ?></h3>
             </div>
-        </div>
+        </a>
 
         <!-- Total Teachers -->
-        <div class="glass-card rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center hover:shadow-md transition-shadow">
+        <a href="teachers/index.php" class="glass-card rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center hover:shadow-md transition-shadow block">
             <div class="w-14 h-14 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-2xl mr-4">
                 <i class="fa-solid fa-chalkboard-user"></i>
             </div>
@@ -124,7 +124,7 @@ if ($conn) {
                 <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Teachers</p>
                 <h3 class="text-2xl font-bold text-gray-900 mt-1"><?php echo number_format($totalTeachers); ?></h3>
             </div>
-        </div>
+        </a>
 
         <!-- Fee Collection Today -->
         <div class="glass-card rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center hover:shadow-md transition-shadow">

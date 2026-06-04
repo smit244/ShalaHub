@@ -24,6 +24,38 @@
         "Extra": ""
     },
     {
+        "Field": "first_name",
+        "Type": "varchar(100)",
+        "Null": "YES",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+    },
+    {
+        "Field": "last_name",
+        "Type": "varchar(100)",
+        "Null": "YES",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+    },
+    {
+        "Field": "gender",
+        "Type": "varchar(20)",
+        "Null": "YES",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+    },
+    {
+        "Field": "dob",
+        "Type": "date",
+        "Null": "YES",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+    },
+    {
         "Field": "full_name",
         "Type": "varchar(255)",
         "Null": "YES",
@@ -48,7 +80,15 @@
         "Extra": ""
     },
     {
-        "Field": "qualification",
+        "Field": "address",
+        "Type": "text",
+        "Null": "YES",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+    },
+    {
+        "Field": "qualifications",
         "Type": "varchar(255)",
         "Null": "YES",
         "Key": "",
@@ -69,6 +109,14 @@
         "Null": "YES",
         "Key": "",
         "Default": null,
+        "Extra": ""
+    },
+    {
+        "Field": "status",
+        "Type": "varchar(20)",
+        "Null": "YES",
+        "Key": "",
+        "Default": "active",
         "Extra": ""
     }
 ]

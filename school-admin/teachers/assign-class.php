@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_class'])) {
                 exit;
             }
         } catch (PDOException $e) {
-            $_SESSION['error'] = "Error assigning class.";
+            $_SESSION['error'] = "Error assigning class: " . $e->getMessage();
         }
     }
 }
