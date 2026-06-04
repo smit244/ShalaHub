@@ -15,15 +15,61 @@ if (isset($_SESSION['student_id'])) {
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #fff1f3 0%, #fef2f2 30%, #f0fdf4 70%, #ecfdf5 100%);
+        }
+        .wm-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 193, 209, 0.3);
+        }
+        .wm-btn {
+            background: linear-gradient(135deg, #ff3b5c, #e11d48);
+            transition: all 0.3s ease;
+        }
+        .wm-btn:hover {
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.4);
+        }
+        .wm-input:focus {
+            border-color: #ff3b5c !important;
+            box-shadow: 0 0 0 3px rgba(255, 59, 92, 0.1);
+            outline: none;
+        }
+        .seed {
+            position: fixed;
+            width: 8px;
+            height: 12px;
+            background: #1e1e1e;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            opacity: 0.06;
+            animation: floatSeed 15s ease-in-out infinite;
+        }
+        @keyframes floatSeed {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            33% { transform: translateY(-30px) rotate(120deg); }
+            66% { transform: translateY(15px) rotate(240deg); }
+        }
     </style>
 </head>
-<body class="flex items-center justify-center min-h-screen">
+<body class="flex items-center justify-center min-h-screen relative overflow-hidden">
 
-    <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-gray-100">
+    <!-- Decorative seeds -->
+    <div class="seed" style="top: 20%; left: 15%; animation-delay: 0s;"></div>
+    <div class="seed" style="top: 65%; left: 80%; animation-delay: 4s;"></div>
+    <div class="seed" style="top: 35%; left: 70%; animation-delay: 8s;"></div>
+    <div class="seed" style="top: 75%; left: 25%; animation-delay: 11s;"></div>
+
+    <!-- Decorative blurs -->
+    <div class="fixed top-[-80px] right-[-80px] w-64 h-64 bg-gradient-to-br from-red-200/30 to-pink-200/20 rounded-full blur-3xl"></div>
+    <div class="fixed bottom-[-60px] left-[-60px] w-48 h-48 bg-gradient-to-br from-green-200/30 to-emerald-200/20 rounded-full blur-3xl"></div>
+
+    <div class="wm-card p-8 rounded-2xl shadow-xl w-full max-w-md relative z-10">
         <div class="text-center mb-8">
-            <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-200 shadow-sm">
-                <i class="fa-solid fa-user-graduate text-3xl text-blue-600"></i>
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-red-200" style="background: linear-gradient(135deg, #ff3b5c, #e11d48);">
+                <i class="fa-solid fa-user-graduate text-3xl text-white"></i>
             </div>
             <h1 class="text-2xl font-bold text-gray-900">Student Portal</h1>
             <p class="text-gray-500 mt-1">Sign in to view your classes and grades</p>
@@ -47,7 +93,7 @@ if (isset($_SESSION['student_id'])) {
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class="fa-solid fa-id-card text-gray-400"></i>
                     </div>
-                    <input type="text" id="admission_no" name="admission_no" class="pl-10 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition-colors" placeholder="e.g. STU1024" required>
+                    <input type="text" id="admission_no" name="admission_no" class="wm-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="e.g. STU1024" required>
                 </div>
             </div>
 
@@ -57,17 +103,22 @@ if (isset($_SESSION['student_id'])) {
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class="fa-solid fa-calendar-days text-gray-400"></i>
                     </div>
-                    <input type="date" id="dob" name="dob" class="pl-10 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition-colors" required>
+                    <input type="date" id="dob" name="dob" class="wm-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" required>
                 </div>
             </div>
 
-            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition-colors shadow-md">
-                Sign In
+            <button type="submit" class="wm-btn w-full text-white font-semibold py-2.5 rounded-xl shadow-lg">
+                <i class="fa-solid fa-right-to-bracket mr-2"></i>Sign In
             </button>
         </form>
 
         <div class="mt-6 text-center text-sm text-gray-500">
-            Forgot your Admission Number? <a href="#" class="text-blue-600 hover:underline">Contact your Teacher</a>
+            Forgot your Admission Number? <a href="#" style="color: #e11d48;" class="hover:underline font-medium">Contact your Teacher</a>
+        </div>
+        
+        <!-- Watermelon stripe accent -->
+        <div class="absolute bottom-0 left-0 right-0 h-1 rounded-b-2xl overflow-hidden">
+            <div class="h-full" style="background: linear-gradient(90deg, #ff3b5c 0%, #ff3b5c 40%, #ffffff 40%, #ffffff 45%, #22c55e 45%, #22c55e 100%);"></div>
         </div>
     </div>
 

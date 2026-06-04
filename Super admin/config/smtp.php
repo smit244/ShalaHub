@@ -19,10 +19,19 @@ function sendEmail($to, $subject, $message) {
         $mail->Password   = 'oser lhgl epui cgqq';
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port       = 587;
+        $mail->CharSet    = 'UTF-8';
+        
+        // Enable SMTP debug logging to file (set to 0 in production)
+        $mail->SMTPDebug  = 2;
+        $mail->Debugoutput = function($str, $level) {
+            $logFile = __DIR__ . '/../../school-admin/uploads/email_debug.log';
+            file_put_contents($logFile, date('Y-m-d H:i:s') . " [{$level}] {$str}", FILE_APPEND);
+        };
 
         // Recipients
         $mail->setFrom('ssm07.tdec@gmail.com', 'ShalaHub Admin');
         $mail->addAddress($to);
+        $mail->addReplyTo('ssm07.tdec@gmail.com', 'ShalaHub Support');
 
         // Content
         $mail->isHTML(true);
@@ -31,10 +40,10 @@ function sendEmail($to, $subject, $message) {
         $mail->AltBody = strip_tags($message);
 
         $mail->send();
+        error_log("Email sent successfully to: {$to}");
         return true;
     } catch (Exception $e) {
-        // Log the error or return false
-        error_log("Message could not be sent. Mailer Error: {$mail->ErrorInfo}");
+        error_log("Email FAILED to {$to}. Mailer Error: {$mail->ErrorInfo}");
         return false;
     }
 }

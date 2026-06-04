@@ -74,30 +74,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             // Create user account for login
             if (!empty($email)) {
-                $userQuery = "INSERT INTO users (school_id, role, name, email, password, status) VALUES (:sid, 'teacher', :uname, :uemail, :upass, 'active')";
-                $userStmt = $conn->prepare($userQuery);
-                $userStmt->execute([
-                    ':sid' => $school_id,
-                    ':uname' => $full_name,
-                    ':uemail' => $email,
-                    ':upass' => $hashed_password
-                ]);
+                try {
+                    $userQuery = "INSERT INTO users (school_id, role, name, email, password, status) VALUES (:sid, 'teacher', :uname, :uemail, :upass, 'active')";
+                    $userStmt = $conn->prepare($userQuery);
+                    $userStmt->execute([
+                        ':sid' => $school_id,
+                        ':uname' => $full_name,
+                        ':uemail' => $email,
+                        ':upass' => $hashed_password
+                    ]);
+                } catch (PDOException $e) {
+                    // User account may already exist (duplicate email) – continue to send email anyway
+                    error_log("User account creation notice for {$email}: " . $e->getMessage());
+                }
                 
-                // Send Email
+                // Send Email with credentials
                 $subject = "Welcome to ShalaHub - Your Teacher Account Details";
                 $emailBody = "
                 <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;'>
-                    <h2 style='color: #1f2937;'>Welcome, {$full_name}!</h2>
-                    <p style='color: #4b5563; line-height: 1.5;'>Your teacher account has been successfully created. You can use the following credentials to access the portal:</p>
-                    <div style='background-color: #f3f4f6; padding: 15px; border-radius: 6px; margin: 20px 0;'>
-                        <p style='margin: 0 0 10px 0;'><b>Login ID / Email:</b> {$email}</p>
-                        <p style='margin: 0;'><b>Password:</b> {$raw_password}</p>
+                    <div style='text-align: center; margin-bottom: 20px;'>
+                        <h1 style='color: #2563eb; margin: 0;'>ShalaHub</h1>
+                        <p style='color: #6b7280; margin: 5px 0 0 0;'>Teacher Portal</p>
                     </div>
-                    <p style='color: #4b5563; line-height: 1.5;'>For security reasons, we strongly recommend changing your password after your first login.</p>
+                    <h2 style='color: #1f2937;'>Welcome, {$full_name}!</h2>
+                    <p style='color: #4b5563; line-height: 1.6;'>Your teacher account has been successfully created. You can use the following credentials to access the portal:</p>
+                    <div style='background: linear-gradient(135deg, #eff6ff, #dbeafe); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2563eb;'>
+                        <p style='margin: 0 0 12px 0; font-size: 15px;'><b>📧 Login Email:</b> {$email}</p>
+                        <p style='margin: 0; font-size: 15px;'><b>🔑 Password:</b> {$raw_password}</p>
+                    </div>
+                    <p style='color: #dc2626; font-size: 13px; line-height: 1.5;'>⚠️ For security reasons, we strongly recommend changing your password after your first login.</p>
+                    <hr style='border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;'>
+                    <p style='color: #9ca3af; font-size: 12px; text-align: center;'>This is an automated message from ShalaHub. Please do not reply to this email.</p>
                 </div>";
                 
-                sendEmail($email, $subject, $emailBody);
-                $_SESSION['success'] = "Teacher {$full_name} registered! Credentials emailed to {$email}.";
+                $emailSent = sendEmail($email, $subject, $emailBody);
+                if ($emailSent) {
+                    $_SESSION['success'] = "Teacher {$full_name} registered successfully! Login credentials have been emailed to {$email}.";
+                } else {
+                    $_SESSION['success'] = "Teacher {$full_name} registered successfully! However, the email could not be sent to {$email}. Login credentials — Email: {$email}, Password: {$raw_password}";
+                }
             } else {
                 $_SESSION['success'] = "Teacher {$full_name} registered! (No email provided for login credentials)";
             }

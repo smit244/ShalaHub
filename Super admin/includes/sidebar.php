@@ -3,73 +3,70 @@
     $currentPage = $page ?? 'dashboard';
     $basePath = '/Shalahub/Super admin/';
 ?>
-    <!-- Sidebar -->
-    <aside class="w-64 bg-white border-r border-gray-100 flex flex-col z-20 hidden md:flex h-full">
-        <div class="h-16 flex items-center px-6 border-b border-gray-100">
-            <div class="w-8 h-8 rounded-lg bg-gray-900 flex items-center justify-center text-white mr-3 shadow-sm">
-                <i class="fa-solid fa-layer-group text-sm"></i>
-            </div>
-            <div>
-                <h1 class="text-base font-bold text-gray-900 leading-tight tracking-tight text-blue-800">ShalaHub</h1>
-                <p class="text-[10px] text-gray-500 font-medium uppercase tracking-wider">Super Admin</p>
-            </div>
+<aside class="w-[250px] dark-sidebar flex flex-col z-20 hidden md:flex h-full">
+    <div class="h-16 flex items-center px-5 border-b border-white/[0.06]">
+        <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center text-white mr-3">
+            <i class="fa-solid fa-layer-group text-xs"></i>
         </div>
-        
-        <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
-            <a href="<?php echo $basePath; ?>dashboard.php" class="sidebar-item <?php echo ($currentPage == 'dashboard') ? 'sidebar-active' : ''; ?> flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors">
-                <i class="fa-solid fa-border-all w-6 text-lg <?php echo ($currentPage == 'dashboard') ? 'text-blue-600' : 'text-gray-400'; ?>"></i> 
-                <span>Dashboard</span>
-            </a>
-            
-            <a href="<?php echo $basePath; ?>Schools/index.php" class="sidebar-item <?php echo ($currentPage == 'schools') ? 'sidebar-active' : ''; ?> flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors">
-                <i class="fa-solid fa-school w-6 text-lg <?php echo ($currentPage == 'schools') ? 'text-blue-600' : 'text-gray-400'; ?>"></i> 
-                <span>Schools</span>
-            </a>
-            
-            <a href="<?php echo $basePath; ?>subscriptions/index.php" class="sidebar-item <?php echo ($currentPage == 'subscriptions') ? 'sidebar-active' : ''; ?> flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors">
-                <i class="fa-solid fa-file-invoice-dollar w-6 text-lg <?php echo ($currentPage == 'subscriptions') ? 'text-blue-600' : 'text-gray-400'; ?>"></i> 
-                <span>Subscriptions</span>
-            </a>
-            
-            <a href="<?php echo $basePath; ?>plans/index.php" class="sidebar-item <?php echo ($currentPage == 'plans') ? 'sidebar-active' : ''; ?> flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors">
-                <i class="fa-solid fa-tags w-6 text-lg <?php echo ($currentPage == 'plans') ? 'text-blue-600' : 'text-gray-400'; ?>"></i> 
-                <span>Plans</span>
-            </a>
-            
-            <a href="<?php echo $basePath; ?>support/index.php" class="sidebar-item <?php echo ($currentPage == 'support') ? 'sidebar-active' : ''; ?> flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors">
-                <i class="fa-solid fa-headset w-6 text-lg <?php echo ($currentPage == 'support') ? 'text-blue-600' : 'text-gray-400'; ?>"></i> 
-                <span>Support Tickets</span>
-            </a>
-            
-            <a href="<?php echo $basePath; ?>revenue/index.php" class="sidebar-item <?php echo ($currentPage == 'revenue') ? 'sidebar-active' : ''; ?> flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors">
-                <i class="fa-solid fa-chart-line w-6 text-lg <?php echo ($currentPage == 'revenue') ? 'text-blue-600' : 'text-gray-400'; ?>"></i> 
-                <span>Revenue</span>
-            </a>
+        <div>
+            <h1 class="text-sm font-bold text-white leading-none tracking-tight">ShalaHub</h1>
+            <p class="text-[9px] text-white/25 font-medium uppercase tracking-widest mt-0.5">Super Admin</p>
+        </div>
+    </div>
 
-            <a href="<?php echo $basePath; ?>reports/school-report.php" class="sidebar-item <?php echo ($currentPage == 'reports') ? 'sidebar-active' : ''; ?> flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors">
-                <i class="fa-solid fa-file-contract w-6 text-lg <?php echo ($currentPage == 'reports') ? 'text-blue-600' : 'text-gray-400'; ?>"></i> 
-                <span>Reports</span>
-            </a>
-            
-            <a href="<?php echo $basePath; ?>notifications/email.php" class="sidebar-item <?php echo ($currentPage == 'notifications') ? 'sidebar-active' : ''; ?> flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors">
-                <i class="fa-solid fa-bullhorn w-6 text-lg <?php echo ($currentPage == 'notifications') ? 'text-blue-600' : 'text-gray-400'; ?>"></i> 
-                <span>Notifications</span>
-            </a>
-            
-            <a href="<?php echo $basePath; ?>backups/index.php" class="sidebar-item <?php echo ($currentPage == 'backups') ? 'sidebar-active' : ''; ?> flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors">
-                <i class="fa-solid fa-database w-6 text-lg <?php echo ($currentPage == 'backups') ? 'text-blue-600' : 'text-gray-400'; ?>"></i> 
-                <span>Backups</span>
-            </a>
-            
-            <a href="<?php echo $basePath; ?>settings/index.php" class="sidebar-item <?php echo ($currentPage == 'settings') ? 'sidebar-active' : ''; ?> flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors">
-                <i class="fa-solid fa-gear w-6 text-lg <?php echo ($currentPage == 'settings') ? 'text-blue-600' : 'text-gray-400'; ?>"></i> 
-                <span>Settings</span>
-            </a>
-        </nav>
+    <nav class="flex-1 px-3 py-4 overflow-y-auto sidebar-scroll space-y-0.5">
+        <p class="px-4 pt-2 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Overview</p>
+        <a href="<?php echo $basePath; ?>dashboard.php" class="nav-item <?php echo ($currentPage=='dashboard')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-objects-column"></i><span>Dashboard</span>
+        </a>
         
-        <div class="p-4 mt-auto">
-            <a href="<?php echo $basePath; ?>support/index.php" class="flex items-center justify-center w-full px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition-colors shadow-sm">
-                <i class="fa-solid fa-sparkles mr-2"></i> Support Assistant
+        <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Management</p>
+        <a href="<?php echo $basePath; ?>Schools/index.php" class="nav-item <?php echo ($currentPage=='schools')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-school"></i><span>Schools</span>
+        </a>
+        <a href="<?php echo $basePath; ?>subscriptions/index.php" class="nav-item <?php echo ($currentPage=='subscriptions')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-file-invoice-dollar"></i><span>Subscriptions</span>
+        </a>
+        <a href="<?php echo $basePath; ?>plans/index.php" class="nav-item <?php echo ($currentPage=='plans')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-tags"></i><span>Plans</span>
+        </a>
+
+        <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Operations</p>
+        <a href="<?php echo $basePath; ?>support/index.php" class="nav-item <?php echo ($currentPage=='support')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-headset"></i><span>Support Tickets</span>
+        </a>
+        <a href="<?php echo $basePath; ?>revenue/index.php" class="nav-item <?php echo ($currentPage=='revenue')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-chart-line"></i><span>Revenue</span>
+        </a>
+        <a href="<?php echo $basePath; ?>reports/school-report.php" class="nav-item <?php echo ($currentPage=='reports')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-file-contract"></i><span>Reports</span>
+        </a>
+        <a href="<?php echo $basePath; ?>notifications/email.php" class="nav-item <?php echo ($currentPage=='notifications')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-bullhorn"></i><span>Notifications</span>
+        </a>
+        <a href="<?php echo $basePath; ?>backups/index.php" class="nav-item <?php echo ($currentPage=='backups')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-database"></i><span>Backups</span>
+        </a>
+        <a href="<?php echo $basePath; ?>settings/index.php" class="nav-item <?php echo ($currentPage=='settings')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-gear"></i><span>Settings</span>
+        </a>
+    </nav>
+
+    <div class="px-3 pb-3 border-t border-white/[0.06] pt-3">
+        <a href="<?php echo $basePath; ?>support/index.php" class="flex items-center justify-center w-full px-4 py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl text-xs font-semibold transition-colors shadow-lg shadow-indigo-500/20">
+            <i class="fa-solid fa-sparkles mr-2"></i> Support Assistant
+        </a>
+        <div class="flex items-center px-3 py-2.5 mt-2 rounded-lg hover:bg-white/[0.04] transition-colors cursor-pointer">
+            <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white text-xs font-bold">
+                <?php echo strtoupper(substr($adminName, 0, 1)); ?>
+            </div>
+            <div class="ml-2.5 flex-1 min-w-0">
+                <p class="text-xs font-semibold text-white/80 truncate"><?php echo htmlspecialchars($adminName); ?></p>
+                <p class="text-[10px] text-white/25">Super Admin</p>
+            </div>
+            <a href="<?php echo $basePath; ?>controllers/AuthController.php?action=logout" class="text-white/15 hover:text-red-400 transition-colors" title="Logout">
+                <i class="fa-solid fa-right-from-bracket text-xs"></i>
             </a>
         </div>
-    </aside>
+    </div>
+</aside>

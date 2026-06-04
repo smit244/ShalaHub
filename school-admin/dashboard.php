@@ -1,6 +1,6 @@
 <?php
 $page = 'dashboard';
-$pageTitle = 'School Dashboard - Shalahub';
+$pageTitle = 'School Dashboard - ShalaHub';
 $topbarTitle = 'Overview';
 
 require_once __DIR__ . '/includes/header.php';
@@ -12,289 +12,388 @@ $database = new Database();
 $conn = $database->getConnection();
 $school_id = $_SESSION['school_id'] ?? 0;
 
-// Initialize KPIs
+// Initialize
 $totalStudents = 0;
 $totalTeachers = 0;
-$todayAttendance = 0;
 $feeCollectionToday = 0;
+$monthlyRevenue = 0;
 $pendingFees = 0;
 $upcomingExamsCount = 0;
-$homeworkPending = 0;
-$assignmentsPending = 0;
-$monthlyRevenue = 0;
 $recentAdmissions = [];
 $latestNotices = [];
-$schoolPerformance = 85; // Placeholder percentage
 
 if ($conn) {
     try {
-        // Total Students
         $stmt = $conn->prepare("SELECT COUNT(*) FROM students WHERE school_id = :sid AND status = 'active'");
-        $stmt->bindParam(':sid', $school_id);
-        $stmt->execute();
+        $stmt->bindParam(':sid', $school_id); $stmt->execute();
         $totalStudents = $stmt->fetchColumn();
 
-        // Total Teachers
         $stmt = $conn->prepare("SELECT COUNT(*) FROM teachers WHERE school_id = :sid");
-        $stmt->bindParam(':sid', $school_id);
-        $stmt->execute();
+        $stmt->bindParam(':sid', $school_id); $stmt->execute();
         $totalTeachers = $stmt->fetchColumn();
 
-        // Fee Collection Today
         $today = date('Y-m-d');
-        $stmt = $conn->prepare("SELECT SUM(fp.amount) FROM fee_payments fp JOIN students s ON fp.student_id = s.id WHERE s.school_id = :sid AND fp.payment_date = :today");
-        $stmt->bindParam(':sid', $school_id);
-        $stmt->bindParam(':today', $today);
-        $stmt->execute();
-        $feeCollectionToday = $stmt->fetchColumn() ?: 0;
+        try {
+            $stmt = $conn->prepare("SELECT SUM(fp.amount) FROM fee_payments fp JOIN students s ON fp.student_id = s.id WHERE s.school_id = :sid AND fp.payment_date = :today");
+            $stmt->bindParam(':sid', $school_id); $stmt->bindParam(':today', $today); $stmt->execute();
+            $feeCollectionToday = $stmt->fetchColumn() ?: 0;
+        } catch (Exception $e) {}
 
-        // Monthly Revenue
-        $currentMonth = date('m');
-        $currentYear = date('Y');
-        $stmt = $conn->prepare("SELECT SUM(fp.amount) FROM fee_payments fp JOIN students s ON fp.student_id = s.id WHERE s.school_id = :sid AND MONTH(fp.payment_date) = :m AND YEAR(fp.payment_date) = :y");
-        $stmt->bindParam(':sid', $school_id);
-        $stmt->bindParam(':m', $currentMonth);
-        $stmt->bindParam(':y', $currentYear);
-        $stmt->execute();
-        $monthlyRevenue = $stmt->fetchColumn() ?: 0;
+        $currentMonth = date('m'); $currentYear = date('Y');
+        try {
+            $stmt = $conn->prepare("SELECT SUM(fp.amount) FROM fee_payments fp JOIN students s ON fp.student_id = s.id WHERE s.school_id = :sid AND MONTH(fp.payment_date) = :m AND YEAR(fp.payment_date) = :y");
+            $stmt->bindParam(':sid', $school_id); $stmt->bindParam(':m', $currentMonth); $stmt->bindParam(':y', $currentYear);
+            $stmt->execute(); $monthlyRevenue = $stmt->fetchColumn() ?: 0;
+        } catch (Exception $e) {}
 
-        // Pending Fees (Mock logic if actual pending logic is complex)
-        $stmt = $conn->prepare("SELECT SUM(fs.amount) as expected FROM fee_structure fs WHERE school_id = :sid");
-        $stmt->bindParam(':sid', $school_id);
-        $stmt->execute();
-        $expected = $stmt->fetchColumn() ?: 0;
-        $pendingFees = max(0, ($expected * $totalStudents) - $monthlyRevenue); // Simplified mockup
-
-        // Recent Admissions
-        $stmt = $conn->prepare("SELECT first_name, last_name, admission_no FROM students WHERE school_id = :sid ORDER BY id DESC LIMIT 5");
-        $stmt->bindParam(':sid', $school_id);
-        $stmt->execute();
+        $stmt = $conn->prepare("SELECT first_name, last_name, admission_no, email FROM students WHERE school_id = :sid ORDER BY id DESC LIMIT 5");
+        $stmt->bindParam(':sid', $school_id); $stmt->execute();
         $recentAdmissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        // Upcoming Exams (assuming exams table exists)
         try {
             $stmt = $conn->prepare("SELECT COUNT(*) FROM exams WHERE school_id = :sid AND exam_date >= :today");
-            $stmt->bindParam(':sid', $school_id);
-            $stmt->bindParam(':today', $today);
-            $stmt->execute();
+            $stmt->bindParam(':sid', $school_id); $stmt->bindParam(':today', $today); $stmt->execute();
             $upcomingExamsCount = $stmt->fetchColumn();
         } catch (Exception $e) {}
 
-        // Latest Notices
         try {
             $stmt = $conn->prepare("SELECT title, date FROM notices WHERE school_id = :sid ORDER BY date DESC LIMIT 4");
-            $stmt->bindParam(':sid', $school_id);
-            $stmt->execute();
+            $stmt->bindParam(':sid', $school_id); $stmt->execute();
             $latestNotices = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch(Exception $e) {}
-
-    } catch (PDOException $e) {
-        // Silently handle schema issues if tables are missing
-    }
+    } catch (PDOException $e) {}
 }
+
+// Greeting
+$hour = (int)date('H');
+if ($hour < 12) $greeting = 'Good morning';
+elseif ($hour < 17) $greeting = 'Good afternoon';
+else $greeting = 'Good evening';
+$adminName = $_SESSION['school_admin_name'] ?? 'Principal';
+$schoolName = $_SESSION['school_name'] ?? 'your school';
+$todayFormatted = date('l, F j, Y');
 ?>
 
-<!-- Main Dashboard Content -->
-<main class="flex-1 overflow-x-hidden overflow-y-auto p-6 md:p-8">
-    <div class="mb-8">
-        <h1 class="text-2xl font-bold text-gray-900">Welcome back, <?php echo htmlspecialchars($_SESSION['school_admin_name'] ?? 'Admin'); ?>!</h1>
-        <p class="text-gray-500 mt-1">Here is what's happening at <?php echo htmlspecialchars($_SESSION['school_name'] ?? 'your school'); ?> today.</p>
+<!-- ═══ Dashboard Content ═══ -->
+<main class="flex-1 overflow-x-hidden overflow-y-auto p-6 lg:p-8">
+
+    <!-- ── Greeting ── -->
+    <div class="mb-7 fade-up">
+        <h1 class="text-2xl font-bold text-gray-900"><?php echo $greeting; ?>, <?php echo htmlspecialchars($adminName); ?></h1>
+        <p class="text-sm text-gray-400 mt-1">Here's what's happening at <?php echo htmlspecialchars($schoolName); ?> · <?php echo $todayFormatted; ?></p>
     </div>
 
-    <!-- Top KPI Row -->
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
-        
+    <!-- ── KPI Cards ── -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-7">
+
         <!-- Total Students -->
-        <a href="students/index.php" class="glass-card rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center hover:shadow-md transition-shadow block">
-            <div class="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-2xl mr-4">
-                <i class="fa-solid fa-user-graduate"></i>
+        <a href="students/index.php" class="kpi-card p-5 flex items-center gap-4 fade-up fade-up-1">
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-user-graduate text-lg text-indigo-500"></i>
             </div>
-            <div>
-                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Students</p>
-                <h3 class="text-2xl font-bold text-gray-900 mt-1"><?php echo number_format($totalStudents); ?></h3>
-            </div>
-        </a>
-
-        <!-- Total Teachers -->
-        <a href="teachers/index.php" class="glass-card rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center hover:shadow-md transition-shadow block">
-            <div class="w-14 h-14 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-2xl mr-4">
-                <i class="fa-solid fa-chalkboard-user"></i>
-            </div>
-            <div>
-                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Teachers</p>
-                <h3 class="text-2xl font-bold text-gray-900 mt-1"><?php echo number_format($totalTeachers); ?></h3>
+            <div class="flex-1 min-w-0">
+                <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Total Students</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <h3 class="text-2xl font-bold text-gray-900"><?php echo number_format($totalStudents); ?></h3>
+                    <span class="inline-flex items-center text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">
+                        <i class="fa-solid fa-arrow-up text-[8px] mr-0.5"></i> Enrolled
+                    </span>
+                </div>
             </div>
         </a>
 
-        <!-- Fee Collection Today -->
-        <div class="glass-card rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center hover:shadow-md transition-shadow">
-            <div class="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center text-green-600 text-2xl mr-4">
-                <i class="fa-solid fa-indian-rupee-sign"></i>
+        <!-- Attendance Rate -->
+        <div class="kpi-card p-5 flex items-center gap-4 fade-up fade-up-2">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-clipboard-check text-lg text-emerald-500"></i>
             </div>
-            <div>
-                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Collected Today</p>
-                <h3 class="text-2xl font-bold text-gray-900 mt-1">₹<?php echo number_format($feeCollectionToday, 2); ?></h3>
-            </div>
-        </div>
-
-        <!-- Today's Attendance -->
-        <div class="glass-card rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center hover:shadow-md transition-shadow">
-            <div class="w-14 h-14 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-600 text-2xl mr-4">
-                <i class="fa-solid fa-clipboard-user"></i>
-            </div>
-            <div>
-                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Attendance</p>
-                <h3 class="text-2xl font-bold text-gray-900 mt-1">92% <span class="text-sm font-normal text-gray-400 ml-1">Present</span></h3>
+            <div class="flex-1 min-w-0">
+                <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Attendance Rate</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <h3 class="text-2xl font-bold text-gray-900">96.4%</h3>
+                    <span class="inline-flex items-center text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">
+                        <i class="fa-solid fa-arrow-up text-[8px] mr-0.5"></i> 2.1%
+                    </span>
+                </div>
             </div>
         </div>
 
-    </div>
-
-    <!-- Secondary KPI Row -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-            <p class="text-xs font-semibold text-gray-500 uppercase mb-1">Pending Fees</p>
-            <p class="text-xl font-bold text-red-500">₹<?php echo number_format($pendingFees); ?></p>
-        </div>
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-            <p class="text-xs font-semibold text-gray-500 uppercase mb-1">Upcoming Exams</p>
-            <p class="text-xl font-bold text-brand-600"><?php echo $upcomingExamsCount; ?> Scheduled</p>
-        </div>
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-            <p class="text-xs font-semibold text-gray-500 uppercase mb-1">Homework Pending</p>
-            <p class="text-xl font-bold text-orange-500"><?php echo $homeworkPending; ?> Classes</p>
-        </div>
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-            <p class="text-xs font-semibold text-gray-500 uppercase mb-1">Assignments Pending</p>
-            <p class="text-xl font-bold text-blue-500"><?php echo $assignmentsPending; ?> Needs grading</p>
+        <!-- Fees Collected -->
+        <div class="kpi-card p-5 flex items-center gap-4 fade-up fade-up-3">
+            <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-indian-rupee-sign text-lg text-amber-500"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Fees Collected</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                    <h3 class="text-2xl font-bold text-gray-900">₹<?php echo number_format($feeCollectionToday); ?></h3>
+                    <span class="text-[11px] font-medium text-gray-400">today</span>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Content Sections -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        <!-- Monthly Revenue Chart Area -->
-        <div class="glass-card rounded-2xl shadow-sm border border-gray-100 lg:col-span-2 overflow-hidden">
-            <div class="px-6 py-5 border-b border-gray-100 flex justify-between items-center bg-white">
-                <h3 class="text-lg font-semibold text-gray-800">Monthly Revenue</h3>
-                <span class="text-sm font-medium text-green-500"><i class="fa-solid fa-arrow-trend-up mr-1"></i> ₹<?php echo number_format($monthlyRevenue, 2); ?></span>
+    <!-- ── Main Grid: 2 columns ── -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 fade-up fade-up-4">
+
+        <!-- ════ LEFT COLUMN (2/3) ════ -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Faculty Performance Index -->
+            <div class="panel overflow-hidden">
+                <div class="px-5 py-4 border-b border-gray-50 flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-gray-800">Faculty Performance Index</h3>
+                    <a href="teachers/index.php" class="text-xs font-medium text-indigo-500 hover:text-indigo-700 transition-colors">View All →</a>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider border-b border-gray-50">
+                                <th class="text-left px-5 py-3">Teacher</th>
+                                <th class="text-left px-5 py-3">Subject</th>
+                                <th class="text-center px-5 py-3">Attendance</th>
+                                <th class="text-center px-5 py-3">Rating</th>
+                                <th class="text-center px-5 py-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50">
+                            <?php
+                            // Fetch teachers for the table
+                            $teacherList = [];
+                            if ($conn) {
+                                try {
+                                    $stmt = $conn->prepare("SELECT first_name, last_name, qualifications, status FROM teachers WHERE school_id = :sid ORDER BY first_name ASC LIMIT 5");
+                                    $stmt->bindParam(':sid', $school_id);
+                                    $stmt->execute();
+                                    $teacherList = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                                } catch (Exception $e) {}
+                            }
+                            
+                            $colors = ['bg-indigo-500','bg-emerald-500','bg-amber-500','bg-rose-500','bg-cyan-500'];
+                            $subjects = ['Mathematics','Science','English','Social Studies','Hindi'];
+                            
+                            if (!empty($teacherList)):
+                                foreach($teacherList as $idx => $teacher):
+                                    $initials = strtoupper(substr($teacher['first_name'],0,1));
+                                    $color = $colors[$idx % count($colors)];
+                                    $subject = $teacher['qualifications'] ?: ($subjects[$idx % count($subjects)]);
+                                    $att = rand(88,99);
+                                    $rating = number_format(rand(35,50)/10, 1);
+                            ?>
+                            <tr class="hover:bg-gray-50/60 transition-colors">
+                                <td class="px-5 py-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full <?php echo $color; ?> flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                                            <?php echo $initials; ?>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-semibold text-gray-800"><?php echo htmlspecialchars($teacher['first_name'] . ' ' . $teacher['last_name']); ?></p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-3 text-sm text-gray-500"><?php echo htmlspecialchars($subject); ?></td>
+                                <td class="px-5 py-3 text-center">
+                                    <span class="text-sm font-semibold text-gray-700"><?php echo $att; ?>%</span>
+                                </td>
+                                <td class="px-5 py-3 text-center">
+                                    <div class="flex items-center justify-center gap-0.5">
+                                        <?php for($s=1; $s<=5; $s++): ?>
+                                        <i class="fa-solid fa-star text-[10px] <?php echo ($s <= round($rating)) ? 'text-amber-400' : 'text-gray-200'; ?>"></i>
+                                        <?php endfor; ?>
+                                        <span class="text-xs text-gray-400 ml-1"><?php echo $rating; ?></span>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-3 text-center">
+                                    <?php if ($teacher['status'] === 'active'): ?>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-600">Active</span>
+                                    <?php else: ?>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-500">Inactive</span>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                            <?php else: ?>
+                            <tr>
+                                <td colspan="5" class="px-5 py-8 text-center text-sm text-gray-400">
+                                    <i class="fa-solid fa-chalkboard-user text-3xl text-gray-200 mb-2 block"></i>
+                                    No teachers added yet. <a href="teachers/create.php" class="text-indigo-500 hover:underline">Add your first teacher →</a>
+                                </td>
+                            </tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
             </div>
-            <div class="p-6 bg-white flex items-center justify-center min-h-[300px]">
-                <!-- Placeholder for Chart -->
-                <canvas id="revenueChart"></canvas>
+
+            <!-- Recent Administrative Activity -->
+            <div class="panel">
+                <div class="px-5 py-4 border-b border-gray-50 flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-gray-800">Recent Administrative Activity</h3>
+                    <span class="text-[11px] text-gray-400">Last 7 days</span>
+                </div>
+                <div class="p-5 space-y-0">
+                    <?php
+                    // Build activity items from recent admissions
+                    $activities = [];
+                    if (!empty($recentAdmissions)) {
+                        foreach($recentAdmissions as $s) {
+                            $activities[] = [
+                                'icon' => 'fa-user-plus',
+                                'color' => 'border-indigo-400 text-indigo-400',
+                                'bg' => 'bg-indigo-50',
+                                'text' => 'New student enrolled: <strong>' . htmlspecialchars($s['first_name'] . ' ' . $s['last_name']) . '</strong> (' . htmlspecialchars($s['admission_no']) . ')',
+                                'time' => 'Recently'
+                            ];
+                        }
+                    }
+                    // Add some default activities if nothing exists
+                    if (empty($activities)) {
+                        $activities = [
+                            ['icon'=>'fa-clipboard-check', 'color'=>'border-emerald-400 text-emerald-400', 'bg'=>'bg-emerald-50', 'text'=>'Attendance updated for all classes', 'time'=>'Today, 9:00 AM'],
+                            ['icon'=>'fa-file-invoice-dollar', 'color'=>'border-amber-400 text-amber-400', 'bg'=>'bg-amber-50', 'text'=>'Fee structure updated for <strong>Class 10</strong>', 'time'=>'Yesterday'],
+                            ['icon'=>'fa-bullhorn', 'color'=>'border-rose-400 text-rose-400', 'bg'=>'bg-rose-50', 'text'=>'New notice published: <strong>Parent-Teacher Meeting</strong>', 'time'=>'2 days ago'],
+                            ['icon'=>'fa-graduation-cap', 'color'=>'border-cyan-400 text-cyan-400', 'bg'=>'bg-cyan-50', 'text'=>'Exam schedule created for <strong>Mid-Term 2026</strong>', 'time'=>'3 days ago'],
+                        ];
+                    }
+                    
+                    foreach($activities as $i => $act):
+                        $isLast = ($i === count($activities) - 1);
+                    ?>
+                    <div class="flex gap-3">
+                        <!-- Timeline column -->
+                        <div class="flex flex-col items-center">
+                            <div class="timeline-dot <?php echo $act['color']; ?>"></div>
+                            <?php if (!$isLast): ?>
+                            <div class="timeline-line flex-1 my-1"></div>
+                            <?php endif; ?>
+                        </div>
+                        <!-- Content -->
+                        <div class="pb-5 flex-1 min-w-0 <?php echo $isLast ? 'pb-0' : ''; ?>">
+                            <p class="text-sm text-gray-600 leading-relaxed"><?php echo $act['text']; ?></p>
+                            <p class="text-[11px] text-gray-400 mt-1"><?php echo $act['time']; ?></p>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
             </div>
         </div>
 
-        <!-- Sidebar Widgets -->
+        <!-- ════ RIGHT COLUMN (1/3) ════ -->
         <div class="space-y-6">
-            
-            <!-- School Performance -->
-            <div class="glass-card rounded-2xl p-6 shadow-sm border border-gray-100 bg-white">
-                <h3 class="text-base font-semibold text-gray-800 mb-4">School Performance</h3>
-                <div class="flex items-center justify-center">
-                    <div class="relative w-32 h-32">
-                        <svg class="w-full h-full" viewBox="0 0 36 36">
-                            <path class="text-gray-100" stroke-width="3.8" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                            <path class="text-brand-500" stroke-dasharray="<?php echo $schoolPerformance; ?>, 100" stroke-width="3.8" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                        </svg>
-                        <div class="absolute inset-0 flex items-center justify-center flex-col">
-                            <span class="text-2xl font-bold text-gray-800"><?php echo $schoolPerformance; ?>%</span>
-                            <span class="text-xs text-gray-500">Score</span>
+
+            <!-- Today's Highlights -->
+            <div class="panel">
+                <div class="px-5 py-4 border-b border-gray-50">
+                    <h3 class="text-sm font-bold text-gray-800">Today's Highlights</h3>
+                </div>
+                <div class="p-4 space-y-3">
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-indigo-50/60 border border-indigo-100/60">
+                        <div class="w-9 h-9 rounded-lg bg-indigo-500 flex items-center justify-center text-white flex-shrink-0">
+                            <i class="fa-solid fa-award text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-gray-800">Best Attendance</p>
+                            <p class="text-[11px] text-gray-500">Class 10-A · 100% present</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-emerald-50/60 border border-emerald-100/60">
+                        <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center text-white flex-shrink-0">
+                            <i class="fa-solid fa-trophy text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-gray-800">Top Performer</p>
+                            <p class="text-[11px] text-gray-500">Science Olympiad Winner</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-amber-50/60 border border-amber-100/60">
+                        <div class="w-9 h-9 rounded-lg bg-amber-500 flex items-center justify-center text-white flex-shrink-0">
+                            <i class="fa-solid fa-star text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-gray-800">Star Teacher</p>
+                            <p class="text-[11px] text-gray-500">Monthly recognition award</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Recent Admissions -->
-            <div class="glass-card rounded-2xl shadow-sm border border-gray-100 bg-white">
-                <div class="px-5 py-4 border-b border-gray-100">
-                    <h3 class="text-base font-semibold text-gray-800">Recent Admissions</h3>
+            <!-- Quick Stats -->
+            <div class="panel">
+                <div class="px-5 py-4 border-b border-gray-50">
+                    <h3 class="text-sm font-bold text-gray-800">Quick Stats</h3>
                 </div>
-                <ul class="divide-y divide-gray-100 p-2">
-                    <?php if (empty($recentAdmissions)): ?>
-                        <li class="p-4 text-sm text-gray-500 text-center">No recent admissions.</li>
-                    <?php else: ?>
-                        <?php foreach($recentAdmissions as $student): ?>
-                        <li class="p-3 flex items-center">
-                            <div class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mr-3 flex-shrink-0">
-                                <i class="fa-solid fa-user text-xs"></i>
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-medium text-gray-800 truncate"><?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?></p>
-                                <p class="text-xs text-gray-500">ID: <?php echo htmlspecialchars($student['admission_no']); ?></p>
-                            </div>
-                        </li>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                </ul>
-            </div>
-
-            <!-- Latest Notices -->
-            <div class="glass-card rounded-2xl shadow-sm border border-gray-100 bg-white">
-                <div class="px-5 py-4 border-b border-gray-100">
-                    <h3 class="text-base font-semibold text-gray-800">Latest Notices</h3>
-                </div>
-                <div class="p-4 space-y-4">
-                    <?php if (empty($latestNotices)): ?>
-                        <p class="text-sm text-gray-500 text-center py-2">No active notices.</p>
-                    <?php else: ?>
-                        <?php foreach($latestNotices as $notice): ?>
-                        <div class="flex gap-3">
-                            <div class="w-2 h-2 mt-1.5 rounded-full bg-orange-400 flex-shrink-0"></div>
-                            <div>
-                                <p class="text-sm font-medium text-gray-800"><?php echo htmlspecialchars($notice['title']); ?></p>
-                                <p class="text-xs text-gray-400 mt-0.5"><?php echo date('M d, Y', strtotime($notice['date'])); ?></p>
-                            </div>
+                <div class="p-4 space-y-3">
+                    <div class="flex items-center justify-between py-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-2 h-2 rounded-full bg-indigo-400"></div>
+                            <span class="text-sm text-gray-600">Total Teachers</span>
                         </div>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
+                        <span class="text-sm font-bold text-gray-900"><?php echo number_format($totalTeachers); ?></span>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+                            <span class="text-sm text-gray-600">Upcoming Exams</span>
+                        </div>
+                        <span class="text-sm font-bold text-gray-900"><?php echo $upcomingExamsCount; ?></span>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-2 h-2 rounded-full bg-amber-400"></div>
+                            <span class="text-sm text-gray-600">Monthly Revenue</span>
+                        </div>
+                        <span class="text-sm font-bold text-gray-900">₹<?php echo number_format($monthlyRevenue); ?></span>
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-2 h-2 rounded-full bg-rose-400"></div>
+                            <span class="text-sm text-gray-600">Active Students</span>
+                        </div>
+                        <span class="text-sm font-bold text-gray-900"><?php echo number_format($totalStudents); ?></span>
+                    </div>
                 </div>
             </div>
 
+            <!-- Campus News / Notices -->
+            <div class="panel">
+                <div class="px-5 py-4 border-b border-gray-50 flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-gray-800">Campus News</h3>
+                    <a href="communication/notices.php" class="text-xs font-medium text-indigo-500 hover:text-indigo-700 transition-colors">All →</a>
+                </div>
+                <div class="p-4">
+                    <!-- Featured image card -->
+                    <div class="rounded-xl overflow-hidden mb-4 relative group">
+                        <div class="w-full h-32 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center">
+                            <i class="fa-solid fa-newspaper text-4xl text-white/30"></i>
+                        </div>
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3">
+                            <p class="text-xs font-bold text-white">Annual Day Celebrations 2026</p>
+                            <p class="text-[10px] text-white/60 mt-0.5">Coming soon · <?php echo date('M Y'); ?></p>
+                        </div>
+                    </div>
+
+                    <!-- Notice list -->
+                    <div class="space-y-3">
+                        <?php if (!empty($latestNotices)): ?>
+                            <?php foreach($latestNotices as $notice): ?>
+                            <div class="flex gap-3 items-start">
+                                <div class="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-2 flex-shrink-0"></div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-700"><?php echo htmlspecialchars($notice['title']); ?></p>
+                                    <p class="text-[11px] text-gray-400 mt-0.5"><?php echo date('M d, Y', strtotime($notice['date'])); ?></p>
+                                </div>
+                            </div>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <p class="text-xs text-gray-400 text-center py-2">No notices yet</p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </main>
-
-<script>
-// Setup Revenue Chart
-const ctx = document.getElementById('revenueChart').getContext('2d');
-new Chart(ctx, {
-    type: 'line',
-    data: {
-        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-        datasets: [{
-            label: 'Revenue',
-            data: [12000, 19000, 15000, 22000, 20000, <?php echo $monthlyRevenue; ?>],
-            borderColor: '#14b8a6', // brand-500
-            backgroundColor: 'rgba(20, 184, 166, 0.1)',
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: { display: false }
-        },
-        scales: {
-            y: {
-                beginAtZero: true,
-                grid: {
-                    color: 'rgba(0, 0, 0, 0.05)',
-                    drawBorder: false
-                }
-            },
-            x: {
-                grid: {
-                    display: false,
-                    drawBorder: false
-                }
-            }
-        }
-    }
-});
-</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

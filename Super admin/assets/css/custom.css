@@ -1,11 +1,17 @@
 :root {
-    --primary-color: #4f46e5;
-    --primary-hover: #4338ca;
-    --bg-color: #f3f4f6;
-    --card-bg: #ffffff;
+    /* 🍉 Watermelon UI Color System */
+    --primary-color: #e11d48;
+    --primary-hover: #be123c;
+    --primary-light: #ffe1e6;
+    --primary-glow: rgba(225, 29, 72, 0.15);
+    --green-accent: #22c55e;
+    --green-dark: #16a34a;
+    --bg-color: linear-gradient(135deg, #fff1f3 0%, #fef2f2 30%, #f0fdf4 70%, #ecfdf5 100%);
+    --card-bg: rgba(255, 255, 255, 0.85);
     --text-main: #111827;
     --text-muted: #6b7280;
-    --input-border: #d1d5db;
+    --input-border: #ffc8d1;
+    --seed-color: #1e1e1e;
 }
 
 * {
@@ -16,20 +22,63 @@
 }
 
 body.auth-body {
-    background-color: var(--bg-color);
+    background: var(--bg-color);
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 100vh;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Decorative watermelon bg elements */
+body.auth-body::before {
+    content: '';
+    position: fixed;
+    top: -80px;
+    right: -80px;
+    width: 250px;
+    height: 250px;
+    background: radial-gradient(circle, rgba(255, 59, 92, 0.08), transparent);
+    border-radius: 50%;
+    z-index: 0;
+}
+
+body.auth-body::after {
+    content: '';
+    position: fixed;
+    bottom: -60px;
+    left: -60px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(34, 197, 94, 0.08), transparent);
+    border-radius: 50%;
+    z-index: 0;
 }
 
 .auth-container {
     background-color: var(--card-bg);
+    backdrop-filter: blur(20px);
     width: 100%;
-    max-width: 400px;
+    max-width: 420px;
     padding: 2.5rem;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(225, 29, 72, 0.08), 0 5px 15px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(255, 193, 209, 0.3);
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+}
+
+/* Watermelon stripe at bottom of card */
+.auth-container::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ff3b5c 0%, #ff3b5c 40%, #ffffff 40%, #ffffff 45%, #22c55e 45%, #22c55e 100%);
 }
 
 .auth-header {
@@ -41,6 +90,7 @@ body.auth-body {
     color: var(--text-main);
     font-size: 1.5rem;
     margin-bottom: 0.5rem;
+    font-weight: 700;
 }
 
 .auth-header p {
@@ -63,34 +113,43 @@ body.auth-body {
 .form-group input {
     width: 100%;
     padding: 0.75rem 1rem;
-    border: 1px solid var(--input-border);
-    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
     font-size: 1rem;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.8);
 }
 
 .form-group input:focus {
     outline: none;
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+    transform: translateY(-1px);
 }
 
 .btn-submit {
     width: 100%;
-    background-color: var(--primary-color);
+    background: linear-gradient(135deg, #ff3b5c, #e11d48);
     color: white;
     padding: 0.875rem;
     border: none;
-    border-radius: 8px;
+    border-radius: 12px;
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: all 0.3s ease;
     margin-top: 1rem;
+    box-shadow: 0 4px 15px rgba(225, 29, 72, 0.3);
 }
 
 .btn-submit:hover {
-    background-color: var(--primary-hover);
+    background: linear-gradient(135deg, #e11d48, #be123c);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(225, 29, 72, 0.4);
+}
+
+.btn-submit:active {
+    transform: translateY(0);
 }
 
 .auth-footer {
@@ -103,7 +162,7 @@ body.auth-body {
 .auth-footer a {
     color: var(--primary-color);
     text-decoration: none;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .auth-footer a:hover {
@@ -112,21 +171,22 @@ body.auth-body {
 
 .alert {
     padding: 1rem;
-    border-radius: 8px;
+    border-radius: 12px;
     margin-bottom: 1.5rem;
     font-size: 0.875rem;
+    border-left: 4px solid;
 }
 
 .alert-error {
-    background-color: #fee2e2;
+    background-color: #fef2f2;
     color: #b91c1c;
-    border: 1px solid #f87171;
+    border-left-color: #ef4444;
 }
 
 .alert-success {
-    background-color: #dcfce7;
+    background-color: #f0fdf4;
     color: #166534;
-    border: 1px solid #86efac;
+    border-left-color: #22c55e;
 }
 
 .auth-help-text {
