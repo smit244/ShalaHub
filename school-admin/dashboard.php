@@ -119,7 +119,7 @@ $todayFormatted = date('l, F j, Y');
         </div>
 
         <!-- Fees Collected -->
-        <a href="fees/fee-collection.php" class="kpi-card p-5 flex items-center gap-4 fade-up fade-up-3">
+        <a href="fees/index.php" class="kpi-card p-5 flex items-center gap-4 fade-up fade-up-3">
             <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0">
                 <i class="fa-solid fa-indian-rupee-sign text-lg text-amber-500"></i>
             </div>

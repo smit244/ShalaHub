@@ -73,7 +73,7 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Attendance</span>
         </a>
 
-        <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Learning</p>
+        <!-- <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Learning</p>
 
         <a href="<?php echo $basePath; ?>assignments/index.php" class="nav-item <?php echo ($currentPage == 'assignments') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-file-signature"></i>
@@ -88,7 +88,7 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
         <a href="<?php echo $basePath; ?>study-materials/index.php" class="nav-item <?php echo ($currentPage == 'study-materials') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-folder-open"></i>
             <span>Study Materials</span>
-        </a>
+        </a> -->
 
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Exams & Results</p>
 
@@ -104,9 +104,9 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
 
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Administration</p>
 
-        <a href="<?php echo $basePath; ?>fees/fee-collection.php" class="nav-item <?php echo ($currentPage == 'fees') ? 'active' : ''; ?>">
+        <a href="<?php echo $basePath; ?>fees/index.php" class="nav-item <?php echo ($currentPage == 'fees') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-indian-rupee-sign"></i>
-            <span>Fees Collection</span>
+            <span>Manage Fees</span>
         </a>
 
         <a href="<?php echo $basePath; ?>certificates/index.php" class="nav-item <?php echo ($currentPage == 'certificates') ? 'active' : ''; ?>">

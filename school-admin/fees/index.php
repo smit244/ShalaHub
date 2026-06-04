@@ -34,6 +34,9 @@ if ($conn) {
             <p class="text-sm text-gray-500 mt-1">Manage all fee structures in your school.</p>
         </div>
         <div class="mt-4 md:mt-0 flex gap-3">
+            <a href="fee-collection.php" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors shadow-sm flex items-center">
+                <i class="fa-solid fa-indian-rupee-sign mr-2"></i> Collect Fees
+            </a>
             <a href="create.php" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors shadow-sm flex items-center">
                 <i class="fa-solid fa-plus mr-2"></i> Add New Fee
             </a>
