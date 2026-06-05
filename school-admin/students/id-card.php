@@ -96,10 +96,14 @@ $initial = strtoupper(substr($student['first_name'], 0, 1));
 
                 <!-- Profile Image -->
                 <div class="flex justify-center -mt-8 relative z-20 shrink-0">
-                    <div class="w-20 h-20 bg-white rounded-full p-1 shadow-md">
-                        <div class="w-full h-full rounded-full bg-blue-100 flex items-center justify-center text-3xl font-bold text-blue-600">
-                            <?php echo $initial; ?>
-                        </div>
+                    <div class="w-20 h-20 bg-white rounded-full p-1 shadow-md overflow-hidden">
+                        <?php if (!empty($student['doc_passport'])): ?>
+                            <img src="../../<?php echo htmlspecialchars($student['doc_passport']); ?>" alt="Profile" class="w-full h-full object-cover rounded-full">
+                        <?php else: ?>
+                            <div class="w-full h-full rounded-full bg-blue-100 flex items-center justify-center text-3xl font-bold text-blue-600">
+                                <?php echo $initial; ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
 

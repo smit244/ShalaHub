@@ -30,10 +30,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $parent_mobile = $_POST['parent_mobile'] ?? '';
     $status = 'active'; // Default active
 
+    // Handle Document Data
+    $upload_dir = __DIR__ . '/../../uploads/documents/';
+    if (!file_exists($upload_dir)) mkdir($upload_dir, 0777, true);
+    
+    $docs = ['passport', 'aadhar', 'lc', 'birth'];
+    $doc_data = [];
+    foreach ($docs as $doc) {
+        $delayed = isset($_POST["doc_{$doc}_delayed"]) ? 1 : 0;
+        $date = $_POST["doc_{$doc}_date"] ?? null;
+        if (!$delayed || empty($date)) $date = null;
+        
+        $path = null;
+        if (!$delayed && isset($_FILES["doc_{$doc}"]) && $_FILES["doc_{$doc}"]['error'] === UPLOAD_ERR_OK) {
+            $ext = pathinfo($_FILES["doc_{$doc}"]['name'], PATHINFO_EXTENSION);
+            $filename = uniqid("{$doc}_") . '.' . $ext;
+            if (move_uploaded_file($_FILES["doc_{$doc}"]['tmp_name'], $upload_dir . $filename)) {
+                $path = 'uploads/documents/' . $filename;
+            }
+        }
+        
+        $doc_data["doc_{$doc}"] = $path;
+        $doc_data["doc_{$doc}_delayed"] = $delayed;
+        $doc_data["doc_{$doc}_date"] = $date;
+    }
+
     if ($conn) {
         try {
-            $query = "INSERT INTO students (school_id, admission_no, roll_no, first_name, last_name, gender, dob, mobile, email, address, class_id, section_id, parent_name, parent_mobile, status) 
-                      VALUES (:sid, :adm_no, :roll, :fname, :lname, :gender, :dob, :mobile, :email, :address, :class_id, :sec_id, :pname, :pmob, :status)";
+            $query = "INSERT INTO students (
+                school_id, admission_no, roll_no, first_name, last_name, gender, dob, mobile, email, address, class_id, section_id, parent_name, parent_mobile, status,
+                doc_passport, doc_passport_delayed, doc_passport_date,
+                doc_aadhar, doc_aadhar_delayed, doc_aadhar_date,
+                doc_lc, doc_lc_delayed, doc_lc_date,
+                doc_birth, doc_birth_delayed, doc_birth_date
+            ) VALUES (
+                :sid, :adm_no, :roll, :fname, :lname, :gender, :dob, :mobile, :email, :address, :class_id, :sec_id, :pname, :pmob, :status,
+                :doc_passport, :doc_passport_delayed, :doc_passport_date,
+                :doc_aadhar, :doc_aadhar_delayed, :doc_aadhar_date,
+                :doc_lc, :doc_lc_delayed, :doc_lc_date,
+                :doc_birth, :doc_birth_delayed, :doc_birth_date
+            )";
             
             $stmt = $conn->prepare($query);
             $stmt->bindParam(':sid', $school_id);
@@ -51,6 +87,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bindParam(':pname', $parent_name);
             $stmt->bindParam(':pmob', $parent_mobile);
             $stmt->bindParam(':status', $status);
+            
+            $stmt->bindParam(':doc_passport', $doc_data['doc_passport']);
+            $stmt->bindParam(':doc_passport_delayed', $doc_data['doc_passport_delayed']);
+            $stmt->bindParam(':doc_passport_date', $doc_data['doc_passport_date']);
+            $stmt->bindParam(':doc_aadhar', $doc_data['doc_aadhar']);
+            $stmt->bindParam(':doc_aadhar_delayed', $doc_data['doc_aadhar_delayed']);
+            $stmt->bindParam(':doc_aadhar_date', $doc_data['doc_aadhar_date']);
+            $stmt->bindParam(':doc_lc', $doc_data['doc_lc']);
+            $stmt->bindParam(':doc_lc_delayed', $doc_data['doc_lc_delayed']);
+            $stmt->bindParam(':doc_lc_date', $doc_data['doc_lc_date']);
+            $stmt->bindParam(':doc_birth', $doc_data['doc_birth']);
+            $stmt->bindParam(':doc_birth_delayed', $doc_data['doc_birth_delayed']);
+            $stmt->bindParam(':doc_birth_date', $doc_data['doc_birth_date']);
             
             $stmt->execute();
             
@@ -135,7 +184,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <form action="create.php" method="POST" class="p-8">
+            <form action="create.php" method="POST" enctype="multipart/form-data" class="p-8">
                 
                 <!-- Section 1: Academic Details -->
                 <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-book-open text-blue-500 mr-2"></i> Academic Details</h3>
@@ -219,6 +268,95 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <input type="text" name="parent_mobile" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="+91 00000 00000">
                     </div>
                 </div>
+
+                <!-- Section 4: Mandatory Documents -->
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-file-invoice text-blue-500 mr-2"></i> Mandatory Documents</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    
+                    <!-- Passport Pic -->
+                    <div class="bg-white p-4 rounded border border-gray-200">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Passport Size Photo *</label>
+                        <input type="file" name="doc_passport" id="doc_passport" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        <div class="mt-3 flex items-center">
+                            <input type="checkbox" name="doc_passport_delayed" id="doc_passport_delayed" value="1" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" onchange="toggleDate('doc_passport')">
+                            <label for="doc_passport_delayed" class="ml-2 text-sm text-gray-600">Delayed submission</label>
+                        </div>
+                        <div id="doc_passport_date_div" class="mt-2 hidden">
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Expected Submission Date *</label>
+                            <input type="date" name="doc_passport_date" id="doc_passport_date" class="w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Aadhar Card -->
+                    <div class="bg-white p-4 rounded border border-gray-200">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Aadhar Card *</label>
+                        <input type="file" name="doc_aadhar" id="doc_aadhar" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        <div class="mt-3 flex items-center">
+                            <input type="checkbox" name="doc_aadhar_delayed" id="doc_aadhar_delayed" value="1" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" onchange="toggleDate('doc_aadhar')">
+                            <label for="doc_aadhar_delayed" class="ml-2 text-sm text-gray-600">Delayed submission</label>
+                        </div>
+                        <div id="doc_aadhar_date_div" class="mt-2 hidden">
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Expected Submission Date *</label>
+                            <input type="date" name="doc_aadhar_date" id="doc_aadhar_date" class="w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- LC Certificate -->
+                    <div class="bg-white p-4 rounded border border-gray-200">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Leaving Certificate (LC) *</label>
+                        <input type="file" name="doc_lc" id="doc_lc" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        <div class="mt-3 flex items-center">
+                            <input type="checkbox" name="doc_lc_delayed" id="doc_lc_delayed" value="1" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" onchange="toggleDate('doc_lc')">
+                            <label for="doc_lc_delayed" class="ml-2 text-sm text-gray-600">Delayed submission</label>
+                        </div>
+                        <div id="doc_lc_date_div" class="mt-2 hidden">
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Expected Submission Date *</label>
+                            <input type="date" name="doc_lc_date" id="doc_lc_date" class="w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Birth Certificate -->
+                    <div class="bg-white p-4 rounded border border-gray-200">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Birth Certificate *</label>
+                        <input type="file" name="doc_birth" id="doc_birth" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        <div class="mt-3 flex items-center">
+                            <input type="checkbox" name="doc_birth_delayed" id="doc_birth_delayed" value="1" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" onchange="toggleDate('doc_birth')">
+                            <label for="doc_birth_delayed" class="ml-2 text-sm text-gray-600">Delayed submission</label>
+                        </div>
+                        <div id="doc_birth_date_div" class="mt-2 hidden">
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Expected Submission Date *</label>
+                            <input type="date" name="doc_birth_date" id="doc_birth_date" class="w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    function toggleDate(docType) {
+                        const checkbox = document.getElementById(docType + '_delayed');
+                        const fileInput = document.getElementById(docType);
+                        const dateDiv = document.getElementById(docType + '_date_div');
+                        const dateInput = document.getElementById(docType + '_date');
+                        
+                        if (checkbox.checked) {
+                            fileInput.disabled = true;
+                            fileInput.required = false;
+                            dateDiv.classList.remove('hidden');
+                            dateInput.required = true;
+                        } else {
+                            fileInput.disabled = false;
+                            fileInput.required = true;
+                            dateDiv.classList.add('hidden');
+                            dateInput.required = false;
+                        }
+                    }
+                    
+                    // Initialize required state for file inputs
+                    document.addEventListener('DOMContentLoaded', () => {
+                        ['doc_passport', 'doc_aadhar', 'doc_lc', 'doc_birth'].forEach(id => {
+                            document.getElementById(id).required = true;
+                        });
+                    });
+                </script>
 
                 <div class="flex items-center justify-end border-t pt-6 mt-6">
                     <button type="reset" class="bg-white border border-gray-300 text-gray-700 px-6 py-2.5 rounded-lg font-medium hover:bg-gray-50 transition-colors mr-3">

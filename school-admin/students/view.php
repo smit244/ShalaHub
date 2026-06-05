@@ -63,8 +63,12 @@ $fullName = htmlspecialchars($student['first_name'] . ' ' . $student['last_name'
             <!-- Left Column: Quick Info Card -->
             <div class="lg:col-span-1">
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden text-center p-6">
-                    <div class="w-24 h-24 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto text-4xl font-bold border-4 border-white shadow-md mb-4">
-                        <?php echo $initial; ?>
+                    <div class="w-24 h-24 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto text-4xl font-bold border-4 border-white shadow-md mb-4 overflow-hidden">
+                        <?php if (!empty($student['doc_passport'])): ?>
+                            <img src="../../<?php echo htmlspecialchars($student['doc_passport']); ?>" alt="Profile" class="w-full h-full object-cover">
+                        <?php else: ?>
+                            <?php echo $initial; ?>
+                        <?php endif; ?>
                     </div>
                     <h2 class="text-xl font-bold text-gray-900"><?php echo $fullName; ?></h2>
                     <p class="text-sm text-gray-500 mb-4">Class <?php echo htmlspecialchars($student['class_id'] ?? '-'); ?></p>
@@ -148,6 +152,72 @@ $fullName = htmlspecialchars($student['first_name'] . ' ' . $student['last_name'
                         </div>
                     </div>
                     
+                    <!-- Mandatory Documents Section -->
+                    <div class="p-6 border-y border-gray-100 bg-gray-50/50">
+                        <h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-file-invoice text-blue-500 mr-2"></i> Mandatory Documents</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200 border border-gray-100 rounded-lg overflow-hidden shadow-sm">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Document Type</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action / Due Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <?php
+                                    $documents = [
+                                        ['name' => 'Passport Size Photo', 'path' => $student['doc_passport'] ?? '', 'delayed' => $student['doc_passport_delayed'] ?? 0, 'date' => $student['doc_passport_date'] ?? ''],
+                                        ['name' => 'Aadhar Card', 'path' => $student['doc_aadhar'] ?? '', 'delayed' => $student['doc_aadhar_delayed'] ?? 0, 'date' => $student['doc_aadhar_date'] ?? ''],
+                                        ['name' => 'Leaving Certificate (LC)', 'path' => $student['doc_lc'] ?? '', 'delayed' => $student['doc_lc_delayed'] ?? 0, 'date' => $student['doc_lc_date'] ?? ''],
+                                        ['name' => 'Birth Certificate', 'path' => $student['doc_birth'] ?? '', 'delayed' => $student['doc_birth_delayed'] ?? 0, 'date' => $student['doc_birth_date'] ?? '']
+                                    ];
+                                    
+                                    foreach ($documents as $doc):
+                                        $is_uploaded = !empty($doc['path']);
+                                        $is_delayed = $doc['delayed'] == 1;
+                                    ?>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                            <?php echo htmlspecialchars($doc['name']); ?>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <?php if ($is_uploaded): ?>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                    Submitted
+                                                </span>
+                                            <?php elseif ($is_delayed): ?>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                    Delayed
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                                    Missing
+                                                </span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            <?php if ($is_uploaded): ?>
+                                                <a href="../../<?php echo htmlspecialchars($doc['path']); ?>" target="_blank" class="text-blue-600 hover:text-blue-900 flex items-center font-medium">
+                                                    <i class="fa-solid fa-eye mr-2"></i> View Document
+                                                </a>
+                                            <?php elseif ($is_delayed): ?>
+                                                <span class="text-gray-600 font-medium">
+                                                    <i class="fa-regular fa-calendar mr-2"></i> Due: <?php echo date('d M Y', strtotime($doc['date'])); ?>
+                                                </span>
+                                            <?php else: ?>
+                                                -
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>

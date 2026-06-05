@@ -15,7 +15,7 @@ $database = new Database();
 $conn = $database->getConnection();
 
 // Verify student belongs to this school
-$stmt = $conn->prepare("SELECT first_name, last_name, admission_no FROM students WHERE id = :id AND school_id = :sid");
+$stmt = $conn->prepare("SELECT * FROM students WHERE id = :id AND school_id = :sid");
 $stmt->execute([':id' => $student_id, ':sid' => $school_id]);
 $student = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -24,25 +24,46 @@ if (!$student) {
     exit;
 }
 
-$uploadDir = __DIR__ . '/../uploads/students/' . $student_id . '/';
+$uploadDir = __DIR__ . '/../../uploads/students/' . $student_id . '/';
+$mandatoryUploadDir = __DIR__ . '/../../uploads/documents/';
 
 // Handle Upload
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['document'])) {
-    if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0777, true);
+    
+    $docName = $_POST['doc_name'] ?? 'document';
+    if ($docName === 'custom' && !empty($_POST['custom_doc_name'])) {
+        $docName = $_POST['custom_doc_name'];
+    }
+    $is_mandatory = in_array($docName, ['doc_passport', 'doc_aadhar', 'doc_lc', 'doc_birth']);
+    
+    $targetDir = $is_mandatory ? $mandatoryUploadDir : $uploadDir;
+    if (!is_dir($targetDir)) {
+        mkdir($targetDir, 0777, true);
     }
     
-    $docName = preg_replace("/[^a-zA-Z0-9.-]/", "_", $_POST['doc_name'] ?? 'document');
     $fileInfo = pathinfo($_FILES['document']['name']);
     $extension = strtolower($fileInfo['extension'] ?? '');
     
     $allowed = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
     
     if (in_array($extension, $allowed)) {
-        $fileName = $docName . '_' . time() . '.' . $extension;
-        $destination = $uploadDir . $fileName;
+        if ($is_mandatory) {
+            $prefix = str_replace('doc_', '', $docName);
+            $fileName = uniqid($prefix . '_') . '.' . $extension;
+        } else {
+            $safeDocName = preg_replace("/[^a-zA-Z0-9.-]/", "_", $docName);
+            $fileName = $safeDocName . '_' . time() . '.' . $extension;
+        }
+        
+        $destination = $targetDir . $fileName;
         
         if (move_uploaded_file($_FILES['document']['tmp_name'], $destination)) {
+            if ($is_mandatory) {
+                // Update students table
+                $dbPath = 'uploads/documents/' . $fileName;
+                $updateStmt = $conn->prepare("UPDATE students SET {$docName} = :path, {$docName}_delayed = 0, {$docName}_date = NULL WHERE id = :id");
+                $updateStmt->execute([':path' => $dbPath, ':id' => $student_id]);
+            }
             $_SESSION['success'] = "Document uploaded successfully.";
         } else {
             $_SESSION['error'] = "Failed to move uploaded file.";
@@ -84,6 +105,13 @@ if (is_dir($uploadDir)) {
         }
     }
 }
+
+// Calculate pending mandatory documents
+$pending_docs = [];
+if ($student['doc_passport_delayed'] == 1 && empty($student['doc_passport'])) $pending_docs['doc_passport'] = 'Passport Size Photo';
+if ($student['doc_aadhar_delayed'] == 1 && empty($student['doc_aadhar'])) $pending_docs['doc_aadhar'] = 'Aadhar Card';
+if ($student['doc_lc_delayed'] == 1 && empty($student['doc_lc'])) $pending_docs['doc_lc'] = 'Leaving Certificate (LC)';
+if ($student['doc_birth_delayed'] == 1 && empty($student['doc_birth'])) $pending_docs['doc_birth'] = 'Birth Certificate';
 ?>
 
 <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
@@ -123,7 +151,17 @@ if (is_dir($uploadDir)) {
                     <form action="" method="POST" enctype="multipart/form-data" class="p-5">
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Document Type / Name</label>
+                            <?php if (!empty($pending_docs)): ?>
+                            <select name="doc_name" id="doc_name_select" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 mb-2" onchange="toggleCustomDoc(this.value)">
+                                <?php foreach ($pending_docs as $key => $label): ?>
+                                    <option value="<?php echo $key; ?>">Missing: <?php echo $label; ?></option>
+                                <?php endforeach; ?>
+                                <option value="custom">Other Document...</option>
+                            </select>
+                            <input type="text" name="custom_doc_name" id="custom_doc_name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 hidden" placeholder="Enter document name">
+                            <?php else: ?>
                             <input type="text" name="doc_name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Birth Certificate">
+                            <?php endif; ?>
                         </div>
                         <div class="mb-6">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Select File</label>
@@ -208,6 +246,17 @@ if (is_dir($uploadDir)) {
 </main>
 
 <script>
+function toggleCustomDoc(val) {
+    const customInput = document.getElementById('custom_doc_name');
+    if (val === 'custom') {
+        customInput.classList.remove('hidden');
+        customInput.required = true;
+    } else {
+        customInput.classList.add('hidden');
+        customInput.required = false;
+    }
+}
+
 // Show selected filename
 document.getElementById('file-upload').addEventListener('change', function(e) {
     if(e.target.files.length > 0) {
