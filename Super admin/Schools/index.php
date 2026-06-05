@@ -107,11 +107,14 @@ require_once __DIR__ . '/../includes/topbar.php';
                                             <?php echo date('M d, Y', strtotime($school['created_at'])); ?>
                                         </td>
                                         <td class="px-6 py-4 text-right text-sm font-medium">
-                                            <a href="edit.php?id=<?php echo $school['id']; ?>" class="text-indigo-600 hover:text-indigo-900 mx-2 bg-indigo-50 hover:bg-indigo-100 p-2 rounded-lg transition-colors" title="Edit">
+                                            <a href="resend-credentials.php?id=<?php echo $school['id']; ?>" class="text-blue-600 hover:text-blue-900 mx-1 bg-blue-50 hover:bg-blue-100 p-2 rounded-lg transition-colors" onclick="return confirm('Are you sure you want to reset and resend login credentials for this school?');" title="Resend Credentials">
+                                                <i class="fa-solid fa-envelope"></i>
+                                            </a>
+                                            <a href="edit.php?id=<?php echo $school['id']; ?>" class="text-indigo-600 hover:text-indigo-900 mx-1 bg-indigo-50 hover:bg-indigo-100 p-2 rounded-lg transition-colors" title="Edit">
                                                 <i class="fa-solid fa-pen-to-square"></i>
                                             </a>
                                             <?php if ($school['status'] == 'active'): ?>
-                                            <a href="delete.php?id=<?php echo $school['id']; ?>" class="text-red-600 hover:text-red-900 mx-2 bg-red-50 hover:bg-red-100 p-2 rounded-lg transition-colors" onclick="return confirm('Are you sure you want to deactivate this school?');" title="Deactivate">
+                                            <a href="delete.php?id=<?php echo $school['id']; ?>" class="text-red-600 hover:text-red-900 mx-1 bg-red-50 hover:bg-red-100 p-2 rounded-lg transition-colors" onclick="return confirm('Are you sure you want to deactivate this school?');" title="Deactivate">
                                                 <i class="fa-solid fa-trash-can"></i>
                                             </a>
                                             <?php endif; ?>

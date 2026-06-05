@@ -23,28 +23,26 @@ class AuthController {
     }
 
     private function login() {
-        $admission_no = $_POST['admission_no'] ?? '';
-        $dob = $_POST['dob'] ?? '';
+        $email = $_POST['email'] ?? '';
+        $password = $_POST['password'] ?? '';
 
-        if (empty($admission_no) || empty($dob)) {
-            $_SESSION['error'] = "Admission Number and Date of Birth are required.";
+        if (empty($email) || empty($password)) {
+            $_SESSION['error'] = "Email and Password are required.";
             header("Location: ../login.php");
             exit;
         }
 
         try {
-            $query = "SELECT st.id, st.first_name, st.last_name, st.school_id, st.class_id, st.section_id, st.status 
-                      FROM students st 
-                      WHERE st.admission_no = :admin_no AND st.dob = :dob LIMIT 1";
+            // First authenticate from users table
+            $query = "SELECT id, name, password, school_id, status FROM users WHERE email = :email AND role = 'student' LIMIT 1";
             $stmt = $this->conn->prepare($query);
-            $stmt->bindParam(':admin_no', $admission_no);
-            $stmt->bindParam(':dob', $dob);
+            $stmt->bindParam(':email', $email);
             $stmt->execute();
+            
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            $student = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            if ($student) {
-                if ($student['status'] !== 'active') {
+            if ($user && password_verify($password, $user['password'])) {
+                if ($user['status'] !== 'active') {
                     $_SESSION['error'] = "Your account is inactive. Please contact your school administrator.";
                     header("Location: ../login.php");
                     exit;
@@ -53,7 +51,7 @@ class AuthController {
                 // Check if school is active
                 $schoolQuery = "SELECT school_name, status FROM schools WHERE id = :sid LIMIT 1";
                 $schoolStmt = $this->conn->prepare($schoolQuery);
-                $schoolStmt->bindParam(':sid', $student['school_id']);
+                $schoolStmt->bindParam(':sid', $user['school_id']);
                 $schoolStmt->execute();
                 $school = $schoolStmt->fetch(PDO::FETCH_ASSOC);
 
@@ -63,19 +61,28 @@ class AuthController {
                     exit;
                 }
 
+                // Fetch student profile details using user email or we need to link user_id in students table.
+                // Since students table might not have user_id yet, we use email to link it.
+                $studentQuery = "SELECT id, class_id, section_id FROM students WHERE email = :email LIMIT 1";
+                $studentStmt = $this->conn->prepare($studentQuery);
+                $studentStmt->bindParam(':email', $email);
+                $studentStmt->execute();
+                $studentProfile = $studentStmt->fetch(PDO::FETCH_ASSOC);
+
                 // Login successful
-                $_SESSION['student_id'] = $student['id'];
-                $_SESSION['student_name'] = $student['first_name'] . ' ' . $student['last_name'];
-                $_SESSION['school_id'] = $student['school_id'];
+                $_SESSION['student_id'] = $user['id']; // Or $studentProfile['id'] depending on app design. Let's use profile id for student_id and user_id for auth.
+                $_SESSION['student_profile_id'] = $studentProfile ? $studentProfile['id'] : null;
+                $_SESSION['student_name'] = $user['name'];
+                $_SESSION['school_id'] = $user['school_id'];
                 $_SESSION['school_name'] = $school['school_name'];
-                $_SESSION['class_id'] = $student['class_id'];
-                $_SESSION['section_id'] = $student['section_id'];
+                $_SESSION['class_id'] = $studentProfile ? $studentProfile['class_id'] : null;
+                $_SESSION['section_id'] = $studentProfile ? $studentProfile['section_id'] : null;
                 
                 header("Location: ../dashboard.php");
                 exit;
             }
 
-            $_SESSION['error'] = "Invalid Admission Number or Date of Birth.";
+            $_SESSION['error'] = "Invalid Email or Password.";
             header("Location: ../login.php");
         } catch (PDOException $e) {
             $_SESSION['error'] = "System error during login.";

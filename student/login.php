@@ -88,22 +88,22 @@ if (isset($_SESSION['student_id'])) {
             <input type="hidden" name="action" value="login">
             
             <div class="mb-5">
-                <label for="admission_no" class="block text-sm font-medium text-gray-700 mb-1">Admission Number</label>
+                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <i class="fa-solid fa-id-card text-gray-400"></i>
+                        <i class="fa-regular fa-envelope text-gray-400"></i>
                     </div>
-                    <input type="text" id="admission_no" name="admission_no" class="wm-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="e.g. STU1024" required>
+                    <input type="email" id="email" name="email" class="wm-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="student@example.com" required>
                 </div>
             </div>
 
             <div class="mb-6">
-                <label for="dob" class="block text-sm font-medium text-gray-700 mb-1">Date of Birth</label>
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <i class="fa-solid fa-calendar-days text-gray-400"></i>
+                        <i class="fa-solid fa-lock text-gray-400"></i>
                     </div>
-                    <input type="date" id="dob" name="dob" class="wm-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" required>
+                    <input type="password" id="password" name="password" class="wm-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="••••••••" required>
                 </div>
             </div>
 

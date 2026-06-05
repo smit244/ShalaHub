@@ -3,7 +3,7 @@ require_once __DIR__ . '/../config/database.php';
 
 class User {
     private $conn;
-    private $table_name = "admins"; // એડમિન માટેનું ટેબલ
+    private $table_name = "users"; // એડમિન માટેનું ટેબલ (now uses global users table)
 
     public $id;
     public $name;
@@ -20,7 +20,7 @@ class User {
         if ($this->conn === null) {
             die("Database connection failed. Please check your database configuration.");
         }
-        $query = "INSERT INTO " . $this->table_name . " (name, email, password) VALUES (:name, :email, :password)";
+        $query = "INSERT INTO " . $this->table_name . " (role, name, email, password) VALUES ('super_admin', :name, :email, :password)";
         
         $stmt = $this->conn->prepare($query);
 
@@ -45,7 +45,7 @@ class User {
         if ($this->conn === null) {
             die("Database connection failed. Please check your database configuration.");
         }
-        $query = "SELECT id FROM " . $this->table_name . " WHERE email = ? LIMIT 0,1";
+        $query = "SELECT id FROM " . $this->table_name . " WHERE email = ? AND role = 'super_admin' LIMIT 0,1";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(1, $email);
         $stmt->execute();
@@ -57,7 +57,7 @@ class User {
         if ($this->conn === null) {
             die("Database connection failed. Please check your database configuration.");
         }
-        $query = "SELECT id, name, password FROM " . $this->table_name . " WHERE email = ? LIMIT 0,1";
+        $query = "SELECT id, name, password FROM " . $this->table_name . " WHERE email = ? AND role = 'super_admin' LIMIT 0,1";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(1, $email);
         $stmt->execute();

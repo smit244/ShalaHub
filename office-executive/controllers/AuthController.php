@@ -1,0 +1,85 @@
+<?php
+session_start();
+require_once __DIR__ . '/../../Super admin/config/database.php';
+
+class AuthController {
+    private $conn;
+
+    public function __construct() {
+        $database = new Database();
+        $this->conn = $database->getConnection();
+    }
+
+    public function handleRequest() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (isset($_POST['action'])) {
+                if ($_POST['action'] === 'login') {
+                    $this->login();
+                }
+            }
+        } elseif (isset($_GET['action']) && $_GET['action'] === 'logout') {
+            $this->logout();
+        }
+    }
+
+    private function login() {
+        $email = $_POST['email'] ?? '';
+        $password = $_POST['password'] ?? '';
+
+        if (empty($email) || empty($password)) {
+            $_SESSION['error'] = "Email and Password are required.";
+            header("Location: ../login.php");
+            exit;
+        }
+
+        try {
+            $query = "SELECT u.id, u.name, u.password, u.school_id, s.school_name, s.status as school_status 
+                      FROM users u 
+                      JOIN schools s ON u.school_id = s.id 
+                      WHERE u.email = :email AND u.role = 'office_executive' AND u.status = 'active' LIMIT 1";
+            $stmt = $this->conn->prepare($query);
+            $stmt->bindParam(':email', $email);
+            $stmt->execute();
+
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($user) {
+                if ($user['school_status'] !== 'active') {
+                    $_SESSION['error'] = "Your school account is inactive. Please contact the Super Admin.";
+                    header("Location: ../login.php");
+                    exit;
+                }
+
+                if (password_verify($password, $user['password'])) {
+                    // Login successful
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['office_executive_id'] = $user['id'];
+                    $_SESSION['office_executive_name'] = $user['name'];
+                    $_SESSION['school_id'] = $user['school_id'];
+                    $_SESSION['school_name'] = $user['school_name'];
+                    header("Location: ../dashboard.php");
+                    exit;
+                }
+            }
+
+            $_SESSION['error'] = "Invalid email or password.";
+            header("Location: ../login.php");
+        } catch (PDOException $e) {
+            $_SESSION['error'] = "System error during login.";
+            header("Location: ../login.php");
+        }
+        exit;
+    }
+
+    private function logout() {
+        session_destroy();
+        header("Location: ../login.php");
+        exit;
+    }
+}
+
+if (basename($_SERVER['PHP_SELF']) == 'AuthController.php') {
+    $auth = new AuthController();
+    $auth->handleRequest();
+}
+?>
