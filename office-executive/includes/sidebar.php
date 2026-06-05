@@ -57,6 +57,25 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Attendance</span>
         </a>
 
+        <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Academic Support</p>
+
+        <a href="<?php echo $basePath; ?>academic/allocations.php" class="nav-item <?php echo ($currentPage == 'allocations') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-book-open"></i>
+            <span>Class Allocations</span>
+        </a>
+        <a href="<?php echo $basePath; ?>academic/timetable.php" class="nav-item <?php echo ($currentPage == 'timetable') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-calendar-week"></i>
+            <span>Timetable</span>
+        </a>
+        <a href="<?php echo $basePath; ?>academic/homework.php" class="nav-item <?php echo ($currentPage == 'homework') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-book"></i>
+            <span>Homework</span>
+        </a>
+        <a href="<?php echo $basePath; ?>academic/calendar.php" class="nav-item <?php echo ($currentPage == 'academic_calendar') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-regular fa-calendar-days"></i>
+            <span>Academic Calendar</span>
+        </a>
+
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Document Management</p>
 
         <a href="<?php echo $basePath; ?>documents/students.php" class="nav-item <?php echo ($currentPage == 'student_documents') ? 'active' : ''; ?>">
