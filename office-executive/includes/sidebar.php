@@ -47,9 +47,33 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Students</span>
         </a>
 
+         <a href="<?php echo $basePath; ?>teachers/index.php" class="nav-item <?php echo ($currentPage == 'teachers') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-chalkboard-user"></i>
+            <span>Teachers</span>
+        </a>
+
         <a href="<?php echo $basePath; ?>attendance/student-attendance.php" class="nav-item <?php echo ($currentPage == 'attendance') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-clipboard-check"></i>
             <span>Attendance</span>
+        </a>
+
+        <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Document Management</p>
+
+        <a href="<?php echo $basePath; ?>documents/students.php" class="nav-item <?php echo ($currentPage == 'student_documents') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-file-invoice"></i>
+            <span>Student Documents</span>
+        </a>
+        <a href="<?php echo $basePath; ?>documents/staff.php" class="nav-item <?php echo ($currentPage == 'staff_documents') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-file-signature"></i>
+            <span>Staff Documents</span>
+        </a>
+        <a href="<?php echo $basePath; ?>documents/expiring.php" class="nav-item <?php echo ($currentPage == 'expiring_documents') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-regular fa-clock"></i>
+            <span>Expiry Tracking</span>
+        </a>
+        <a href="<?php echo $basePath; ?>documents/bulk-upload.php" class="nav-item <?php echo ($currentPage == 'bulk_upload') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-cloud-arrow-up"></i>
+            <span>Bulk Upload</span>
         </a>
 
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Exams & Results</p>

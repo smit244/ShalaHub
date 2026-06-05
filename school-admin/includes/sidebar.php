@@ -103,6 +103,11 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
 
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Administration</p>
 
+        <a href="<?php echo $basePath; ?>office-executives/index.php" class="nav-item <?php echo ($currentPage == 'office-executives') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-user-tie"></i>
+            <span>Office Executives</span>
+        </a>
+
         <a href="<?php echo $basePath; ?>fees/index.php" class="nav-item <?php echo ($currentPage == 'fees') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-indian-rupee-sign"></i>
             <span>Manage Fees</span>

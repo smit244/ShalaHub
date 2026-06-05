@@ -1,6 +1,6 @@
 <?php
 $page = 'dashboard';
-$pageTitle = 'School Dashboard - ShalaHub';
+$pageTitle = 'Office Executive Dashboard - ShalaHub';
 $topbarTitle = 'Overview';
 
 require_once __DIR__ . '/includes/header.php';
@@ -69,7 +69,7 @@ $hour = (int)date('H');
 if ($hour < 12) $greeting = 'Good morning';
 elseif ($hour < 17) $greeting = 'Good afternoon';
 else $greeting = 'Good evening';
-$adminName = $_SESSION['school_admin_name'] ?? 'Principal';
+$adminName = $_SESSION['office_executive_name'] ?? 'Executive';
 $schoolName = $_SESSION['school_name'] ?? 'your school';
 $todayFormatted = date('l, F j, Y');
 ?>
@@ -143,7 +143,6 @@ $todayFormatted = date('l, F j, Y');
             <div class="panel overflow-hidden">
                 <div class="px-5 py-4 border-b border-gray-50 flex items-center justify-between">
                     <h3 class="text-sm font-bold text-gray-800">Faculty Performance Index</h3>
-                    <a href="teachers/index.php" class="text-xs font-medium text-indigo-500 hover:text-indigo-700 transition-colors">View All →</a>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full">
@@ -216,7 +215,7 @@ $todayFormatted = date('l, F j, Y');
                             <tr>
                                 <td colspan="5" class="px-5 py-8 text-center text-sm text-gray-400">
                                     <i class="fa-solid fa-chalkboard-user text-3xl text-gray-200 mb-2 block"></i>
-                                    No teachers added yet. <a href="teachers/create.php" class="text-indigo-500 hover:underline">Add your first teacher →</a>
+                                    No teachers added yet.
                                 </td>
                             </tr>
                             <?php endif; ?>

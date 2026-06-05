@@ -15,20 +15,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $conn = $database->getConnection();
     
     $class_name = trim($_POST['class_name'] ?? '');
+    $sections_input = trim($_POST['sections'] ?? '');
 
     if ($conn && !empty($class_name)) {
         try {
+            $conn->beginTransaction();
+
             $query = "INSERT INTO classes (school_id, class_name) VALUES (:sid, :cname)";
-            
             $stmt = $conn->prepare($query);
             $stmt->bindParam(':sid', $school_id);
             $stmt->bindParam(':cname', $class_name);
             $stmt->execute();
             
-            $_SESSION['success'] = "Class '{$class_name}' added successfully!";
+            $class_id = $conn->lastInsertId();
+
+            if (!empty($sections_input)) {
+                $sections_array = array_filter(array_map('trim', explode(',', $sections_input)));
+                if (!empty($sections_array)) {
+                    $sec_query = "INSERT INTO sections (class_id, section_name) VALUES (:cid, :sname)";
+                    $sec_stmt = $conn->prepare($sec_query);
+                    foreach ($sections_array as $sec_name) {
+                        $sec_stmt->execute([':cid' => $class_id, ':sname' => $sec_name]);
+                    }
+                }
+            }
+
+            $conn->commit();
+            
+            $_SESSION['success'] = "Class '{$class_name}' and sections added successfully!";
             echo "<script>window.location.href = 'index.php';</script>";
             exit;
         } catch (PDOException $e) {
+            $conn->rollBack();
             $error = "Error adding class: " . $e->getMessage();
         }
     } else {
@@ -58,11 +76,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-layer-group text-blue-500 mr-2"></i> Class Details</h3>
                 
-                <div class="space-y-6 mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Class Name *</label>
                         <input type="text" name="class_name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Class 1">
-                        <p class="text-xs text-gray-500 mt-1">Provide a name or number for the class (e.g., Nursery, KG, Class 10).</p>
+                        <p class="text-xs text-gray-500 mt-1">Name or number for the class.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Sections (Optional)</label>
+                        <input type="text" name="sections" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. A, B, C">
+                        <p class="text-xs text-gray-500 mt-1">Comma separated sections (e.g. A, B, C, D).</p>
                     </div>
                 </div>
 
