@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once __DIR__ . '/../helpers/send_result_email.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
 $message = '';
@@ -45,7 +46,65 @@ if ($conn && isset($_GET['action']) && isset($_GET['exam_id'])) {
             $stmt = $conn->prepare($update_sql);
             $stmt->execute([':status' => $status, ':eid' => $exam_id, ':sid' => $school_id]);
             
-            $_SESSION['message'] = ($status == 1) ? "Exam results published successfully! Students can now view their results." : "Exam results unpublished. Hidden from students.";
+            if ($status == 1) {
+                // Fetch exam name
+                $exam_stmt = $conn->prepare("SELECT exam_name FROM exams WHERE id = :eid");
+                $exam_stmt->execute([':eid' => $exam_id]);
+                $exam_name = $exam_stmt->fetchColumn();
+
+                // Fetch students who have marks for this exam
+                $st_stmt = $conn->prepare("
+                    SELECT DISTINCT s.id, s.first_name, s.last_name, s.email, s.class_id 
+                    FROM students s 
+                    JOIN marks m ON m.student_id = s.id 
+                    WHERE m.exam_id = :eid AND s.status = 'active'
+                ");
+                $st_stmt->execute([':eid' => $exam_id]);
+                $students = $st_stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                foreach ($students as $student) {
+                    $student_id = $student['id'];
+                    $class_id = $student['class_id'];
+                    
+                    // Fetch marks and subjects for this student
+                    $marks_q = $conn->prepare("
+                        SELECT sub.subject_name, es.max_marks, es.passing_marks, m.marks_obtained 
+                        FROM exam_subjects es 
+                        JOIN subjects sub ON es.subject_id = sub.id 
+                        LEFT JOIN marks m ON m.subject_id = es.subject_id AND m.exam_id = es.exam_id AND m.student_id = :sid 
+                        WHERE es.exam_id = :eid AND es.class_id = :cid
+                    ");
+                    $marks_q->execute([
+                        ':sid' => $student_id,
+                        ':eid' => $exam_id,
+                        ':cid' => $class_id
+                    ]);
+                    
+                    $total_max = 0;
+                    $total_obtained = 0;
+                    $is_pass = true;
+                    $marks_list = [];
+
+                    while ($row = $marks_q->fetch(PDO::FETCH_ASSOC)) {
+                        $marks_list[] = $row;
+                        $total_max += $row['max_marks'];
+                        $obtained = $row['marks_obtained'] !== null ? floatval($row['marks_obtained']) : 0;
+                        $total_obtained += $obtained;
+                        
+                        if ($obtained < $row['passing_marks']) {
+                            $is_pass = false;
+                        }
+                    }
+                    
+                    if ($total_max > 0 && !empty($student['email'])) {
+                        $percentage = ($total_obtained / $total_max) * 100;
+                        $grade = $is_pass ? 'PASS' : 'FAIL';
+                        sendResultEmail($student, $exam_name, $total_max, $total_obtained, round($percentage, 2), $grade, $marks_list);
+                    }
+                }
+            }
+
+            $_SESSION['message'] = ($status == 1) ? "Exam results published successfully! Students have been emailed their results." : "Exam results unpublished. Hidden from students.";
             echo "<script>window.location.href = 'publish-result.php';</script>";
             exit;
         } catch (PDOException $e) {

@@ -10,10 +10,10 @@ require_once __DIR__ . '/../../PHPMailer-master/src/SMTP.php';
 function sendExamTimetableMail($conn, $class_id, $exam_id)
 {
     $students = $conn->query("
-        SELECT student_name,email
-        FROM students
-        WHERE class_id='$class_id'
-    ");
+    SELECT first_name,last_name,email
+    FROM students
+    WHERE class_id='$class_id'
+");
 
     $timetable = $conn->query("
         SELECT
@@ -52,13 +52,13 @@ function sendExamTimetableMail($conn, $class_id, $exam_id)
             $mail->Host = 'smtp.gmail.com';
             $mail->SMTPAuth = true;
 
-            $mail->Username = 'yourgmail@gmail.com';
-            $mail->Password = 'gmail-app-password';
+            $mail->Username = 'ssm07.tdec@gmail.com';
+            $mail->Password = 'lrnu cbzp ojfb mjfq';
 
             $mail->SMTPSecure = 'tls';
             $mail->Port = 587;
 
-            $mail->setFrom('yourgmail@gmail.com','ShalaHub ERP');
+            $mail->setFrom('ssm07.tdec@gmail.com','ShalaHub ERP');
 
             $mail->addAddress($student['email']);
 
@@ -66,9 +66,10 @@ function sendExamTimetableMail($conn, $class_id, $exam_id)
 
             $mail->Subject = 'Exam Timetable Published';
 
-            $mail->Body = "
-            <h3>Dear {$student['student_name']}</h3>
+            $student_name = $student['first_name'] . ' ' . $student['last_name'];
 
+            $mail->Body = "
+            <h3>Dear {$student_name}</h3>
             <p>Your Exam Timetable has been published.</p>
 
             <table border='1' cellpadding='8'>

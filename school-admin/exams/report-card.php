@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once __DIR__ . '/../helpers/send_result_email.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
 $error = '';
@@ -105,6 +106,17 @@ if ($conn && $selected_exam && $selected_class && $student_id) {
                 'percentage' => round($percentage, 2),
                 'result' => $is_pass ? 'PASS' : 'FAIL'
             ];
+
+            // Handle email result action
+            if (isset($_GET['action']) && $_GET['action'] === 'email_result') {
+                $grade = $is_pass ? 'PASS' : 'FAIL';
+                $emailSent = sendResultEmail($student_info, $exam_info['exam_name'], $total_max, $total_obtained, round($percentage, 2), $grade, $marks_list);
+                if ($emailSent) {
+                    $error = "<div class='text-green-700'>Result emailed successfully to " . htmlspecialchars($student_info['email']) . "!</div>";
+                } else {
+                    $error = "Failed to send email to " . htmlspecialchars($student_info['email']) . ".";
+                }
+            }
         }
     } catch (PDOException $e) {
         $error = "Failed to generate report card: " . $e->getMessage();
@@ -129,7 +141,10 @@ if ($conn && $selected_exam && $selected_class && $student_id) {
             </div>
             
             <?php if ($student_id): ?>
-                <div>
+                <div class="flex space-x-2">
+                    <a href="?action=email_result&exam_id=<?php echo $selected_exam; ?>&class_id=<?php echo $selected_class; ?>&student_id=<?php echo $student_id; ?>" class="bg-amber-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-amber-600 transition-colors shadow-sm flex items-center">
+                        <i class="fa-solid fa-envelope mr-2"></i> Email Result
+                    </a>
                     <button onclick="window.print()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 transition-colors shadow-sm flex items-center">
                         <i class="fa-solid fa-print mr-2"></i> Print Report Card
                     </button>
