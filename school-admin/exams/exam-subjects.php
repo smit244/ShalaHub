@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once '../helpers/send_exam_timetable.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
 $message = '';
@@ -80,6 +81,8 @@ if ($conn && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_exam_su
                 $stmt_del = $conn->prepare("DELETE FROM exam_subjects WHERE id = :id");
                 $stmt_del->execute([':id' => $rec_id]);
             }
+
+            sendExamTimetableMail($conn, $class_id, $exam_id);
 
             $message = "Timetable & Subjects configured successfully!";
         } catch (PDOException $e) {
