@@ -639,3 +639,81 @@
 2026-06-05 09:05:05 [2] SERVER -> CLIENT: 250 2.0.0 OK  1780643107 98e67ed59e1d1-37134db9763sm454091a91.1 - gsmtp
 2026-06-05 09:05:05 [1] CLIENT -> SERVER: QUIT
 2026-06-05 09:05:05 [2] SERVER -> CLIENT: 221 2.0.0 closing connection 98e67ed59e1d1-37134db9763sm454091a91.1 - gsmtp
+2026-06-05 11:40:17 [2] SERVER -> CLIENT: 220 smtp.gmail.com ESMTP 98e67ed59e1d1-36f6d1fec67sm7496929a91.11 - gsmtp
+2026-06-05 11:40:17 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-05 11:40:17 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [2409:40c1:110b:89c8:34bc:4746:ffc2:e468]
+250-SIZE 35882577
+250-8BITMIME
+250-STARTTLS
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-05 11:40:17 [1] CLIENT -> SERVER: STARTTLS
+2026-06-05 11:40:18 [2] SERVER -> CLIENT: 220 2.0.0 Ready to start TLS
+2026-06-05 11:40:18 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-05 11:40:18 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [2409:40c1:110b:89c8:34bc:4746:ffc2:e468]
+250-SIZE 35882577
+250-8BITMIME
+250-AUTH LOGIN PLAIN XOAUTH2 PLAIN-CLIENTTOKEN OAUTHBEARER XOAUTH
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-05 11:40:18 [1] CLIENT -> SERVER: AUTH LOGIN
+2026-06-05 11:40:18 [2] SERVER -> CLIENT: 334 VXNlcm5hbWU6
+2026-06-05 11:40:18 [1] CLIENT -> SERVER: [credentials hidden]2026-06-05 11:40:19 [2] SERVER -> CLIENT: 334 UGFzc3dvcmQ6
+2026-06-05 11:40:19 [1] CLIENT -> SERVER: [credentials hidden]2026-06-05 11:40:19 [2] SERVER -> CLIENT: 235 2.7.0 Accepted
+2026-06-05 11:40:19 [1] CLIENT -> SERVER: MAIL FROM:<ssm07.tdec@gmail.com>
+2026-06-05 11:40:19 [2] SERVER -> CLIENT: 250 2.1.0 OK 98e67ed59e1d1-36f6d1fec67sm7496929a91.11 - gsmtp
+2026-06-05 11:40:19 [1] CLIENT -> SERVER: RCPT TO:<zeeljivani3101@gmail.com>
+2026-06-05 11:40:20 [2] SERVER -> CLIENT: 250 2.1.5 OK 98e67ed59e1d1-36f6d1fec67sm7496929a91.11 - gsmtp
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: DATA
+2026-06-05 11:40:20 [2] SERVER -> CLIENT: 354 Go ahead 98e67ed59e1d1-36f6d1fec67sm7496929a91.11 - gsmtp
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: Date: Fri, 5 Jun 2026 11:40:17 +0200
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: To: zeeljivani3101@gmail.com
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: From: ShalaHub Admin <ssm07.tdec@gmail.com>
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: Reply-To: ShalaHub Support <ssm07.tdec@gmail.com>
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: Subject: Welcome to Shalahub Super Admin
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: Message-ID: <8rAwhOijxaH0cb11O51UDGILpK8prZt3X9vKKfMoE@localhost>
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: X-Mailer: PHPMailer 7.1.1 (https://github.com/PHPMailer/PHPMailer)
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: MIME-Version: 1.0
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: Content-Type: multipart/alternative;
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:  boundary="b1=_8rAwhOijxaH0cb11O51UDGILpK8prZt3X9vKKfMoE"
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: 
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: --b1=_8rAwhOijxaH0cb11O51UDGILpK8prZt3X9vKKfMoE
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: Content-Type: text/plain; charset=UTF-8
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: 
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: 
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 રજીસ્ટ્રેશન સફળ રહ્યું!
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 નમસ્કાર zeel,
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 તમારું સુપર એડમિન એકાઉન્ટ બની ગયું છે. લોગિન કરવા માટે નીચેની માહિતીનો ઉપયોગ કરો:
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 Email ID: zeeljivani3101@gmail.com
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 Password: 69Y3eO@gZR
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 તમે અહી ક્લિક કરીને લોગિન કરી શકો છો.
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:             
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: 
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: --b1=_8rAwhOijxaH0cb11O51UDGILpK8prZt3X9vKKfMoE
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: Content-Type: text/html; charset=UTF-8
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: 
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: 
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 <h2>રજીસ્ટ્રેશન સફળ રહ્યું!</h2>
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 <p>નમસ્કાર zeel,</p>
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 <p>તમારું સુપર એડમિન એકાઉન્ટ બની ગયું છે. લોગિન કરવા માટે નીચેની માહિતીનો ઉપયોગ કરો:</p>
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 <p><b>Email ID:</b> zeeljivani3101@gmail.com</p>
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 <p><b>Password:</b> 69Y3eO@gZR</p>
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 <br>
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:                 <p>તમે <a href='http://localhost/shalahub/Super admin/login.php'>અહી ક્લિક કરીને</a> લોગિન કરી શકો છો.</p>
+2026-06-05 11:40:20 [1] CLIENT -> SERVER:             
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: 
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: 
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: --b1=_8rAwhOijxaH0cb11O51UDGILpK8prZt3X9vKKfMoE--
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: 
+2026-06-05 11:40:20 [1] CLIENT -> SERVER: .
+2026-06-05 11:40:21 [2] SERVER -> CLIENT: 250 2.0.0 OK  1780652422 98e67ed59e1d1-36f6d1fec67sm7496929a91.11 - gsmtp
+2026-06-05 11:40:21 [1] CLIENT -> SERVER: QUIT
+2026-06-05 11:40:22 [2] SERVER -> CLIENT: 221 2.0.0 closing connection 98e67ed59e1d1-36f6d1fec67sm7496929a91.11 - gsmtp
