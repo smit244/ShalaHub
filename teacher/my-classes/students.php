@@ -1,0 +1,235 @@
+<?php
+$page = 'my-classes';
+$pageTitle = 'Class Students - ShalaHub';
+$topbarTitle = 'Students List';
+
+require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../includes/sidebar.php';
+require_once __DIR__ . '/../includes/topbar.php';
+require_once __DIR__ . '/../../Super admin/config/database.php';
+
+$class_id = $_GET['id'] ?? 1;
+
+// Mock data for Students & Parents
+$students = [
+    [
+        'id' => 101, 'roll_no' => '1', 'name' => 'Aarav Patel', 'gender' => 'Male', 'dob' => '2008-05-14',
+        'email' => 'aarav.p@example.com', 'phone' => '+91 9876543210', 'avatar' => 'https://ui-avatars.com/api/?name=Aarav+Patel&background=random',
+        'parent_name' => 'Ramesh Patel', 'parent_phone' => '+91 9123456780', 'parent_email' => 'ramesh.p@example.com', 'address' => '12, Sunshine Avenue, Ahmedabad'
+    ],
+    [
+        'id' => 102, 'roll_no' => '2', 'name' => 'Diya Sharma', 'gender' => 'Female', 'dob' => '2008-08-22',
+        'email' => 'diya.s@example.com', 'phone' => '+91 9876543211', 'avatar' => 'https://ui-avatars.com/api/?name=Diya+Sharma&background=random',
+        'parent_name' => 'Suresh Sharma', 'parent_phone' => '+91 9123456781', 'parent_email' => 'suresh.s@example.com', 'address' => '45, Green Park, Delhi'
+    ],
+    [
+        'id' => 103, 'roll_no' => '3', 'name' => 'Rohan Singh', 'gender' => 'Male', 'dob' => '2008-01-10',
+        'email' => 'rohan.s@example.com', 'phone' => '+91 9876543212', 'avatar' => 'https://ui-avatars.com/api/?name=Rohan+Singh&background=random',
+        'parent_name' => 'Vikram Singh', 'parent_phone' => '+91 9123456782', 'parent_email' => 'vikram.s@example.com', 'address' => '8, Royal Towers, Mumbai'
+    ]
+];
+?>
+
+<main class="flex-1 overflow-x-hidden overflow-y-auto p-6 lg:p-8 bg-gray-50/50 relative">
+    
+    <div class="mb-6 flex items-center justify-between fade-up">
+        <div>
+            <a href="class-details.php?id=<?php echo $class_id; ?>" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-indigo-600 mb-2 transition-colors">
+                <i class="fa-solid fa-arrow-left mr-2"></i> Back to Class Details
+            </a>
+            <h1 class="text-2xl font-bold text-gray-900">Students Directory</h1>
+            <p class="text-sm text-gray-500 mt-1">Class Roll Numbers, Profiles, and Parent Details</p>
+        </div>
+        <div>
+            <button onclick="window.print()" class="px-4 py-2 bg-white border border-gray-200 text-gray-700 text-sm font-medium rounded-lg shadow-sm hover:bg-gray-50 transition-colors">
+                <i class="fa-solid fa-print mr-2"></i> Print Roll List
+            </button>
+        </div>
+    </div>
+
+    <!-- Students Table -->
+    <div class="panel overflow-hidden fade-up fade-up-1">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50/80 border-b border-gray-100">
+                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-20">Roll No</th>
+                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Student Profile</th>
+                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider hidden md:table-cell">Contact</th>
+                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider hidden lg:table-cell">Parent Details</th>
+                        <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    <?php foreach($students as $student): ?>
+                    <tr class="hover:bg-gray-50/50 transition-colors group">
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 font-bold text-sm">
+                                <?php echo htmlspecialchars($student['roll_no']); ?>
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <img src="<?php echo htmlspecialchars($student['avatar']); ?>" alt="Avatar" class="w-10 h-10 rounded-full border border-gray-200">
+                                <div>
+                                    <p class="text-sm font-bold text-gray-900"><?php echo htmlspecialchars($student['name']); ?></p>
+                                    <p class="text-xs text-gray-500 mt-0.5"><?php echo htmlspecialchars($student['gender']); ?> &bull; DOB: <?php echo date('d M Y', strtotime($student['dob'])); ?></p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 hidden md:table-cell">
+                            <div class="text-sm text-gray-600">
+                                <p><i class="fa-solid fa-envelope text-gray-400 mr-1 w-4"></i> <?php echo htmlspecialchars($student['email']); ?></p>
+                                <p class="mt-1"><i class="fa-solid fa-phone text-gray-400 mr-1 w-4"></i> <?php echo htmlspecialchars($student['phone']); ?></p>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 hidden lg:table-cell">
+                            <div class="text-sm text-gray-600">
+                                <p class="font-medium text-gray-800"><?php echo htmlspecialchars($student['parent_name']); ?></p>
+                                <p class="text-xs mt-0.5 text-gray-500"><?php echo htmlspecialchars($student['parent_phone']); ?></p>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <button onclick='openModal(<?php echo json_encode($student); ?>)' class="px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors">
+                                View Profile
+                            </button>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- Overlay & Modal for Profile View -->
+<div id="profileModal" class="fixed inset-0 z-50 hidden">
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" onclick="closeModal()"></div>
+    
+    <!-- Modal Dialog -->
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl transform transition-transform translate-x-full duration-300 flex flex-col" id="modalDialog">
+        
+        <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+            <h3 class="text-lg font-bold text-gray-900">Student Profile</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-colors">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+
+        <div class="p-6 flex-1 overflow-y-auto">
+            <!-- Header Info -->
+            <div class="text-center mb-8">
+                <img id="m_avatar" src="" alt="Avatar" class="w-24 h-24 rounded-full border-4 border-indigo-50 shadow-sm mx-auto mb-3">
+                <h2 id="m_name" class="text-xl font-bold text-gray-900">Student Name</h2>
+                <p class="text-sm text-gray-500 mt-1">Roll No: <span id="m_roll" class="font-semibold text-gray-700"></span> &bull; Class 10-A</p>
+            </div>
+
+            <!-- Student Details -->
+            <div class="mb-6">
+                <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Personal Details</h4>
+                <div class="bg-gray-50 rounded-xl p-4 space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-sm text-gray-500">Gender</span>
+                        <span id="m_gender" class="text-sm font-medium text-gray-900"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-sm text-gray-500">Date of Birth</span>
+                        <span id="m_dob" class="text-sm font-medium text-gray-900"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-sm text-gray-500">Email</span>
+                        <span id="m_email" class="text-sm font-medium text-gray-900"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-sm text-gray-500">Phone</span>
+                        <span id="m_phone" class="text-sm font-medium text-gray-900"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parent Details -->
+            <div>
+                <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Parent / Guardian Details</h4>
+                <div class="bg-indigo-50/50 rounded-xl p-4 space-y-3 border border-indigo-100/50">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <i class="fa-solid fa-user-tie text-xs"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Parent Name</p>
+                            <p id="m_pname" class="text-sm font-bold text-gray-900"></p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <i class="fa-solid fa-phone text-xs"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Contact Number</p>
+                            <p id="m_pphone" class="text-sm font-medium text-gray-900"></p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <i class="fa-solid fa-envelope text-xs"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Email Address</p>
+                            <p id="m_pemail" class="text-sm font-medium text-gray-900"></p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <i class="fa-solid fa-location-dot text-xs"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Residential Address</p>
+                            <p id="m_paddress" class="text-sm font-medium text-gray-900"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        
+        <div class="p-4 border-t border-gray-100 bg-white flex gap-3">
+            <button onclick="closeModal()" class="flex-1 py-2.5 border border-gray-200 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors">Close</button>
+            <a href="communication.php?id=<?php echo $class_id; ?>&parent_mode=1" class="flex-1 py-2.5 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition-colors text-center">
+                Message Parent
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openModal(student) {
+        document.getElementById('profileModal').classList.remove('hidden');
+        setTimeout(() => {
+            document.getElementById('modalDialog').classList.remove('translate-x-full');
+        }, 10);
+
+        // Populate data
+        document.getElementById('m_avatar').src = student.avatar;
+        document.getElementById('m_name').innerText = student.name;
+        document.getElementById('m_roll').innerText = student.roll_no;
+        document.getElementById('m_gender').innerText = student.gender;
+        document.getElementById('m_dob').innerText = student.dob;
+        document.getElementById('m_email').innerText = student.email;
+        document.getElementById('m_phone').innerText = student.phone;
+
+        document.getElementById('m_pname').innerText = student.parent_name;
+        document.getElementById('m_pphone').innerText = student.parent_phone;
+        document.getElementById('m_pemail').innerText = student.parent_email;
+        document.getElementById('m_paddress').innerText = student.address;
+    }
+
+    function closeModal() {
+        document.getElementById('modalDialog').classList.add('translate-x-full');
+        setTimeout(() => {
+            document.getElementById('profileModal').classList.add('hidden');
+        }, 300); // Wait for transition
+    }
+</script>
+
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>
