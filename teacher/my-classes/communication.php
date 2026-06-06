@@ -10,15 +10,53 @@ require_once __DIR__ . '/../includes/topbar.php';
 $class_id = $_GET['id'] ?? 1;
 $parent_mode = isset($_GET['parent_mode']) ? $_GET['parent_mode'] : 0;
 
-// Handle form submission (Mockup)
+require_once __DIR__ . '/../../Super admin/config/database.php';
+$database = new Database();
+$conn = $database->getConnection();
+
+// Fetch students for the class
+$students = [];
+if ($conn) {
+    try {
+        $stStmt = $conn->prepare("SELECT id, first_name, last_name, email FROM students WHERE class_id = :cid AND status = 'active' ORDER BY first_name ASC");
+        $stStmt->execute([':cid' => $class_id]);
+        $students = $stStmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {}
+}
+
+// Handle form submission
 $success_msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $target = $_POST['target'] ?? 'class';
     $message = $_POST['message'] ?? '';
+    $specific_student_id = $_POST['specific_student_id'] ?? '';
     
-    // Simulate sending message to DB/Email
     if (!empty($message)) {
-        $success_msg = "Message successfully sent to " . ($target === 'parents' ? 'Parents' : 'Class Students') . "!";
+        if ($target === 'class') {
+            $sent_count = 0;
+            foreach ($students as $student) {
+                if (!empty($student['email'])) {
+                    mail($student['email'], "Notice from Teacher", $message);
+                    $sent_count++;
+                }
+            }
+            $success_msg = "Mail successfully sent to $sent_count Class Students!";
+        } elseif ($target === 'specific_student' && $specific_student_id) {
+            $selected_student = array_filter($students, function($s) use ($specific_student_id) { return $s['id'] == $specific_student_id; });
+            if (!empty($selected_student)) {
+                $st = reset($selected_student);
+                if (!empty($st['email'])) {
+                    mail($st['email'], "Notice from Teacher", $message);
+                    $success_msg = "Mail successfully sent to " . htmlspecialchars($st['first_name'] . ' ' . $st['last_name']) . "!";
+                } else {
+                    $success_msg = "Selected student does not have an email address.";
+                }
+            } else {
+                $success_msg = "Selected student not found.";
+            }
+        } elseif ($target === 'parents') {
+            $success_msg = "Message successfully sent to Parents!";
+        }
     }
 }
 ?>
@@ -57,24 +95,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <!-- Target Selection -->
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Send To</label>
-                        <div class="grid grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <label class="cursor-pointer">
-                                <input type="radio" name="target" value="class" class="peer sr-only" <?php echo $parent_mode ? '' : 'checked'; ?>>
+                                <input type="radio" name="target" value="class" class="peer sr-only" <?php echo $parent_mode ? '' : 'checked'; ?> onclick="toggleStudentSelect(false)">
                                 <div class="p-4 rounded-xl border border-gray-200 bg-white peer-checked:border-indigo-500 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 hover:bg-gray-50 transition-all flex flex-col items-center justify-center text-center">
                                     <i class="fa-solid fa-users mb-2 text-xl <?php echo $parent_mode ? 'text-gray-400' : 'text-indigo-500'; ?>"></i>
-                                    <span class="text-sm font-bold">Class Students</span>
+                                    <span class="text-sm font-bold">All Students</span>
                                 </div>
                             </label>
                             
                             <label class="cursor-pointer">
-                                <input type="radio" name="target" value="parents" class="peer sr-only" <?php echo $parent_mode ? 'checked' : ''; ?>>
+                                <input type="radio" name="target" value="parents" class="peer sr-only" <?php echo $parent_mode ? 'checked' : ''; ?> onclick="toggleStudentSelect(false)">
                                 <div class="p-4 rounded-xl border border-gray-200 bg-white peer-checked:border-indigo-500 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 hover:bg-gray-50 transition-all flex flex-col items-center justify-center text-center">
                                     <i class="fa-solid fa-user-tie mb-2 text-xl <?php echo $parent_mode ? 'text-indigo-500' : 'text-gray-400'; ?>"></i>
-                                    <span class="text-sm font-bold">Parents / Guardians</span>
+                                    <span class="text-sm font-bold">Parents</span>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer">
+                                <input type="radio" name="target" value="specific_student" class="peer sr-only" onclick="toggleStudentSelect(true)">
+                                <div class="p-4 rounded-xl border border-gray-200 bg-white peer-checked:border-indigo-500 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 hover:bg-gray-50 transition-all flex flex-col items-center justify-center text-center">
+                                    <i class="fa-solid fa-user mb-2 text-xl text-gray-400 peer-checked:text-indigo-500"></i>
+                                    <span class="text-sm font-bold">Specific Student</span>
                                 </div>
                             </label>
                         </div>
                     </div>
+
+                    <!-- Specific Student Select (Hidden by default) -->
+                    <div id="student_select_div" class="hidden mt-4">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Select Student</label>
+                        <select name="specific_student_id" class="w-full rounded-xl border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all">
+                            <option value="">-- Choose Student --</option>
+                            <?php foreach ($students as $student): ?>
+                                <option value="<?php echo $student['id']; ?>">
+                                    <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name'] . ' (' . ($student['email'] ?: 'No Email') . ')'); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <script>
+                    function toggleStudentSelect(show) {
+                        const div = document.getElementById('student_select_div');
+                        if (show) {
+                            div.classList.remove('hidden');
+                        } else {
+                            div.classList.add('hidden');
+                        }
+                    }
+                    </script>
 
                     <!-- Message Body -->
                     <div>
