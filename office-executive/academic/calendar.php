@@ -1,11 +1,8 @@
 <?php
-$page = 'academic_calendar';
-$pageTitle = 'Academic Calendar - Shalahub';
-$topbarTitle = 'Calendar Management';
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-require_once __DIR__ . '/../includes/header.php';
-require_once __DIR__ . '/../includes/sidebar.php';
-require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 $database = new Database();
@@ -47,6 +44,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_entry'])) {
     header("Location: calendar.php");
     exit;
 }
+
+$page = 'academic_calendar';
+$pageTitle = 'Academic Calendar - Shalahub';
+$topbarTitle = 'Calendar Management';
+
+require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../includes/sidebar.php';
+require_once __DIR__ . '/../includes/topbar.php';
 
 // Fetch Calendar Entries
 $entries = [];

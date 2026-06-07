@@ -33,11 +33,17 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
         <a href="<?php echo $basePath; ?>assignments/index.php" class="nav-item <?php echo ($currentPage=='assignments')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-book-open"></i><span>Assignments</span>
         </a>
+        <a href="<?php echo $basePath; ?>homework/index.php" class="nav-item <?php echo ($currentPage=='homework')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-pen-clip"></i><span>Homework</span>
+        </a>
         <a href="<?php echo $basePath; ?>exams/index.php" class="nav-item <?php echo ($currentPage=='exams')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-file-pen"></i><span>Exams & Results</span>
         </a>
         <a href="<?php echo $basePath; ?>study-materials/index.php" class="nav-item <?php echo ($currentPage=='study-materials')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-laptop-file"></i><span>Study Materials</span>
+        </a>
+        <a href="<?php echo $basePath; ?>planner/index.php" class="nav-item <?php echo ($currentPage=='planner')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-calendar-days"></i><span>Calendar & Planner</span>
         </a>
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Other</p>
         <a href="<?php echo $basePath; ?>fees/pending-fees.php" class="nav-item <?php echo ($currentPage=='fees')?'active':''; ?>">
