@@ -8,7 +8,9 @@ require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 require_once __DIR__ . '/../../includes/EmailTemplate.php';
-require_once __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__ . '/../../PHPMailer-master/src/Exception.php';
+require_once __DIR__ . '/../../PHPMailer-master/src/PHPMailer.php';
+require_once __DIR__ . '/../../PHPMailer-master/src/SMTP.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -43,6 +45,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (move_uploaded_file($_FILES['material_file']['tmp_name'], $target_file)) {
         try {
+            // Ensure table schema is correct
+            $col_check = $conn->query("SHOW COLUMNS FROM study_materials LIKE 'school_id'");
+            if ($col_check && $col_check->rowCount() === 0) {
+                $conn->exec("DROP TABLE IF EXISTS study_materials");
+                $conn->exec("CREATE TABLE `study_materials` (
+                    `id` int(11) NOT NULL AUTO_INCREMENT,
+                    `school_id` int(11) NOT NULL,
+                    `teacher_id` int(11) NOT NULL,
+                    `class_id` int(11) NOT NULL,
+                    `section_id` int(11) NOT NULL,
+                    `subject_id` int(11) NOT NULL,
+                    `title` varchar(255) NOT NULL,
+                    `description` text,
+                    `file_path` varchar(255) NOT NULL,
+                    `file_type` varchar(50) DEFAULT NULL,
+                    `uploaded_at` timestamp DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (`id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+            }
+
             $conn->beginTransaction();
 
             $stmt = $conn->prepare("
@@ -73,13 +95,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (!empty($students)) {
                 $mail = new PHPMailer(true);
-                // Configuration (Using Mailpit for local testing)
                 $mail->isSMTP();
-                $mail->Host       = '127.0.0.1';
-                $mail->Port       = 1025;
-                $mail->SMTPAuth   = false;
+                $mail->Host = 'smtp.gmail.com';
+                $mail->SMTPAuth = true;
+                $mail->Username = 'ssm07.tdec@gmail.com';
+                $mail->Password = 'lrnu cbzp ojfb mjfq';
+                $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+                $mail->Port = 587;
 
-                $mail->setFrom('noreply@shalahub.com', $_SESSION['school_name'] ?? 'ShalaHub');
+                $schoolName = isset($_SESSION['school_name']) ? $_SESSION['school_name'] : 'School Administration';
+                $mail->setFrom('ssm07.tdec@gmail.com', $schoolName);
                 $mail->isHTML(true);
                 $mail->Subject = "New Study Material Uploaded: " . $subject_name;
 
@@ -94,22 +119,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         $studentName = $student['first_name'] . ' ' . $student['last_name'];
                         
-                        $body = $emailTemplate->getHeader("New Study Material");
-                        $body .= "
-                            <h2 style='color:#333;font-size:20px;margin-bottom:15px;'>Hello {$studentName},</h2>
-                            <p style='color:#555;font-size:15px;line-height:1.6;'>A new study material for <strong>{$subject_name}</strong> has been uploaded to your portal.</p>
+                        $contentHtml = "
+                            <p style='color:#555;font-size:15px;line-height:1.6;'>A new study material for <strong>" . htmlspecialchars($subject_name) . "</strong> has been uploaded to your portal.</p>
                             <div style='background-color:#f8fafc;padding:20px;border-radius:8px;margin:20px 0;border-left:4px solid #4f46e5;'>
-                                <p style='margin:0 0 10px 0;font-size:16px;'><strong>Title:</strong> {$title}</p>
-                                <p style='margin:0;color:#666;font-size:14px;'><strong>Description:</strong> {$description}</p>
+                                <p style='margin:0 0 10px 0;font-size:16px;'><strong>Title:</strong> " . htmlspecialchars($title) . "</p>
+                                <p style='margin:0;color:#666;font-size:14px;'><strong>Description:</strong> " . htmlspecialchars($description) . "</p>
                             </div>
                             <p style='color:#555;font-size:15px;line-height:1.6;'>Please log in to your student portal to download and review the material.</p>
                             <div style='text-align:center;margin-top:30px;'>
                                 <a href='http://localhost/Shalahub/student/login.php' style='display:inline-block;padding:12px 25px;background-color:#4f46e5;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;'>View Study Material</a>
                             </div>
                         ";
-                        $body .= $emailTemplate->getFooter();
 
-                        $mail->Body = $body;
+                        $mail->Body = EmailTemplate::getTemplate($studentName, $contentHtml);
                         $mail->send();
                     } catch (Exception $e) {}
                 }

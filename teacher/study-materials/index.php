@@ -14,23 +14,27 @@ $teacher_id = $_SESSION['teacher_id'] ?? 0;
 $database = new Database();
 $conn = $database->getConnection();
 
-// Create study_materials table if it doesn't exist
+// Ensure study_materials table exists and has correct schema
 if ($conn) {
     try {
-        $conn->exec("CREATE TABLE IF NOT EXISTS `study_materials` (
-            `id` int(11) NOT NULL AUTO_INCREMENT,
-            `school_id` int(11) NOT NULL,
-            `teacher_id` int(11) NOT NULL,
-            `class_id` int(11) NOT NULL,
-            `section_id` int(11) NOT NULL,
-            `subject_id` int(11) NOT NULL,
-            `title` varchar(255) NOT NULL,
-            `description` text,
-            `file_path` varchar(255) NOT NULL,
-            `file_type` varchar(50) DEFAULT NULL,
-            `uploaded_at` timestamp DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (`id`)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+        $col_check = $conn->query("SHOW COLUMNS FROM study_materials LIKE 'school_id'");
+        if (!$col_check || $col_check->rowCount() === 0) {
+            $conn->exec("DROP TABLE IF EXISTS study_materials");
+            $conn->exec("CREATE TABLE `study_materials` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `school_id` int(11) NOT NULL,
+                `teacher_id` int(11) NOT NULL,
+                `class_id` int(11) NOT NULL,
+                `section_id` int(11) NOT NULL,
+                `subject_id` int(11) NOT NULL,
+                `title` varchar(255) NOT NULL,
+                `description` text,
+                `file_path` varchar(255) NOT NULL,
+                `file_type` varchar(50) DEFAULT NULL,
+                `uploaded_at` timestamp DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+        }
         
         // Ensure upload directory exists
         $upload_dir = __DIR__ . '/../../uploads/study_materials/';

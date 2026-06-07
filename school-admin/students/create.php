@@ -57,6 +57,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($conn) {
         try {
+            // Check if email already exists in users table to prevent silent failures
+            if (!empty($email)) {
+                $emailCheck = $conn->prepare("SELECT id, role FROM users WHERE email = :email");
+                $emailCheck->execute([':email' => $email]);
+                if ($emailCheck->rowCount() > 0) {
+                    $existingUser = $emailCheck->fetch(PDO::FETCH_ASSOC);
+                    $error = "The email address '{$email}' is already in use by a '{$existingUser['role']}' account. Please use a unique email address for this student.";
+                    throw new Exception($error); // Skip insertion
+                }
+            }
+
             $query = "INSERT INTO students (
                 school_id, admission_no, roll_no, first_name, last_name, gender, dob, mobile, email, address, class_id, section_id, parent_name, parent_mobile, status,
                 doc_passport, doc_passport_delayed, doc_passport_date,
@@ -160,6 +171,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($e->getCode() == 23000) {
                 $error = "Admission Number already exists!";
             }
+        } catch (Exception $e) {
+            $error = $e->getMessage();
         }
     } else {
         $error = "Database connection failed.";
