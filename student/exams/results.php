@@ -82,6 +82,54 @@ if ($conn && $selected_exam) {
             if ($overall_stats['total_max'] > 0) {
                 $overall_stats['percentage'] = round(($overall_stats['total_obtained'] / $overall_stats['total_max']) * 100, 2);
             }
+            
+            // Calculate Grade
+            $pct = $overall_stats['percentage'];
+            if (!$overall_stats['is_pass']) {
+                $overall_stats['grade'] = 'F';
+            } elseif ($pct >= 90) {
+                $overall_stats['grade'] = 'A+';
+            } elseif ($pct >= 80) {
+                $overall_stats['grade'] = 'A';
+            } elseif ($pct >= 70) {
+                $overall_stats['grade'] = 'B';
+            } elseif ($pct >= 60) {
+                $overall_stats['grade'] = 'C';
+            } elseif ($pct >= 50) {
+                $overall_stats['grade'] = 'D';
+            } else {
+                $overall_stats['grade'] = 'F';
+            }
+
+            // Calculate Rank
+            $rank_q = $conn->prepare("
+                SELECT m.student_id, SUM(m.marks_obtained) as total
+                FROM marks m
+                JOIN students s ON m.student_id = s.id
+                WHERE m.exam_id = :eid AND s.class_id = :cid
+                GROUP BY m.student_id
+                ORDER BY total DESC
+            ");
+            $rank_q->execute([':eid' => $selected_exam, ':cid' => $class_id]);
+            $peer_totals = $rank_q->fetchAll(PDO::FETCH_ASSOC);
+            
+            $rank = 1;
+            $prev_total = null;
+            $actual_rank = 1;
+            $student_rank = '-';
+            
+            foreach ($peer_totals as $idx => $pt) {
+                if ($prev_total !== null && $pt['total'] < $prev_total) {
+                    $rank = $idx + 1;
+                }
+                if ($pt['student_id'] == $student_id) {
+                    $student_rank = $rank;
+                    break;
+                }
+                $prev_total = $pt['total'];
+            }
+            
+            $overall_stats['rank'] = $student_rank;
         }
     }
 }
@@ -125,8 +173,9 @@ if ($conn && $selected_exam) {
         <?php else: ?>
             <div id="report-card-container" class="fade-up fade-up-2">
                 <!-- Report Card Summary -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-                    <div class="panel p-6 rounded-2xl shadow-sm border border-gray-100 bg-white flex flex-col items-center justify-center text-center">
+                <div class="grid grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+                    <!-- Total Marks -->
+                    <div class="panel p-6 rounded-2xl shadow-sm border border-gray-100 bg-white flex flex-col items-center justify-center text-center col-span-2 lg:col-span-1">
                         <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xl mb-3">
                             <i class="fa-solid fa-bullseye"></i>
                         </div>
@@ -135,6 +184,8 @@ if ($conn && $selected_exam) {
                             <?php echo $overall_stats['total_obtained']; ?> <span class="text-sm text-gray-400 font-medium">/ <?php echo $overall_stats['total_max']; ?></span>
                         </h3>
                     </div>
+                    
+                    <!-- Percentage -->
                     <div class="panel p-6 rounded-2xl shadow-sm border border-gray-100 bg-white flex flex-col items-center justify-center text-center">
                         <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-3">
                             <i class="fa-solid fa-percent"></i>
@@ -142,7 +193,40 @@ if ($conn && $selected_exam) {
                         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Percentage</p>
                         <h3 class="text-2xl font-black text-indigo-600"><?php echo $overall_stats['percentage']; ?>%</h3>
                     </div>
+
+                    <!-- Grade -->
                     <div class="panel p-6 rounded-2xl shadow-sm border border-gray-100 bg-white flex flex-col items-center justify-center text-center">
+                        <div class="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center text-xl mb-3">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Overall Grade</p>
+                        <h3 class="text-2xl font-black text-purple-600"><?php echo htmlspecialchars($overall_stats['grade']); ?></h3>
+                    </div>
+
+                    <!-- Rank -->
+                    <div class="panel p-6 rounded-2xl shadow-sm border border-gray-100 bg-white flex flex-col items-center justify-center text-center">
+                        <div class="w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-3">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Class Rank</p>
+                        <h3 class="text-2xl font-black text-amber-600">
+                            <?php 
+                                $r = $overall_stats['rank'];
+                                if ($r !== '-') {
+                                    $ends = array('th','st','nd','rd','th','th','th','th','th','th');
+                                    if (($r %100) >= 11 && ($r%100) <= 13)
+                                       echo $r . 'th';
+                                    else
+                                       echo $r . $ends[$r % 10];
+                                } else {
+                                    echo '-';
+                                }
+                            ?>
+                        </h3>
+                    </div>
+
+                    <!-- Final Result -->
+                    <div class="panel p-6 rounded-2xl shadow-sm border border-gray-100 bg-white flex flex-col items-center justify-center text-center col-span-2 lg:col-span-1">
                         <div class="w-12 h-12 rounded-full <?php echo $overall_stats['is_pass'] ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'; ?> flex items-center justify-center text-xl mb-3">
                             <i class="fa-solid <?php echo $overall_stats['is_pass'] ? 'fa-award' : 'fa-xmark'; ?>"></i>
                         </div>

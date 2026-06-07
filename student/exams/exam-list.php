@@ -110,11 +110,16 @@ if ($conn) {
                                 <i class="fa-regular fa-calendar mr-1"></i> <?php echo date('M d, Y', $start); ?> - <?php echo date('M d, Y', $end); ?>
                             </p>
                         </div>
-                        <?php if (isset($exam['is_published']) && $exam['is_published'] == 1): ?>
-                            <a href="results.php?exam_id=<?php echo $exam['id']; ?>" class="inline-flex items-center text-sm font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors">
-                                <i class="fa-solid fa-ranking-star mr-2"></i> Results Published!
+                        <div class="flex items-center gap-3 mt-4 sm:mt-0 sm:ml-auto">
+                            <?php if (isset($exam['is_published']) && $exam['is_published'] == 1): ?>
+                                <a href="results.php?exam_id=<?php echo $exam['id']; ?>" class="inline-flex items-center text-sm font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors shrink-0">
+                                    <i class="fa-solid fa-ranking-star mr-2"></i> Results Published!
+                                </a>
+                            <?php endif; ?>
+                            <a href="hall-ticket.php?exam_id=<?php echo $exam['id']; ?>" target="_blank" class="inline-flex items-center text-sm font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors shrink-0">
+                                <i class="fa-solid fa-id-card mr-2"></i> Hall Ticket
                             </a>
-                        <?php endif; ?>
+                        </div>
                     </div>
                     
                     <div class="overflow-x-auto">

@@ -33,7 +33,7 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
         <a href="<?php echo $basePath; ?>assignments/index.php" class="nav-item <?php echo ($currentPage=='assignments')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-book-open"></i><span>Assignments</span>
         </a>
-        <a href="<?php echo $basePath; ?>exams/results.php" class="nav-item <?php echo ($currentPage=='exams')?'active':''; ?>">
+        <a href="<?php echo $basePath; ?>exams/index.php" class="nav-item <?php echo ($currentPage=='exams')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-file-pen"></i><span>Exams & Results</span>
         </a>
         <a href="<?php echo $basePath; ?>study-materials/index.php" class="nav-item <?php echo ($currentPage=='study-materials')?'active':''; ?>">

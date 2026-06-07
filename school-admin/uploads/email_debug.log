@@ -1065,3 +1065,91 @@
 2026-06-07 13:50:07 [2] SERVER -> CLIENT: 250 2.0.0 OK  1780833011 d2e1a72fcca58-84282910d1asm14991908b3a.56 - gsmtp
 2026-06-07 13:50:07 [1] CLIENT -> SERVER: QUIT
 2026-06-07 13:50:07 [2] SERVER -> CLIENT: 221 2.0.0 closing connection d2e1a72fcca58-84282910d1asm14991908b3a.56 - gsmtp
+2026-06-07 14:57:30 [2] SERVER -> CLIENT: 220 smtp.gmail.com ESMTP d9443c01a7336-2c164fa213asm158263025ad.35 - gsmtp
+2026-06-07 14:57:30 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-07 14:57:30 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [2409:4090:103f:341d:6d3e:665a:401a:b21b]
+250-SIZE 35882577
+250-8BITMIME
+250-STARTTLS
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-07 14:57:30 [1] CLIENT -> SERVER: STARTTLS
+2026-06-07 14:57:30 [2] SERVER -> CLIENT: 220 2.0.0 Ready to start TLS
+2026-06-07 14:57:31 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-07 14:57:31 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [2409:4090:103f:341d:6d3e:665a:401a:b21b]
+250-SIZE 35882577
+250-8BITMIME
+250-AUTH LOGIN PLAIN XOAUTH2 PLAIN-CLIENTTOKEN OAUTHBEARER XOAUTH
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-07 14:57:31 [1] CLIENT -> SERVER: AUTH LOGIN
+2026-06-07 14:57:32 [2] SERVER -> CLIENT: 334 VXNlcm5hbWU6
+2026-06-07 14:57:32 [1] CLIENT -> SERVER: [credentials hidden]2026-06-07 14:57:32 [2] SERVER -> CLIENT: 334 UGFzc3dvcmQ6
+2026-06-07 14:57:32 [1] CLIENT -> SERVER: [credentials hidden]2026-06-07 14:57:33 [2] SERVER -> CLIENT: 235 2.7.0 Accepted
+2026-06-07 14:57:33 [1] CLIENT -> SERVER: MAIL FROM:<ssm07.tdec@gmail.com>
+2026-06-07 14:57:33 [2] SERVER -> CLIENT: 250 2.1.0 OK d9443c01a7336-2c164fa213asm158263025ad.35 - gsmtp
+2026-06-07 14:57:33 [1] CLIENT -> SERVER: RCPT TO:<smitmandaliya24@gmail.com>
+2026-06-07 14:57:33 [2] SERVER -> CLIENT: 250 2.1.5 OK d9443c01a7336-2c164fa213asm158263025ad.35 - gsmtp
+2026-06-07 14:57:33 [1] CLIENT -> SERVER: DATA
+2026-06-07 14:57:34 [2] SERVER -> CLIENT: 354 Go ahead d9443c01a7336-2c164fa213asm158263025ad.35 - gsmtp
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: Date: Sun, 7 Jun 2026 14:57:29 +0200
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: To: smitmandaliya24@gmail.com
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: From: ShalaHub Admin <ssm07.tdec@gmail.com>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: Reply-To: ShalaHub Support <ssm07.tdec@gmail.com>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: Subject: ShalaHub - Your New Login Credentials
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: Message-ID: <CkdE7aW5cwXorFEnIcgEklbLqY5DVHAlMjDsBF4U4yg@localhost>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: X-Mailer: PHPMailer 7.1.1 (https://github.com/PHPMailer/PHPMailer)
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: MIME-Version: 1.0
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: Content-Type: multipart/alternative;
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:  boundary="b1=_CkdE7aW5cwXorFEnIcgEklbLqY5DVHAlMjDsBF4U4yg"
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: 
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: --b1=_CkdE7aW5cwXorFEnIcgEklbLqY5DVHAlMjDsBF4U4yg
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: Content-Type: text/plain; charset=us-ascii
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: 
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: 
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:         
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:         
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             Hello, J V International School!
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             Your login credentials have been reset by the ShalaHub Super Admin.
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             You can login to your school admin panel using the new credentials below:
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:                 Login ID / Email: smitmandaliya24@gmail.com
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:                 Password: fPajZ4tw
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             Please login and change your password immediately.
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             Regards,ShalaHub Super Admin
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:         
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:         
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:     
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: 
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: --b1=_CkdE7aW5cwXorFEnIcgEklbLqY5DVHAlMjDsBF4U4yg
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: Content-Type: text/html; charset=us-ascii
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: 
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: 
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:         <html>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:         <body style='font-family: Arial, sans-serif; line-height: 1.6;'>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             <h2>Hello, J V International School!</h2>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             <p>Your login credentials have been reset by the ShalaHub Super Admin.</p>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             <p>You can login to your school admin panel using the new credentials below:</p>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             <div style='background: #f4f4f4; padding: 15px; border-radius: 5px; margin: 15px 0;'>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:                 <p style='margin:0;'><b>Login ID / Email:</b> smitmandaliya24@gmail.com</p>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:                 <p style='margin:0; margin-top:5px;'><b>Password:</b> fPajZ4tw</p>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             </div>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             <p>Please login and change your password immediately.</p>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:             <p>Regards,<br>ShalaHub Super Admin</p>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:         </body>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:         </html>
+2026-06-07 14:57:34 [1] CLIENT -> SERVER:     
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: 
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: 
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: --b1=_CkdE7aW5cwXorFEnIcgEklbLqY5DVHAlMjDsBF4U4yg--
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: 
+2026-06-07 14:57:34 [1] CLIENT -> SERVER: .
+2026-06-07 14:57:35 [2] SERVER -> CLIENT: 250 2.0.0 OK  1780837059 d9443c01a7336-2c164fa213asm158263025ad.35 - gsmtp
+2026-06-07 14:57:35 [1] CLIENT -> SERVER: QUIT
+2026-06-07 14:57:36 [2] SERVER -> CLIENT: 221 2.0.0 closing connection d9443c01a7336-2c164fa213asm158263025ad.35 - gsmtp
