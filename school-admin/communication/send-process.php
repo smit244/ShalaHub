@@ -91,6 +91,8 @@ try {
             require_once __DIR__ . '/../../PHPMailer-master/src/SMTP.php';
             $phpmailer_available = true;
         }
+        
+        require_once __DIR__ . '/../../includes/EmailTemplate.php';
 
         foreach ($recipients as $r) {
             if (empty($r['email'])) { $failed_count++; continue; }
@@ -99,27 +101,29 @@ try {
             if ($phpmailer_available) {
                 try {
                     $mail = new PHPMailer(true);
-                    $mail->setFrom('noreply@shalahub.com', 'ShalaHub ERP');
+                    
+                    // SMTP Configuration
+                    $mail->isSMTP();
+                    $mail->Host       = 'smtp.gmail.com'; 
+                    $mail->SMTPAuth   = true;
+                    $mail->Username   = 'ssm07.tdec@gmail.com'; 
+                    $mail->Password   = 'lrnu cbzp ojfb mjfq'; 
+                    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+                    $mail->Port       = 587;
+                    
+                    $schoolName = isset($_SESSION['school_name']) ? $_SESSION['school_name'] : 'School Administration';
+                    $mail->setFrom('ssm07.tdec@gmail.com', $schoolName);
                     $mail->addAddress($r['email'], $r['first_name'] . ' ' . $r['last_name']);
                     $mail->isHTML(true);
                     $mail->Subject = $subject;
                     
                     // Pretty HTML email
                     $name = htmlspecialchars($r['first_name'] . ' ' . $r['last_name']);
-                    $html_message = "
-                    <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;'>
-                        <div style='background-color: #4f46e5; padding: 20px; text-align: center; color: white;'>
-                            <h2 style='margin: 0;'>$subject</h2>
-                        </div>
-                        <div style='padding: 30px;'>
-                            <p style='font-size: 16px; color: #374151;'>Dear <strong>$name</strong>,</p>
-                            <div style='font-size: 15px; color: #4b5563; line-height: 1.6;'>" . nl2br(htmlspecialchars($message)) . "</div>
-                            <hr style='border: none; border-top: 1px solid #e5e7eb; margin: 25px 0;'>
-                            <p style='font-size: 12px; color: #9ca3af; text-align: center;'>Sent from ShalaHub ERP</p>
-                        </div>
-                    </div>";
                     
-                    $mail->Body = $html_message;
+                    $contentHtml = "<div class=\"info-box\"><p>{$subject}</p></div>";
+                    $contentHtml .= "<div style='font-size: 15px; color: #4b5563; line-height: 1.6; margin-bottom: 20px;'>" . nl2br(htmlspecialchars($message)) . "</div>";
+                    
+                    $mail->Body = EmailTemplate::getTemplate($name, $contentHtml);
                     $mail->AltBody = $message;
                     
                     if (@$mail->send()) $sent = true;
@@ -130,7 +134,8 @@ try {
             if (!$sent) {
                 $headers = "MIME-Version: 1.0\r\n";
                 $headers .= "Content-type: text/html; charset=UTF-8\r\n";
-                $headers .= "From: ShalaHub ERP <noreply@shalahub.com>\r\n";
+                $schoolName = isset($_SESSION['school_name']) ? $_SESSION['school_name'] : 'School Administration';
+                $headers .= "From: {$schoolName} <noreply@shalahub.com>\r\n";
                 $sent = @mail($r['email'], $subject, nl2br(htmlspecialchars($message)), $headers);
             }
 

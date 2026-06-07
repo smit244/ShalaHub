@@ -58,7 +58,8 @@ function sendExamTimetableMail($conn, $class_id, $exam_id)
             $mail->SMTPSecure = 'tls';
             $mail->Port = 587;
 
-            $mail->setFrom('ssm07.tdec@gmail.com','ShalaHub ERP');
+            $schoolName = isset($_SESSION['school_name']) ? $_SESSION['school_name'] : 'School Administration';
+            $mail->setFrom('ssm07.tdec@gmail.com', $schoolName);
 
             $mail->addAddress($student['email']);
 
@@ -68,25 +69,21 @@ function sendExamTimetableMail($conn, $class_id, $exam_id)
 
             $student_name = $student['first_name'] . ' ' . $student['last_name'];
 
-            $mail->Body = "
-            <h3>Dear {$student_name}</h3>
-            <p>Your Exam Timetable has been published.</p>
-
-            <table border='1' cellpadding='8'>
-                <tr>
+            require_once __DIR__ . '/../../includes/EmailTemplate.php';
+            
+            $contentHtml = "<div class=\"info-box\"><p>Your Exam Timetable has been published.</p></div>";
+            $contentHtml .= "<table border='1' cellpadding='8' style='border-collapse: collapse; width: 100%;'>
+                <tr style='background-color: #f3f4f6;'>
                     <th>Subject</th>
                     <th>Date</th>
                     <th>Start Time</th>
                     <th>End Time</th>
                 </tr>
                 $table
-            </table>
+            </table>";
+            $contentHtml .= "<p style='margin-top: 20px;'>Best of Luck for your exams!</p>";
 
-            <br>
-            Best of Luck
-            <br>
-            ShalaHub ERP
-            ";
+            $mail->Body = EmailTemplate::getTemplate($student_name, $contentHtml);
 
             $mail->send();
 

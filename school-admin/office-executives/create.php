@@ -83,24 +83,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $mail->isHTML(true);
                     $mail->Subject = 'Your Office Executive Account Details';
                     
-                    $mailContent = "
-                    <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;'>
-                        <div style='background-color: #4f46e5; color: white; padding: 20px; text-align: center;'>
-                            <h2 style='margin: 0;'>Welcome to {$schoolName}</h2>
-                        </div>
-                        <div style='padding: 20px; color: #333;'>
-                            <p>Hello <strong>{$name}</strong>,</p>
-                            <p>Your Office Executive account has been successfully created. You can now log in to the portal using the following credentials:</p>
-                            <div style='background-color: #f8fafc; padding: 15px; border-radius: 6px; margin: 20px 0;'>
-                                <p style='margin: 5px 0;'><strong>Login ID (Email):</strong> {$email}</p>
-                                <p style='margin: 5px 0;'><strong>Password:</strong> {$password}</p>
-                            </div>
-                            <p>Please log in and change your password as soon as possible.</p>
-                            <p style='margin-top: 30px;'>Best Regards,<br>{$schoolName} Admin</p>
-                        </div>
-                    </div>";
+                    require_once __DIR__ . '/../../includes/EmailTemplate.php';
                     
-                    $mail->Body = $mailContent;
+                    $contentHtml = "<div class=\"info-box\"><p>Welcome to {$schoolName}</p></div>";
+                    $contentHtml .= "<p>Your Office Executive account has been successfully created. You can now log in to the portal using the following credentials:</p>";
+                    $contentHtml .= "<div style=\"background-color: #f8fafc; padding: 15px; border-radius: 6px; margin: 20px 0; border: 1px solid #e2e8f0;\">";
+                    $contentHtml .= "<p style=\"margin: 5px 0;\"><strong>Login ID (Email):</strong> {$email}</p>";
+                    $contentHtml .= "<p style=\"margin: 5px 0;\"><strong>Password:</strong> {$password}</p>";
+                    $contentHtml .= "</div>";
+                    $contentHtml .= "<p>Please log in and change your password as soon as possible.</p>";
+                    
+                    $mail->Body = EmailTemplate::getTemplate($name, $contentHtml);
                     $mail->send();
                     
                     $_SESSION['success'] = "Office Executive added successfully. Login details sent to their email.";

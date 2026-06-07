@@ -41,6 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $target = $_POST['target'] ?? 'class';
     $message = $_POST['message'] ?? '';
     
+    require_once __DIR__ . '/../../includes/EmailTemplate.php';
+    
     if (!empty($message)) {
         $subject = ($target === 'class') ? "Class Announcement from Teacher" : "Personal Message from Teacher";
         $headers = "From: noreply@shalahub.com\r\n";
@@ -71,7 +73,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $mail->clearAddresses();
                         $mail->addAddress($st['email'], $st['name']);
                         $mail->Subject = $subject;
-                        $mail->Body    = "<html><body><h3>Hello " . htmlspecialchars($st['name']) . ",</h3><p>" . nl2br(htmlspecialchars($message)) . "</p></body></html>";
+                        
+                        $contentHtml = "<p>" . nl2br(htmlspecialchars($message)) . "</p>";
+                        $mail->Body = EmailTemplate::getTemplate(htmlspecialchars($st['name']), $contentHtml);
                         
                         if ($mail->send()) {
                             $sent_count++;
@@ -129,7 +133,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $mail->addAddress($selected_email, $selected_name);
                     $mail->Subject = $subject;
-                    $mail->Body    = "<html><body><h3>Hello " . htmlspecialchars($selected_name) . ",</h3><p>" . nl2br(htmlspecialchars($message)) . "</p></body></html>";
+                    
+                    $contentHtml = "<p>" . nl2br(htmlspecialchars($message)) . "</p>";
+                    $mail->Body = EmailTemplate::getTemplate(htmlspecialchars($selected_name), $contentHtml);
                     
                     if ($mail->send()) {
                         try {

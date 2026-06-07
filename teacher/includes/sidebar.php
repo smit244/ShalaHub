@@ -52,6 +52,11 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>My Subjects</span>
         </a>
 
+        <a href="<?php echo $basePath; ?>syllabus/index.php" class="nav-item <?php echo ($currentPage == 'syllabus') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-book-open"></i>
+            <span>Syllabus</span>
+        </a>
+
         <a href="<?php echo $basePath; ?>students/index.php" class="nav-item <?php echo ($currentPage == 'students') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-users"></i>
             <span>Students</span>

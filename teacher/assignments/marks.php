@@ -47,13 +47,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     // Publish Results & Send Email
     if ($action === 'Publish') {
+        require_once __DIR__ . '/../../includes/EmailTemplate.php';
         $mail = new PHPMailer(true);
         try {
             // Server settings (Placeholder)
             /*
             $mail->isSMTP();
-            $mail->Host       = 'smtp.example.com';
-            ...
+            $mail->Host       = 'smtp.gmail.com';
+            $mail->SMTPAuth   = true;
+            $mail->Username   = 'ssm07.tdec@gmail.com';
+            $mail->Password   = 'appccckyjoutdjzn';
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+            $mail->Port       = 587;
             */
             
             // Loop through students to send emails
@@ -62,7 +67,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // $mail->clearAddresses();
                     // $mail->addAddress($student['email']);
                     // $mail->Subject = "Result: " . $assignment['title'];
-                    // $mail->Body    = "Hello {$student['name']},<br>You scored {$student['marks_obtained']} / {$assignment['total_marks']}.";
+                    
+                    // $contentHtml = "<div class=\"info-box\"><p>Your assignment has been graded.</p></div>";
+                    // $contentHtml .= "<p><strong>Assignment:</strong> {$assignment['title']}</p>";
+                    // $contentHtml .= "<h3>Your Score: <span style=\"color: #4f46e5;\">{$student['marks_obtained']}</span> / {$assignment['total_marks']}</h3>";
+                    
+                    // $mail->Body = EmailTemplate::getTemplate($student['name'], $contentHtml);
                     // $mail->send();
                 }
             }

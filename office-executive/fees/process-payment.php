@@ -58,16 +58,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $student_email = $student['email'];
                     
                     // HTML Email Body
-                    $email_body = "
-                    <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;'>
-                        <div style='background-color: #4f46e5; padding: 20px; text-align: center; color: white;'>
-                            <h2 style='margin: 0;'>ShalaHub Fee Receipt</h2>
-                        </div>
-                        <div style='padding: 30px;'>
-                            <p style='font-size: 16px; color: #374151;'>Dear <strong>{$student_name}</strong>,</p>
-                            <p style='font-size: 15px; color: #4b5563;'>We have successfully received your fee payment. Below are your receipt details:</p>
-                            
-                            <table style='width: 100%; border-collapse: collapse; margin-top: 20px;'>
+                    require_once __DIR__ . '/../../includes/EmailTemplate.php';
+                    
+                    $contentHtml = "<div class=\"info-box\"><p>We have successfully received your fee payment.</p></div>";
+                    $contentHtml .= "<p style='font-size: 15px; color: #4b5563;'>Below are your receipt details:</p>";
+                    
+                    $contentHtml .= "<table style='width: 100%; border-collapse: collapse; margin-top: 20px;'>
                                 <tr>
                                     <td style='padding: 10px; border-bottom: 1px solid #e5e7eb; color: #6b7280; font-weight: bold;'>Receipt No:</td>
                                     <td style='padding: 10px; border-bottom: 1px solid #e5e7eb; color: #111827; text-align: right;'>{$receipt_no}</td>
@@ -84,17 +80,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <td style='padding: 10px; border-bottom: 1px solid #e5e7eb; color: #6b7280; font-weight: bold;'>Payment Method:</td>
                                     <td style='padding: 10px; border-bottom: 1px solid #e5e7eb; color: #111827; text-align: right;'>{$payment_mode}</td>
                                 </tr>
-                            </table>
-                            
-                            <p style='margin-top: 30px; font-size: 14px; color: #6b7280; text-align: center;'>Thank you for your payment.</p>
-                        </div>
-                    </div>
-                    ";
+                            </table>";
+                    $contentHtml .= "<p style='margin-top: 30px; font-size: 14px; color: #6b7280; text-align: center;'>Thank you for your payment.</p>";
+                    
+                    $email_body = EmailTemplate::getTemplate($student_name, $contentHtml);
 
                     // Send Email using native PHP mail()
                     $mail = new PHPMailer(true);
                     try {
-                        $mail->setFrom('noreply@shalahub.com', 'ShalaHub ERP');
+                        // SMTP Configuration
+                        $mail->isSMTP();
+                        $mail->Host       = 'smtp.gmail.com'; 
+                        $mail->SMTPAuth   = true;
+                        $mail->Username   = 'ssm07.tdec@gmail.com'; 
+                        $mail->Password   = 'lrnu cbzp ojfb mjfq'; 
+                        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+                        $mail->Port       = 587;
+                        
+                        $schoolName = isset($_SESSION['school_name']) ? $_SESSION['school_name'] : 'School Administration';
+                        $mail->setFrom('ssm07.tdec@gmail.com', $schoolName);
                         $mail->addAddress($student_email, $student_name);
                         
                         $mail->isHTML(true);

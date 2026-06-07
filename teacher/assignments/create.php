@@ -33,27 +33,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Save to Database logic would go here.
     
     if ($action === 'Publish' || $action === 'Schedule') {
-        // Send Email logic
+        require_once __DIR__ . '/../../includes/EmailTemplate.php';
         $mail = new PHPMailer(true);
         try {
             // Server settings (Placeholder - user needs to configure)
             /*
             $mail->isSMTP();
-            $mail->Host       = 'smtp.example.com';
+            $mail->Host       = 'smtp.gmail.com';
             $mail->SMTPAuth   = true;
-            $mail->Username   = 'user@example.com';
-            $mail->Password   = 'secret';
+            $mail->Username   = 'ssm07.tdec@gmail.com';
+            $mail->Password   = 'appccckyjoutdjzn';
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
             $mail->Port       = 587;
             */
             
             // For mockup, we bypass actual sending to avoid errors without real SMTP
-            // $mail->setFrom('teacher@shalahub.com', 'ShalaHub Teacher');
+            // $mail->setFrom('ssm07.tdec@gmail.com', 'ShalaHub Teacher');
             // $mail->addAddress('student@example.com'); // Loop through class students here
             
             // $mail->isHTML(true);
             // $mail->Subject = "New $type: $title";
-            // $mail->Body    = "A new assignment has been $action.<br>Due: $due_date<br>Instructions: $instructions";
+            
+            // $contentHtml = "<div class=\"info-box\"><p>A new assignment has been $action.</p></div>";
+            // $contentHtml .= "<p><strong>Title:</strong> $title<br><strong>Due Date:</strong> $due_date</p>";
+            // $contentHtml .= "<h4>Instructions:</h4><p>" . nl2br(htmlspecialchars($instructions)) . "</p>";
+            // $mail->Body = EmailTemplate::getTemplate('Student', $contentHtml);
+            
             // $mail->send();
 
             $success_msg = "Assignment successfully $action! Email notifications have been queued for students in $class_section.";

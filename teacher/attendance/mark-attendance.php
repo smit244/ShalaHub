@@ -87,50 +87,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
                         
                         $subject = "Absence Notification - " . date('d M Y', strtotime($attendance_date));
                         $formatted_date = date('d F Y', strtotime($attendance_date));
-                        $year = date('Y');
-
-                        // Modern HTML Email Template
-                        $emailTemplate = <<<HTML
-<!DOCTYPE html>
-<html>
-<head>
-    <style>
-        body { font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f9fafb; margin: 0; padding: 0; }
-        .container { max-width: 600px; margin: 40px auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
-        .header { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); padding: 30px; text-align: center; }
-        .header h1 { color: #ffffff; margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
-        .content { padding: 40px 30px; color: #374151; line-height: 1.6; }
-        .content h3 { color: #111827; margin-top: 0; font-size: 20px; font-weight: 700; }
-        .alert-box { background: #fef2f2; border-left: 4px solid #ef4444; padding: 16px 20px; margin: 24px 0; border-radius: 0 8px 8px 0; }
-        .alert-box p { margin: 0; color: #991b1b; font-weight: 600; font-size: 15px; }
-        .footer { background: #f3f4f6; padding: 20px; text-align: center; font-size: 13px; color: #6b7280; border-top: 1px solid #e5e7eb; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>ShalaHub Academy</h1>
-        </div>
-        <div class="content">
-            <h3>Hello {{NAME}},</h3>
-            <p>This is an automated notification from your school regarding your daily attendance.</p>
-            
-            <div class="alert-box">
-                <p>You have been marked <strong>Absent</strong> for your class on <strong>{{DATE}}</strong>.</p>
-            </div>
-            
-            <p>Regular attendance is crucial for your academic success. Please ensure you catch up with any missed coursework or assignments. If you believe this is an error, or if you need to provide a reason for your absence, please contact your teacher as soon as possible.</p>
-            
-            <p>Best regards,<br><strong style="color: #4f46e5;">ShalaHub Administration</strong></p>
-        </div>
-        <div class="footer">
-            &copy; {$year} ShalaHub School Management System. All rights reserved.<br>
-            Please do not reply directly to this automated email.
-        </div>
-    </div>
-</body>
-</html>
-HTML;
+                        
+                        require_once __DIR__ . '/../../includes/EmailTemplate.php';
 
                         foreach ($absent_students as $st) {
                             if (!empty($st['email'])) {
@@ -138,11 +96,13 @@ HTML;
                                 $mail->addAddress($st['email'], $st['name']);
                                 $mail->Subject = $subject;
                                 
-                                // Replace placeholders with actual student data
-                                $body = str_replace('{{NAME}}', htmlspecialchars($st['name']), $emailTemplate);
-                                $body = str_replace('{{DATE}}', $formatted_date, $body);
+                                $contentHtml = "<p>This is an automated notification from your school regarding your daily attendance.</p>";
+                                $contentHtml .= "<div class=\"alert-box\">";
+                                $contentHtml .= "<p>You have been marked <strong>Absent</strong> for your class on <strong>{$formatted_date}</strong>.</p>";
+                                $contentHtml .= "</div>";
+                                $contentHtml .= "<p>Regular attendance is crucial for your academic success. Please ensure you catch up with any missed coursework or assignments. If you believe this is an error, or if you need to provide a reason for your absence, please contact your teacher as soon as possible.</p>";
                                 
-                                $mail->Body = $body;
+                                $mail->Body = EmailTemplate::getTemplate(htmlspecialchars($st['name']), $contentHtml);
                                 
                                 $mail->send();
                             }

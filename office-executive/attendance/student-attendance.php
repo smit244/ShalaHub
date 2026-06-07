@@ -85,21 +85,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
                         $mail->isHTML(true);
                         $mail->Subject = 'Absent Alert: ' . $student['first_name'] . ' ' . $student['last_name'];
                         
-                        $formattedDate = date('d M, Y', strtotime($post_date));
-                        $mailContent = "
-                        <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;'>
-                            <div style='background-color: #ef4444; color: white; padding: 20px; text-align: center;'>
-                                <h2 style='margin: 0;'>Attendance Alert</h2>
-                            </div>
-                            <div style='padding: 20px; color: #333;'>
-                                <p>Dear <strong>" . htmlspecialchars($student['parent_name'] ?? 'Parent') . "</strong>,</p>
-                                <p>This is to inform you that your child, <strong>" . htmlspecialchars($student['first_name'] . ' ' . $student['last_name']) . "</strong>, was marked <strong style='color:#ef4444;'>Absent</strong> today (<strong>{$formattedDate}</strong>).</p>
-                                <p>If you have any questions or concerns, please contact the school office.</p>
-                                <p style='margin-top: 30px;'>Best Regards,<br>{$schoolName}</p>
-                            </div>
-                        </div>";
+                        require_once __DIR__ . '/../../includes/EmailTemplate.php';
                         
-                        $mail->Body = $mailContent;
+                        $formattedDate = date('d M, Y', strtotime($post_date));
+                        
+                        $contentHtml = "<div class=\"alert-box\"><p>Attendance Alert</p></div>";
+                        $contentHtml .= "<p>This is to inform you that your child, <strong>" . htmlspecialchars($student['first_name'] . ' ' . $student['last_name']) . "</strong>, was marked <strong>Absent</strong> today (<strong>{$formattedDate}</strong>).</p>";
+                        $contentHtml .= "<p>If you have any questions or concerns, please contact the school office.</p>";
+                        
+                        $mail->Body = EmailTemplate::getTemplate(htmlspecialchars($student['parent_name'] ?? 'Parent'), $contentHtml);
                         $mail->send();
                     } catch (Exception $e) {
                         $mailErrors++;

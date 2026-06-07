@@ -24,7 +24,8 @@ function sendResultEmail($student, $exam_name, $total_marks, $obtained_marks, $p
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port = 587;
 
-        $mail->setFrom('ssm07.tdec@gmail.com', 'ShalaHub ERP');
+        $schoolName = isset($_SESSION['school_name']) ? $_SESSION['school_name'] : 'School Administration';
+        $mail->setFrom('ssm07.tdec@gmail.com', $schoolName);
         $mail->addAddress($student['email']);
 
         $mail->isHTML(true);
@@ -59,23 +60,19 @@ function sendResultEmail($student, $exam_name, $total_marks, $obtained_marks, $p
             $table .= "</table>";
         }
 
-        $mail->Body = "
-        <div style='font-family: Arial, sans-serif; color: #333;'>
-            <h2 style='color: #2563eb;'>Result Declared: {$exam_name}</h2>
-            <p>Dear {$student_name},</p>
-            <p>Your exam result has been published. Please find your report card below:</p>
-            
-            {$table}
-            
-            <div style='background-color: #f8fafc; padding: 15px; border-radius: 8px; margin-top: 20px; max-width: 600px; border-left: 4px solid #2563eb;'>
-                <p style='margin: 5px 0;'><b>Total Marks:</b> {$obtained_marks} / {$total_marks}</p>
-                <p style='margin: 5px 0;'><b>Percentage:</b> {$percentage}%</p>
-                <p style='margin: 5px 0;'><b>Final Result:</b> <strong>{$grade}</strong></p>
-            </div>
-            
-            <p style='margin-top: 20px; color: #666;'>Best of Luck,<br><b>ShalaHub ERP</b></p>
-        </div>
-        ";
+        require_once __DIR__ . '/../../includes/EmailTemplate.php';
+        
+        $contentHtml = "<div class=\"info-box\"><p>Result Declared: {$exam_name}</p></div>";
+        $contentHtml .= "<p>Your exam result has been published. Please find your report card below:</p>";
+        $contentHtml .= $table;
+        
+        $contentHtml .= "<div style=\"background-color: #f8fafc; padding: 15px; border-radius: 8px; margin-top: 20px; max-width: 600px; border: 1px solid #e2e8f0;\">";
+        $contentHtml .= "<p style=\"margin: 5px 0;\"><b>Total Marks:</b> {$obtained_marks} / {$total_marks}</p>";
+        $contentHtml .= "<p style=\"margin: 5px 0;\"><b>Percentage:</b> {$percentage}%</p>";
+        $contentHtml .= "<p style=\"margin: 5px 0;\"><b>Final Result:</b> <strong>{$grade}</strong></p>";
+        $contentHtml .= "</div>";
+        
+        $mail->Body = EmailTemplate::getTemplate($student_name, $contentHtml);
 
         $mail->send();
 
