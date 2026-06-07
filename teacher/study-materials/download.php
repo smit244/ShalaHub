@@ -1,0 +1,56 @@
+<?php
+session_start();
+require_once __DIR__ . '/../../Super admin/config/database.php';
+
+if (!isset($_SESSION['school_id'])) {
+    exit('Unauthorized');
+}
+
+$school_id = $_SESSION['school_id'];
+$id = isset($_GET['id']) ? intval($_GET['id']) : 0;
+
+$database = new Database();
+$conn = $database->getConnection();
+
+if ($conn && $id > 0) {
+    $stmt = $conn->prepare("SELECT title, file_path, file_type FROM study_materials WHERE id = :id AND school_id = :sid");
+    $stmt->execute([':id' => $id, ':sid' => $school_id]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($row) {
+        $file_path = __DIR__ . '/../../uploads/study_materials/' . $row['file_path'];
+        
+        if (file_exists($file_path)) {
+            $file_extension = strtolower($row['file_type']);
+            $mime_types = [
+                'pdf' => 'application/pdf',
+                'doc' => 'application/msword',
+                'docx'=> 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'xls' => 'application/vnd.ms-excel',
+                'xlsx'=> 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'ppt' => 'application/vnd.ms-powerpoint',
+                'pptx'=> 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                'zip' => 'application/zip',
+                'jpg' => 'image/jpeg',
+                'jpeg'=> 'image/jpeg',
+                'png' => 'image/png',
+            ];
+            
+            $content_type = isset($mime_types[$file_extension]) ? $mime_types[$file_extension] : 'application/octet-stream';
+            $download_filename = preg_replace('/[^a-zA-Z0-9_-]/', '_', $row['title']) . '.' . $file_extension;
+
+            header('Content-Type: ' . $content_type);
+            header('Content-Disposition: attachment; filename="' . $download_filename . '"');
+            header('Content-Length: ' . filesize($file_path));
+            header('Cache-Control: private, max-age=0, must-revalidate');
+            header('Pragma: public');
+            
+            readfile($file_path);
+            exit;
+        }
+    }
+}
+
+echo "File not found.";
+exit;
+?>

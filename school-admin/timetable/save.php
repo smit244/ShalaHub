@@ -27,9 +27,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     if ($conn) {
         try {
-            $query = "INSERT INTO timetable (class_id, section_id, subject_id, teacher_id, day_name, start_time, end_time) 
-                      VALUES (:class_id, :section_id, :subject_id, :teacher_id, :day_name, :start_time, :end_time)";
+            $query = "INSERT INTO timetable (school_id, class_id, section_id, subject_id, teacher_id, day_name, start_time, end_time) 
+                      VALUES (:school_id, :class_id, :section_id, :subject_id, :teacher_id, :day_name, :start_time, :end_time)";
             $stmt = $conn->prepare($query);
+            $stmt->bindParam(':school_id', $_SESSION['school_id']);
             $stmt->bindParam(':class_id', $class_id);
             $stmt->bindParam(':section_id', $section_id);
             $stmt->bindParam(':subject_id', $subject_id);

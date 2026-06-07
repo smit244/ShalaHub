@@ -107,7 +107,10 @@ if ($conn) {
                 </div>
                 
                 <div class="px-5 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
-                    <div class="flex gap-2">
+                    <div class="flex gap-2 items-center">
+                        <a href="manage_topics.php?subject_id=<?php echo $item['subject_id']; ?>" class="px-3 py-1.5 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded text-xs font-bold transition-colors flex items-center" title="Manage Topics">
+                            <i class="fa-solid fa-list-check mr-1.5"></i> Manage Topics
+                        </a>
                         <a href="edit.php?id=<?php echo $item['id']; ?>" class="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded transition-colors" title="Edit">
                             <i class="fa-solid fa-pen text-sm"></i>
                         </a>

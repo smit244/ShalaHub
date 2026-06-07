@@ -7,8 +7,7 @@ require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
-
-// Include PHPMailer classes manually for the mockup
+require_once __DIR__ . '/../../includes/EmailTemplate.php';
 require_once __DIR__ . '/../../PHPMailer-master/src/Exception.php';
 require_once __DIR__ . '/../../PHPMailer-master/src/PHPMailer.php';
 require_once __DIR__ . '/../../PHPMailer-master/src/SMTP.php';
@@ -16,57 +15,147 @@ require_once __DIR__ . '/../../PHPMailer-master/src/SMTP.php';
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
+$database = new Database();
+$conn = $database->getConnection();
+
+$school_id = $_SESSION['school_id'] ?? 0;
+$teacher_id = $_SESSION['teacher_id'] ?? 0;
+
 $success_msg = '';
 $error_msg = '';
 
+$classes = [];
+$sections = [];
+$subjects = [];
+$chapters = [];
+
+if ($conn) {
+    // Fetch classes
+    $stmt = $conn->prepare("SELECT * FROM classes WHERE school_id = :sid ORDER BY class_name ASC");
+    $stmt->execute([':sid' => $school_id]);
+    $classes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // Fetch sections
+    $stmt = $conn->prepare("SELECT s.*, c.class_name FROM sections s JOIN classes c ON s.class_id = c.id WHERE c.school_id = :sid ORDER BY c.class_name, s.section_name ASC");
+    $stmt->execute([':sid' => $school_id]);
+    $sections = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // Fetch subjects
+    $stmt = $conn->prepare("SELECT * FROM subjects WHERE school_id = :sid ORDER BY subject_name ASC");
+    $stmt->execute([':sid' => $school_id]);
+    $subjects = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // Fetch chapters
+    $stmt = $conn->prepare("SELECT c.*, s.subject_name FROM chapters c JOIN subjects s ON c.subject_id = s.id WHERE s.school_id = :sid ORDER BY s.subject_name, c.chapter_no ASC");
+    $stmt->execute([':sid' => $school_id]);
+    $chapters = $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = $_POST['title'] ?? '';
-    $subject = $_POST['subject'] ?? '';
-    $class_section = $_POST['class_section'] ?? '';
-    $chapter = $_POST['chapter'] ?? '';
-    $instructions = $_POST['instructions'] ?? '';
+    $subject_id = $_POST['subject_id'] ?? 0;
+    $class_section = $_POST['class_section'] ?? ''; // e.g. "1-2"
+    $chapter_id = empty($_POST['chapter_id']) ? null : $_POST['chapter_id'];
+    $description = $_POST['description'] ?? '';
     $total_marks = $_POST['total_marks'] ?? 0;
+    $passing_marks = $_POST['passing_marks'] ?? 0;
     $due_date = $_POST['due_date'] ?? '';
     $type = $_POST['type'] ?? 'Homework';
     $action = $_POST['action'] ?? 'Draft'; // 'Draft', 'Publish', or 'Schedule'
+    $status = ($action === 'Draft') ? 'Draft' : 'Published'; // Treat Schedule as Published for now
 
-    // Save to Database logic would go here.
-    
-    if ($action === 'Publish' || $action === 'Schedule') {
-        require_once __DIR__ . '/../../includes/EmailTemplate.php';
-        $mail = new PHPMailer(true);
-        try {
-            // Server settings (Placeholder - user needs to configure)
-            /*
-            $mail->isSMTP();
-            $mail->Host       = 'smtp.gmail.com';
-            $mail->SMTPAuth   = true;
-            $mail->Username   = 'ssm07.tdec@gmail.com';
-            $mail->Password   = 'appccckyjoutdjzn';
-            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-            $mail->Port       = 587;
-            */
-            
-            // For mockup, we bypass actual sending to avoid errors without real SMTP
-            // $mail->setFrom('ssm07.tdec@gmail.com', 'ShalaHub Teacher');
-            // $mail->addAddress('student@example.com'); // Loop through class students here
-            
-            // $mail->isHTML(true);
-            // $mail->Subject = "New $type: $title";
-            
-            // $contentHtml = "<div class=\"info-box\"><p>A new assignment has been $action.</p></div>";
-            // $contentHtml .= "<p><strong>Title:</strong> $title<br><strong>Due Date:</strong> $due_date</p>";
-            // $contentHtml .= "<h4>Instructions:</h4><p>" . nl2br(htmlspecialchars($instructions)) . "</p>";
-            // $mail->Body = EmailTemplate::getTemplate('Student', $contentHtml);
-            
-            // $mail->send();
+    list($class_id, $section_id) = explode('-', $class_section . '-0');
 
-            $success_msg = "Assignment successfully $action! Email notifications have been queued for students in $class_section.";
-        } catch (Exception $e) {
-            $error_msg = "Assignment saved, but email could not be sent. Mailer Error: {$mail->ErrorInfo}";
-        }
+    if (empty($title) || empty($subject_id) || empty($class_id) || empty($due_date)) {
+        $error_msg = "Please fill in all required fields.";
     } else {
-        $success_msg = "Assignment successfully saved as Draft.";
+        $file_path = null;
+
+        if (isset($_FILES['document']) && $_FILES['document']['error'] === UPLOAD_ERR_OK) {
+            $upload_dir = __DIR__ . '/../../uploads/assignments/';
+            if (!is_dir($upload_dir)) {
+                mkdir($upload_dir, 0777, true);
+            }
+            
+            $file_extension = strtolower(pathinfo($_FILES['document']['name'], PATHINFO_EXTENSION));
+            $allowed_extensions = ['pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png'];
+            
+            if (in_array($file_extension, $allowed_extensions)) {
+                $new_filename = uniqid('assgn_') . '.' . $file_extension;
+                if (move_uploaded_file($_FILES['document']['tmp_name'], $upload_dir . $new_filename)) {
+                    $file_path = $new_filename;
+                } else {
+                    $error_msg = "Failed to upload the file.";
+                }
+            } else {
+                $error_msg = "Invalid file type. Allowed types: PDF, DOC, DOCX, TXT, JPG, PNG.";
+            }
+        }
+
+        if (empty($error_msg)) {
+            try {
+                $query = "INSERT INTO assignments (school_id, class_id, section_id, subject_id, teacher_id, chapter_id, title, description, due_date, type, status, total_marks, passing_marks, file_path) 
+                          VALUES (:sid, :cid, :secid, :subid, :tid, :chapid, :title, :desc, :due, :type, :status, :tmarks, :pmarks, :file)";
+                $stmt = $conn->prepare($query);
+                $stmt->execute([
+                    ':sid' => $school_id,
+                    ':cid' => $class_id,
+                    ':secid' => $section_id,
+                    ':subid' => $subject_id,
+                    ':tid' => $teacher_id,
+                    ':chapid' => $chapter_id,
+                    ':title' => $title,
+                    ':desc' => $description,
+                    ':due' => $due_date,
+                    ':type' => $type,
+                    ':status' => $status,
+                    ':tmarks' => $total_marks,
+                    ':pmarks' => $passing_marks,
+                    ':file' => $file_path
+                ]);
+
+                if ($action === 'Publish' || $action === 'Schedule') {
+                    // Send Email Notification to Students
+                    require_once __DIR__ . '/../helpers/send_assignment_email.php';
+                    
+                    // Fetch students for this class and section
+                    $stu_stmt = $conn->prepare("SELECT first_name, last_name, email FROM students WHERE class_id = :cid AND section_id = :secid AND school_id = :sid AND email IS NOT NULL AND email != ''");
+                    $stu_stmt->execute([':cid' => $class_id, ':secid' => $section_id, ':sid' => $school_id]);
+                    $students = $stu_stmt->fetchAll(PDO::FETCH_ASSOC);
+                    
+                    // Fetch subject name
+                    $sub_stmt = $conn->prepare("SELECT subject_name FROM subjects WHERE id = :subid");
+                    $sub_stmt->execute([':subid' => $subject_id]);
+                    $sub_name = $sub_stmt->fetchColumn();
+                    
+                    $assignment_data = [
+                        'title' => $title,
+                        'subject_name' => $sub_name,
+                        'type' => $type,
+                        'due_date' => $due_date,
+                        'total_marks' => $total_marks
+                    ];
+
+                    $emails_sent = 0;
+                    foreach ($students as $student) {
+                        if (sendAssignmentEmail($student, $assignment_data)) {
+                            $emails_sent++;
+                        }
+                    }
+
+                    $success_msg = "Assignment successfully $status! ($emails_sent emails sent to students).";
+                } else {
+                    $success_msg = "Assignment successfully saved as Draft.";
+                }
+                
+                $_SESSION['success'] = $success_msg;
+                echo "<script>window.location.href='index.php';</script>";
+                exit;
+
+            } catch (PDOException $e) {
+                $error_msg = "Database Error: " . $e->getMessage();
+            }
+        }
     }
 }
 ?>
@@ -81,17 +170,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p class="text-sm text-gray-500 mt-1">Fill in the details to assign work to your students</p>
     </div>
 
-    <?php if ($success_msg): ?>
-    <div class="mb-6 p-4 bg-emerald-50 border border-emerald-100 rounded-xl flex items-start gap-3 fade-up">
-        <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+    <?php if ($error_msg): ?>
+    <div class="mb-6 p-4 bg-rose-50 border border-rose-100 rounded-xl flex items-start gap-3 fade-up">
+        <i class="fa-solid fa-circle-exclamation text-rose-500 mt-0.5"></i>
         <div>
-            <h4 class="text-sm font-bold text-emerald-800">Success</h4>
-            <p class="text-xs text-emerald-600 mt-1"><?php echo htmlspecialchars($success_msg); ?></p>
+            <h4 class="text-sm font-bold text-rose-800">Error</h4>
+            <p class="text-xs text-rose-600 mt-1"><?php echo htmlspecialchars($error_msg); ?></p>
         </div>
     </div>
     <?php endif; ?>
 
-    <form method="POST" action="" class="grid grid-cols-1 xl:grid-cols-3 gap-6 fade-up fade-up-1">
+    <form method="POST" action="" enctype="multipart/form-data" class="grid grid-cols-1 xl:grid-cols-3 gap-6 fade-up fade-up-1">
         
         <!-- Main Details -->
         <div class="xl:col-span-2 space-y-6">
@@ -107,35 +196,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div>
                             <label class="block text-sm font-bold text-gray-700 mb-2">Subject <span class="text-rose-500">*</span></label>
-                            <select name="subject" required class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
+                            <select name="subject_id" required class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
                                 <option value="">Select Subject</option>
-                                <option value="Mathematics">Mathematics</option>
-                                <option value="Science">Science</option>
-                                <option value="Physics">Physics</option>
+                                <?php foreach($subjects as $s): ?>
+                                <option value="<?php echo $s['id']; ?>"><?php echo htmlspecialchars($s['subject_name']); ?></option>
+                                <?php endforeach; ?>
                             </select>
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-gray-700 mb-2">Chapter / Topic</label>
-                            <select name="chapter" class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
+                            <select name="chapter_id" class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
                                 <option value="">Select Topic</option>
-                                <option value="Real Numbers">Real Numbers</option>
-                                <option value="Polynomials">Polynomials</option>
+                                <?php foreach($chapters as $c): ?>
+                                <option value="<?php echo $c['id']; ?>"><?php echo htmlspecialchars($c['subject_name'] . ' - ' . $c['title']); ?></option>
+                                <?php endforeach; ?>
                             </select>
                         </div>
                     </div>
 
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Instructions / Description</label>
-                        <textarea name="instructions" rows="5" placeholder="Detail what students need to do..." class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"></textarea>
+                        <textarea name="description" rows="5" placeholder="Detail what students need to do..." class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"></textarea>
                     </div>
 
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Attachments (Optional)</label>
-                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 flex flex-col items-center justify-center text-center hover:bg-gray-50 transition-colors cursor-pointer bg-gray-50/50">
-                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-indigo-400 mb-2"></i>
-                            <span class="text-sm font-medium text-gray-600">Click to upload resource files</span>
-                            <span class="text-xs text-gray-400 mt-1">Support for PDF, DOCX, JPG</span>
-                        </div>
+                        <input type="file" name="document" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 border border-gray-200 p-2 rounded-lg">
+                        <p class="text-xs text-gray-400 mt-1">Support for PDF, DOCX, JPG</p>
                     </div>
                 </div>
             </div>
@@ -161,9 +248,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <label class="block text-sm font-bold text-gray-700 mb-2">Assign To Class & Section <span class="text-rose-500">*</span></label>
                         <select name="class_section" required class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
                             <option value="">Select Target Audience</option>
-                            <option value="Class 10 - A">Class 10 - A</option>
-                            <option value="Class 10 - B">Class 10 - B</option>
-                            <option value="Class 9 - A">Class 9 - A</option>
+                            <?php foreach($sections as $s): ?>
+                            <option value="<?php echo $s['class_id'].'-'.$s['id']; ?>"><?php echo htmlspecialchars($s['class_name'].' - '.$s['section_name']); ?></option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
 
@@ -187,15 +274,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <!-- Publish Actions -->
             <div class="panel p-6 bg-gray-50 border-indigo-100">
-                <p class="text-xs text-gray-500 mb-4 text-center">Publishing will send an automated email notification to all students in the selected class.</p>
+                <p class="text-xs text-gray-500 mb-4 text-center">Publishing will make the assignment visible to students.</p>
                 <div class="flex flex-col gap-3">
                     <button type="submit" name="action" value="Publish" class="w-full py-3 bg-indigo-600 text-white text-sm font-bold rounded-lg shadow-sm hover:bg-indigo-700 transition-colors flex items-center justify-center">
                         <i class="fa-solid fa-paper-plane mr-2"></i> Publish Now
                     </button>
-                    <button type="submit" name="action" value="Schedule" class="w-full py-3 bg-white border border-indigo-200 text-indigo-700 text-sm font-bold rounded-lg hover:bg-indigo-50 transition-colors flex items-center justify-center">
-                        <i class="fa-regular fa-clock mr-2"></i> Schedule for Later
-                    </button>
-                    <button type="submit" name="action" value="Draft" class="w-full py-3 bg-transparent text-gray-600 text-sm font-bold hover:text-gray-900 transition-colors flex items-center justify-center">
+                    <button type="submit" name="action" value="Draft" class="w-full py-3 bg-transparent border border-gray-300 text-gray-600 text-sm font-bold hover:bg-white transition-colors flex items-center justify-center">
                         Save as Draft
                     </button>
                 </div>
