@@ -1,129 +1,116 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $page = 'study-materials';
-$pageTitle = 'Study Materials - ShalaHub';
-$topbarTitle = 'Study Materials';
+$pageTitle = 'Study Materials - Student Portal';
 
 require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
-$school_id = $_SESSION['school_id'] ?? 0;
-$student_id = $_SESSION['student_profile_id'] ?? 0;
+$database = new Database();
+$conn = $database->getConnection();
+$student_id = $_SESSION['student_profile_id'] ?? $_SESSION['student_id'] ?? 0;
 $class_id = $_SESSION['class_id'] ?? 0;
 $section_id = $_SESSION['section_id'] ?? 0;
 
-$database = new Database();
-$conn = $database->getConnection();
-
 $materials = [];
-if ($conn && $class_id && $section_id) {
-    try {
-        $stmt = $conn->prepare("
-            SELECT sm.*, sub.subject_name, t.first_name as teacher_fname, t.last_name as teacher_lname
-            FROM study_materials sm
-            JOIN subjects sub ON sm.subject_id = sub.id
-            JOIN teachers t ON sm.teacher_id = t.id
-            WHERE sm.school_id = :sid AND sm.class_id = :cid AND sm.section_id = :secid
-            ORDER BY sm.id DESC
-        ");
-        $stmt->execute([':sid' => $school_id, ':cid' => $class_id, ':secid' => $section_id]);
-        $materials = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    } catch (PDOException $e) {}
-}
 
-// Group materials by subject for a nicer UI
-$grouped_materials = [];
-foreach ($materials as $item) {
-    $grouped_materials[$item['subject_name']][] = $item;
+if ($conn && $class_id) {
+    try {
+        $query = "SELECT sm.*, s.subject_name, t.first_name, t.last_name 
+                  FROM study_materials sm
+                  JOIN subjects s ON sm.subject_id = s.id
+                  LEFT JOIN teachers t ON sm.teacher_id = t.id
+                  WHERE sm.class_id = :class_id AND (sm.section_id = :section_id OR sm.section_id IS NULL OR sm.section_id = 0)
+                  ORDER BY sm.uploaded_at DESC";
+        
+        $stmt = $conn->prepare($query);
+        $stmt->execute([':class_id' => $class_id, ':section_id' => $section_id]);
+        $materials = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch(PDOException $e) {}
 }
 ?>
 
-<main class="flex-1 overflow-x-hidden overflow-y-auto p-6 lg:p-8 bg-gray-50/50">
-    <div class="mb-6 fade-up">
-        <h1 class="text-2xl font-bold text-gray-900">Study Materials</h1>
-        <p class="text-sm text-gray-500 mt-1">Access notes, presentations, and resources uploaded by your teachers.</p>
-    </div>
-
-    <div class="space-y-8 fade-up fade-up-1">
-        <?php if (empty($grouped_materials)): ?>
-            <div class="panel p-12 text-center rounded-2xl shadow-sm border border-gray-100 bg-white">
-                <div class="w-16 h-16 rounded-full bg-indigo-50 flex items-center justify-center mx-auto mb-4 border border-indigo-100">
-                    <i class="fa-solid fa-folder-open text-2xl text-indigo-400"></i>
-                </div>
-                <h3 class="text-lg font-bold text-gray-900 mb-1">No Materials Available</h3>
-                <p class="text-sm text-gray-500">Your teachers haven't uploaded any study materials for your class yet.</p>
+<main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6 lg:p-8">
+    <div class="max-w-6xl mx-auto">
+        
+        <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 fade-up">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Study Materials</h1>
+                <p class="text-sm text-gray-500 mt-1">Download notes, assignments, and reference materials</p>
             </div>
-        <?php else: ?>
-            <?php foreach ($grouped_materials as $subject => $items): ?>
-                <div class="mb-8">
-                    <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
-                        <i class="fa-solid fa-book-open text-indigo-500 mr-2"></i> <?php echo htmlspecialchars($subject); ?>
-                        <span class="ml-2 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold"><?php echo count($items); ?></span>
-                    </h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        <?php foreach ($items as $item): ?>
-                            <?php 
-                                $iconClass = 'fa-file';
-                                $colorClass = 'text-gray-500 bg-gray-50 border-gray-100 hover:border-gray-300';
-                                $btnClass = 'bg-gray-100 text-gray-700 hover:bg-gray-200';
-                                
-                                $ext = strtolower(pathinfo($item['file_path'], PATHINFO_EXTENSION));
-                                if (in_array($ext, ['pdf'])) { 
-                                    $iconClass = 'fa-file-pdf'; 
-                                    $colorClass = 'text-rose-500 bg-rose-50 border-rose-100 hover:border-rose-300'; 
-                                    $btnClass = 'bg-rose-100 text-rose-700 hover:bg-rose-200';
-                                }
-                                elseif (in_array($ext, ['doc', 'docx'])) { 
-                                    $iconClass = 'fa-file-word'; 
-                                    $colorClass = 'text-blue-500 bg-blue-50 border-blue-100 hover:border-blue-300'; 
-                                    $btnClass = 'bg-blue-100 text-blue-700 hover:bg-blue-200';
-                                }
-                                elseif (in_array($ext, ['ppt', 'pptx'])) { 
-                                    $iconClass = 'fa-file-powerpoint'; 
-                                    $colorClass = 'text-orange-500 bg-orange-50 border-orange-100 hover:border-orange-300'; 
-                                    $btnClass = 'bg-orange-100 text-orange-700 hover:bg-orange-200';
-                                }
-                                elseif (in_array($ext, ['xls', 'xlsx'])) { 
-                                    $iconClass = 'fa-file-excel'; 
-                                    $colorClass = 'text-emerald-500 bg-emerald-50 border-emerald-100 hover:border-emerald-300'; 
-                                    $btnClass = 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200';
-                                }
-                            ?>
-                            <div class="panel p-5 border border-gray-100 shadow-sm rounded-2xl bg-white flex flex-col hover:shadow-md transition-all">
-                                <div class="flex items-start gap-4 mb-3">
-                                    <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border <?php echo $colorClass; ?> transition-colors">
-                                        <i class="fa-solid <?php echo $iconClass; ?> text-xl"></i>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <h3 class="font-bold text-gray-900 text-[15px] leading-snug line-clamp-2" title="<?php echo htmlspecialchars($item['title']); ?>">
-                                            <?php echo htmlspecialchars($item['title']); ?>
-                                        </h3>
-                                        <p class="text-[11px] text-gray-500 mt-1 font-medium">
-                                            By <?php echo htmlspecialchars($item['teacher_fname'] . ' ' . $item['teacher_lname']); ?>
-                                        </p>
-                                    </div>
+            <div class="mt-4 md:mt-0 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl border border-indigo-100 flex items-center gap-2 font-semibold text-sm">
+                <i class="fa-solid fa-laptop-file"></i>
+                <?php echo count($materials); ?> Resources
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 fade-up fade-up-1">
+            <?php if(empty($materials)): ?>
+                <div class="col-span-full bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center">
+                    <div class="w-16 h-16 bg-gray-50 text-gray-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-regular fa-folder-open text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800">No Materials Found</h3>
+                    <p class="text-sm text-gray-500 mt-1">Your teachers haven't uploaded any study materials yet.</p>
+                </div>
+            <?php else: ?>
+                <?php foreach($materials as $mat): ?>
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col hover:shadow-md transition-shadow group">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center gap-3">
+                                <?php 
+                                    $icon = 'fa-file-lines';
+                                    $color = 'text-blue-600 bg-blue-50';
+                                    if(strpos(strtolower($mat['file_type']), 'pdf') !== false) {
+                                        $icon = 'fa-file-pdf';
+                                        $color = 'text-red-600 bg-red-50';
+                                    } elseif(strpos(strtolower($mat['file_type']), 'image') !== false || strpos(strtolower($mat['file_type']), 'jpg') !== false) {
+                                        $icon = 'fa-image';
+                                        $color = 'text-emerald-600 bg-emerald-50';
+                                    } elseif(strpos(strtolower($mat['file_type']), 'video') !== false) {
+                                        $icon = 'fa-circle-play';
+                                        $color = 'text-purple-600 bg-purple-50';
+                                    }
+                                ?>
+                                <div class="w-12 h-12 rounded-xl <?php echo $color; ?> flex items-center justify-center text-xl">
+                                    <i class="fa-solid <?php echo $icon; ?>"></i>
                                 </div>
-                                
-                                <p class="text-xs text-gray-500 mb-5 line-clamp-2 min-h-[32px]">
-                                    <?php echo htmlspecialchars($item['description'] ?: 'No description provided.'); ?>
-                                </p>
-                                
-                                <div class="mt-auto flex items-center justify-between pt-4 border-t border-gray-50">
-                                    <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                                        <i class="fa-regular fa-calendar mr-1"></i> <?php echo date('M d, Y', strtotime($item['uploaded_at'])); ?>
-                                    </span>
-                                    <a href="download.php?id=<?php echo $item['id']; ?>" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center <?php echo $btnClass; ?>">
-                                        <i class="fa-solid fa-download mr-1.5"></i> Download
-                                    </a>
+                                <div>
+                                    <h3 class="font-bold text-gray-900 line-clamp-1" title="<?php echo htmlspecialchars($mat['title']); ?>">
+                                        <?php echo htmlspecialchars($mat['title']); ?>
+                                    </h3>
+                                    <p class="text-xs font-semibold text-indigo-600 mt-0.5"><?php echo htmlspecialchars($mat['subject_name']); ?></p>
                                 </div>
                             </div>
-                        <?php endforeach; ?>
+                        </div>
+                        
+                        <?php if(!empty($mat['description'])): ?>
+                            <p class="text-sm text-gray-600 mb-4 line-clamp-2 flex-1">
+                                <?php echo htmlspecialchars($mat['description']); ?>
+                            </p>
+                        <?php else: ?>
+                            <div class="flex-1"></div>
+                        <?php endif; ?>
+                        
+                        <div class="flex items-center justify-between pt-4 border-t border-gray-50 mt-auto">
+                            <span class="text-xs text-gray-400 font-medium">
+                                <i class="fa-regular fa-clock mr-1"></i> <?php echo date('M d, Y', strtotime($mat['uploaded_at'])); ?>
+                            </span>
+                            <?php if(!empty($mat['file_path'])): ?>
+                                <a href="<?php echo htmlspecialchars($mat['file_path']); ?>" download class="flex items-center gap-1.5 text-xs font-bold text-gray-600 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-100 transition-colors group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600">
+                                    <i class="fa-solid fa-download"></i> Download
+                                </a>
+                            <?php endif; ?>
+                        </div>
                     </div>
-                </div>
-            <?php endforeach; ?>
-        <?php endif; ?>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+
     </div>
 </main>
 

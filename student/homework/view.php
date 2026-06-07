@@ -10,7 +10,7 @@ require_once __DIR__ . '/../../Super admin/config/database.php';
 
 $database = new Database();
 $conn = $database->getConnection();
-$student_id = $_SESSION['student_id'] ?? 0;
+$student_id = $_SESSION['student_profile_id'] ?? $_SESSION['student_id'] ?? 0;
 $class_id = $_SESSION['class_id'] ?? 0;
 $section_id = $_SESSION['section_id'] ?? 0;
 

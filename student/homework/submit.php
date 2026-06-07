@@ -12,7 +12,7 @@ if (!isset($_SESSION['student_id'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $homework_id = isset($_POST['homework_id']) ? (int)$_POST['homework_id'] : 0;
     $student_notes = trim($_POST['student_notes'] ?? '');
-    $student_id = $_SESSION['student_id'];
+    $student_id = $_SESSION['student_profile_id'] ?? $_SESSION['student_id'];
 
     if (!$homework_id) {
         $_SESSION['error'] = "Invalid homework reference.";
