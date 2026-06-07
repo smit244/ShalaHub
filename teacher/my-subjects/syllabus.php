@@ -3,53 +3,108 @@ $page = 'my-subjects';
 $pageTitle = 'Syllabus Tracker - ShalaHub';
 $topbarTitle = 'Syllabus Management';
 
+$subject_id = $_GET['id'] ?? 1;
+require_once __DIR__ . '/../../Super admin/config/database.php';
+
+$database = new Database();
+$conn = $database->getConnection();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'save_progress') {
+    if ($conn) {
+        $submittedTopics = $_POST['topics'] ?? [];
+        $stmt = $conn->prepare("SELECT t.id, t.chapter_id FROM topics t JOIN chapters c ON t.chapter_id = c.id WHERE c.subject_id = :sid");
+        $stmt->execute(['sid' => $subject_id]);
+        $allTopics = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        $chapterUpdates = [];
+        foreach ($allTopics as $topic) {
+            $status = isset($submittedTopics[$topic['id']]) ? 'completed' : 'pending';
+            $st = $conn->prepare("UPDATE topics SET status = :status WHERE id = :id");
+            $st->execute(['status' => $status, 'id' => $topic['id']]);
+            $chapterUpdates[$topic['chapter_id']] = true;
+        }
+
+        foreach (array_keys($chapterUpdates) as $chapter_id) {
+            $st = $conn->prepare("SELECT COUNT(*) as total, SUM(CASE WHEN status='completed' THEN 1 ELSE 0 END) as completed FROM topics WHERE chapter_id = :cid");
+            $st->execute(['cid' => $chapter_id]);
+            $counts = $st->fetch(PDO::FETCH_ASSOC);
+            
+            $progress = 0;
+            $status = 'pending';
+            if ($counts['total'] > 0) {
+                $progress = round(($counts['completed'] / $counts['total']) * 100);
+                if ($progress == 100) $status = 'completed';
+                elseif ($progress > 0) $status = 'ongoing';
+            }
+            
+            $st = $conn->prepare("UPDATE chapters SET progress = :progress, status = :status WHERE id = :cid");
+            $st->execute(['progress' => $progress, 'status' => $status, 'cid' => $chapter_id]);
+        }
+    }
+    header("Location: syllabus.php?id=" . $subject_id);
+    exit;
+}
+
 require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 
-$subject_id = $_GET['id'] ?? 1;
+$subjectName = "Unknown Subject";
+if ($conn) {
+    $stmt = $conn->prepare("SELECT subject_name FROM subjects WHERE id = :id");
+    $stmt->execute(['id' => $subject_id]);
+    $subjectName = $stmt->fetchColumn() ?: 'Unknown Subject';
+}
 
-// Mock Syllabus Data
-$subjectName = "Mathematics";
-$completion_percentage = 42;
+// Fetch from Database
+$completion_percentage = 0;
+$chapters = [];
 
-$chapters = [
-    [
-        'id' => 1, 'chapter_no' => 1, 'title' => 'Real Numbers', 'status' => 'completed', 'progress' => 100,
-        'topics' => [
-            ['title' => 'Euclid’s Division Lemma', 'status' => 'completed'],
-            ['title' => 'The Fundamental Theorem of Arithmetic', 'status' => 'completed'],
-            ['title' => 'Revisiting Irrational Numbers', 'status' => 'completed'],
-            ['title' => 'Revisiting Rational Numbers and Their Decimal Expansions', 'status' => 'completed'],
-        ]
-    ],
-    [
-        'id' => 2, 'chapter_no' => 2, 'title' => 'Polynomials', 'status' => 'completed', 'progress' => 100,
-        'topics' => [
-            ['title' => 'Geometrical Meaning of the Zeroes of a Polynomial', 'status' => 'completed'],
-            ['title' => 'Relationship between Zeroes and Coefficients of a Polynomial', 'status' => 'completed'],
-            ['title' => 'Division Algorithm for Polynomials', 'status' => 'completed'],
-        ]
-    ],
-    [
-        'id' => 3, 'chapter_no' => 3, 'title' => 'Pair of Linear Equations in Two Variables', 'status' => 'ongoing', 'progress' => 50,
-        'topics' => [
-            ['title' => 'Graphical Method of Solution of a Pair of Linear Equations', 'status' => 'completed'],
-            ['title' => 'Algebraic Methods of Solving a Pair of Linear Equations', 'status' => 'pending'],
-            ['title' => 'Substitution Method', 'status' => 'pending'],
-            ['title' => 'Elimination Method', 'status' => 'pending'],
-        ]
-    ],
-    [
-        'id' => 4, 'chapter_no' => 4, 'title' => 'Quadratic Equations', 'status' => 'pending', 'progress' => 0,
-        'topics' => [
-            ['title' => 'Quadratic Equations', 'status' => 'pending'],
-            ['title' => 'Solution of a Quadratic Equation by Factorisation', 'status' => 'pending'],
-            ['title' => 'Solution of a Quadratic Equation by Completing the Square', 'status' => 'pending'],
-            ['title' => 'Nature of Roots', 'status' => 'pending'],
-        ]
-    ],
-];
+if ($conn) {
+    $stmt = $conn->prepare("SELECT * FROM chapters WHERE subject_id = :sid ORDER BY chapter_no ASC");
+    $stmt->execute(['sid' => $subject_id]);
+    $chaptersDb = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $total_progress = 0;
+    foreach ($chaptersDb as $ch) {
+        $st = $conn->prepare("SELECT * FROM topics WHERE chapter_id = :cid ORDER BY id ASC");
+        $st->execute(['cid' => $ch['id']]);
+        $topicsDb = $st->fetchAll(PDO::FETCH_ASSOC);
+
+        $topics = [];
+        foreach ($topicsDb as $t) {
+            $topics[] = [
+                'id' => $t['id'],
+                'title' => $t['title'],
+                'status' => $t['status']
+            ];
+        }
+
+        $chapters[] = [
+            'id' => $ch['id'],
+            'chapter_no' => $ch['chapter_no'],
+            'title' => $ch['title'],
+            'status' => $ch['status'],
+            'progress' => $ch['progress'],
+            'topics' => $topics
+        ];
+        $total_progress += $ch['progress'];
+    }
+
+    if (count($chapters) > 0) {
+        $completion_percentage = round($total_progress / count($chapters));
+    }
+}
+
+// Calculate stats for header
+$completed_chapters_count = 0;
+$ongoing_chapters_count = 0;
+$total_chapters_count = count($chapters);
+
+foreach ($chapters as $chapter) {
+    if ($chapter['status'] === 'completed') $completed_chapters_count++;
+    if ($chapter['status'] === 'ongoing') $ongoing_chapters_count++;
+}
 
 // Calculate pending topics for quick view
 $pendingTopics = [];
@@ -76,7 +131,7 @@ foreach ($chapters as $chapter) {
             <p class="text-sm text-gray-500 mt-1">Track chapter progress and manage topics</p>
         </div>
         <div>
-            <button onclick="alert('Feature to mark topics as complete would save to database here.')" class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg shadow-sm hover:bg-indigo-700 transition-colors">
+            <button type="submit" form="syllabusForm" class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg shadow-sm hover:bg-indigo-700 transition-colors">
                 <i class="fa-solid fa-save mr-2"></i> Save Progress
             </button>
         </div>
@@ -96,11 +151,11 @@ foreach ($chapters as $chapter) {
         <div class="w-full md:w-1/3 grid grid-cols-2 gap-4">
             <div class="bg-white/10 rounded-xl p-3 border border-white/20 text-center">
                 <p class="text-xs uppercase tracking-wider font-semibold text-indigo-100">Completed</p>
-                <p class="text-xl font-bold mt-1">2 <span class="text-sm font-normal text-indigo-200">/ 4 Ch.</span></p>
+                <p class="text-xl font-bold mt-1"><?php echo $completed_chapters_count; ?> <span class="text-sm font-normal text-indigo-200">/ <?php echo $total_chapters_count; ?> Ch.</span></p>
             </div>
             <div class="bg-white/10 rounded-xl p-3 border border-white/20 text-center">
                 <p class="text-xs uppercase tracking-wider font-semibold text-indigo-100">Ongoing</p>
-                <p class="text-xl font-bold mt-1">1 <span class="text-sm font-normal text-indigo-200">Ch.</span></p>
+                <p class="text-xl font-bold mt-1"><?php echo $ongoing_chapters_count; ?> <span class="text-sm font-normal text-indigo-200">Ch.</span></p>
             </div>
         </div>
     </div>
@@ -111,7 +166,8 @@ foreach ($chapters as $chapter) {
         <div class="lg:col-span-2 space-y-6">
             <h3 class="text-lg font-bold text-gray-900 mb-4 border-b border-gray-200 pb-2">Complete Syllabus Breakdown</h3>
             
-            <div class="space-y-4">
+            <form id="syllabusForm" method="POST" class="space-y-4">
+                <input type="hidden" name="action" value="save_progress">
                 <?php foreach($chapters as $idx => $chapter): ?>
                 <div class="panel overflow-hidden border border-gray-200">
                     <!-- Chapter Header -->
@@ -147,7 +203,7 @@ foreach ($chapters as $chapter) {
                             <?php foreach($chapter['topics'] as $topic): ?>
                             <label class="flex items-start gap-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors group">
                                 <div class="relative flex items-start mt-0.5">
-                                    <input type="checkbox" class="peer h-4 w-4 border-gray-300 rounded text-indigo-600 focus:ring-indigo-500" <?php echo $topic['status'] == 'completed' ? 'checked' : ''; ?>>
+                                    <input type="checkbox" name="topics[<?php echo $topic['id']; ?>]" value="1" class="peer h-4 w-4 border-gray-300 rounded text-indigo-600 focus:ring-indigo-500" <?php echo $topic['status'] == 'completed' ? 'checked' : ''; ?>>
                                 </div>
                                 <span class="text-sm font-medium <?php echo $topic['status'] == 'completed' ? 'text-gray-400 line-through' : 'text-gray-700 group-hover:text-indigo-600'; ?>">
                                     <?php echo htmlspecialchars($topic['title']); ?>
@@ -158,7 +214,7 @@ foreach ($chapters as $chapter) {
                     </div>
                 </div>
                 <?php endforeach; ?>
-            </div>
+            </form>
         </div>
 
         <!-- Sidebar: Pending Topics -->

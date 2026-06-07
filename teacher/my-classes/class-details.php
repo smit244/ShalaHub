@@ -8,11 +8,33 @@ require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
-$class_id = $_GET['id'] ?? 1;
+$database = new Database();
+$conn = $database->getConnection();
 
-// Dummy data for class details
-$className = "Class 10 - A";
-$subjectName = "Mathematics";
+$class_id = $_GET['id'] ?? 0;
+$teacher_id = $_SESSION['teacher_id'] ?? 0;
+
+$className = "Unknown Class";
+$subjectName = "Unknown Subject";
+
+if ($conn && $class_id) {
+    $stmt = $conn->prepare("
+        SELECT c.class_name, GROUP_CONCAT(DISTINCT sub.subject_name SEPARATOR ', ') as subject_name
+        FROM teacher_subjects ts
+        JOIN classes c ON ts.class_id = c.id
+        JOIN subjects sub ON ts.subject_id = sub.id
+        WHERE ts.class_id = :cid AND ts.teacher_id = :tid
+        GROUP BY c.id
+    ");
+    $stmt->bindParam(':cid', $class_id);
+    $stmt->bindParam(':tid', $teacher_id);
+    $stmt->execute();
+    $classData = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($classData) {
+        $className = $classData['class_name'];
+        $subjectName = $classData['subject_name'];
+    }
+}
 ?>
 
 <main class="flex-1 overflow-x-hidden overflow-y-auto p-6 lg:p-8 bg-gray-50/50">

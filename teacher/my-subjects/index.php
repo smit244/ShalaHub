@@ -10,13 +10,39 @@ require_once __DIR__ . '/../../Super admin/config/database.php';
 
 $teacher_id = $_SESSION['teacher_id'] ?? 0;
 
-// Dummy data for assigned subjects
-$mySubjects = [
-    ['id' => 1, 'subject_name' => 'Mathematics', 'classes_count' => 3, 'icon' => 'fa-calculator', 'color' => 'indigo'],
-    ['id' => 2, 'subject_name' => 'Science', 'classes_count' => 2, 'icon' => 'fa-flask', 'color' => 'emerald'],
-    ['id' => 3, 'subject_name' => 'Physics', 'classes_count' => 1, 'icon' => 'fa-atom', 'color' => 'amber'],
-    ['id' => 4, 'subject_name' => 'Computer Science', 'classes_count' => 4, 'icon' => 'fa-laptop-code', 'color' => 'cyan'],
-];
+$database = new Database();
+$conn = $database->getConnection();
+
+$mySubjects = [];
+if ($conn) {
+    try {
+        $stmt = $conn->prepare("
+            SELECT 
+                sub.id, 
+                sub.subject_name, 
+                COUNT(DISTINCT ts.class_id) as classes_count
+            FROM teacher_subjects ts 
+            JOIN subjects sub ON ts.subject_id = sub.id 
+            WHERE ts.teacher_id = :tid
+            GROUP BY sub.id, sub.subject_name
+            ORDER BY sub.subject_name ASC
+        ");
+        $stmt->bindParam(':tid', $teacher_id);
+        $stmt->execute();
+        $dbSubjects = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $availableColors = ['indigo', 'emerald', 'amber', 'cyan', 'rose', 'blue', 'purple'];
+        $availableIcons = ['fa-book', 'fa-flask', 'fa-calculator', 'fa-atom', 'fa-laptop-code', 'fa-globe', 'fa-language'];
+        
+        foreach ($dbSubjects as $index => $row) {
+            $row['color'] = $availableColors[$index % count($availableColors)];
+            $row['icon'] = $availableIcons[$index % count($availableIcons)];
+            $mySubjects[] = $row;
+        }
+    } catch (PDOException $e) {
+        // Fallback to empty array if query fails
+    }
+}
 ?>
 
 <main class="flex-1 overflow-x-hidden overflow-y-auto p-6 lg:p-8 bg-gray-50/50">

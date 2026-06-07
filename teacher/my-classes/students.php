@@ -8,26 +8,39 @@ require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
-$class_id = $_GET['id'] ?? 1;
+$database = new Database();
+$conn = $database->getConnection();
 
-// Mock data for Students & Parents
-$students = [
-    [
-        'id' => 101, 'roll_no' => '1', 'name' => 'Aarav Patel', 'gender' => 'Male', 'dob' => '2008-05-14',
-        'email' => 'aarav.p@example.com', 'phone' => '+91 9876543210', 'avatar' => 'https://ui-avatars.com/api/?name=Aarav+Patel&background=random',
-        'parent_name' => 'Ramesh Patel', 'parent_phone' => '+91 9123456780', 'parent_email' => 'ramesh.p@example.com', 'address' => '12, Sunshine Avenue, Ahmedabad'
-    ],
-    [
-        'id' => 102, 'roll_no' => '2', 'name' => 'Diya Sharma', 'gender' => 'Female', 'dob' => '2008-08-22',
-        'email' => 'diya.s@example.com', 'phone' => '+91 9876543211', 'avatar' => 'https://ui-avatars.com/api/?name=Diya+Sharma&background=random',
-        'parent_name' => 'Suresh Sharma', 'parent_phone' => '+91 9123456781', 'parent_email' => 'suresh.s@example.com', 'address' => '45, Green Park, Delhi'
-    ],
-    [
-        'id' => 103, 'roll_no' => '3', 'name' => 'Rohan Singh', 'gender' => 'Male', 'dob' => '2008-01-10',
-        'email' => 'rohan.s@example.com', 'phone' => '+91 9876543212', 'avatar' => 'https://ui-avatars.com/api/?name=Rohan+Singh&background=random',
-        'parent_name' => 'Vikram Singh', 'parent_phone' => '+91 9123456782', 'parent_email' => 'vikram.s@example.com', 'address' => '8, Royal Towers, Mumbai'
-    ]
-];
+$class_id = $_GET['id'] ?? 0;
+$school_id = $_SESSION['school_id'] ?? 0;
+
+$students = [];
+if ($conn && $class_id) {
+    try {
+        $stmt = $conn->prepare("
+            SELECT id, roll_no, CONCAT(first_name, ' ', last_name) as name, gender, dob, email, mobile as phone,
+                   photo as avatar, parent_name, parent_mobile as parent_phone, '' as parent_email, address
+            FROM students
+            WHERE class_id = :cid AND school_id = :sid AND status = 'active'
+            ORDER BY roll_no ASC
+        ");
+        $stmt->bindParam(':cid', $class_id);
+        $stmt->bindParam(':sid', $school_id);
+        $stmt->execute();
+        $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        foreach ($students as &$st) {
+            if (empty($st['avatar'])) {
+                $st['avatar'] = 'https://ui-avatars.com/api/?name=' . urlencode($st['name']) . '&background=random';
+            }
+            if (empty($st['dob'])) {
+                $st['dob'] = '2000-01-01'; // Fallback
+            }
+        }
+    } catch (PDOException $e) {
+        // Handle error silently or log
+    }
+}
 ?>
 
 <main class="flex-1 overflow-x-hidden overflow-y-auto p-6 lg:p-8 bg-gray-50/50 relative">

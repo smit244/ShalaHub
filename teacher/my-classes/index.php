@@ -14,35 +14,26 @@ $conn = $database->getConnection();
 $teacher_id = $_SESSION['teacher_id'] ?? 0;
 $school_id = $_SESSION['school_id'] ?? 0;
 
-// Fetch teacher's classes with student count (Placeholder/simulated data if exact schema differs)
 $myClasses = [];
 if ($conn) {
     try {
         $stmt = $conn->prepare("
-            SELECT c.id as class_id, c.class_name, s.id as section_id, s.section_name, sub.subject_name
+            SELECT c.id as class_id, c.class_name, '' as section_name,
+                   (SELECT COUNT(*) FROM students st WHERE st.class_id = c.id AND st.school_id = :sid AND st.status = 'active') as student_count,
+                   GROUP_CONCAT(DISTINCT sub.subject_name SEPARATOR ', ') as subject_name
             FROM teacher_subjects ts
             JOIN classes c ON ts.class_id = c.id
-            LEFT JOIN sections s ON ts.section_id = s.id
             JOIN subjects sub ON ts.subject_id = sub.id
             WHERE ts.teacher_id = :tid
-            GROUP BY c.id, s.id, sub.id
+            GROUP BY c.id
         ");
         $stmt->bindParam(':tid', $teacher_id);
+        $stmt->bindParam(':sid', $school_id);
         $stmt->execute();
         $myClasses = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
-        // Fallback for UI visualization if table doesn't exist
+        // Handle error silently or log
     }
-}
-
-// Simulated data if DB doesn't have records yet
-if (empty($myClasses)) {
-    $myClasses = [
-        ['class_id' => 1, 'class_name' => 'Class 10', 'section_name' => 'A', 'subject_name' => 'Mathematics', 'student_count' => 45],
-        ['class_id' => 2, 'class_name' => 'Class 10', 'section_name' => 'B', 'subject_name' => 'Science', 'student_count' => 42],
-        ['class_id' => 3, 'class_name' => 'Class 9', 'section_name' => 'A', 'subject_name' => 'Physics', 'student_count' => 38],
-        ['class_id' => 4, 'class_name' => 'Class 8', 'section_name' => 'C', 'subject_name' => 'Mathematics', 'student_count' => 40],
-    ];
 }
 ?>
 
