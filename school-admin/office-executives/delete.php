@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 if (!isset($_SESSION['school_admin_id'])) {
     header("Location: ../login.php");
     exit;

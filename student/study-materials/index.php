@@ -1,6 +1,6 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 }
 $page = 'study-materials';
 $pageTitle = 'Study Materials - Student Portal';

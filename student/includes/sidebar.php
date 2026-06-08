@@ -72,6 +72,9 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
         <a href="<?php echo $basePath; ?>certificates/index.php" class="nav-item <?php echo ($currentPage=='certificates')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-certificate"></i><span>Certificates</span>
         </a>
+        <a href="<?php echo $basePath; ?>complaints/index.php" class="nav-item <?php echo ($currentPage=='complaints')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-triangle-exclamation text-red-400"></i><span class="text-red-400 font-semibold hover:text-white">Complaints</span>
+        </a>
     </nav>
 
     <div class="px-3 pb-3 border-t border-white/[0.06] pt-3">

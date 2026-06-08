@@ -1,6 +1,6 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 }
 
 require_once __DIR__ . '/../../Super admin/config/database.php';
@@ -79,6 +79,12 @@ require_once __DIR__ . '/../includes/topbar.php';
                         <option value="Leaving">School Leaving Certificate</option>
                         <option value="Character">Character Certificate</option>
                         <option value="Achievement">Achievement Certificate</option>
+                        <option value="Conduct">Conduct Certificate</option>
+                        <option value="Study">Study Certificate</option>
+                        <option value="Scholarship">Scholarship Certificate</option>
+                        <option value="Participation">Participation Certificate</option>
+                        <option value="Excellence">Excellence Certificate</option>
+                        <option value="Attendance">Attendance Certificate</option>
                     </select>
                 </div>
                 

@@ -101,6 +101,11 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Messages</span>
         </a>
 
+        <a href="<?php echo $basePath; ?>complaints/index.php" class="nav-item <?php echo ($currentPage == 'complaints') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-triangle-exclamation"></i>
+            <span>Complaints</span>
+        </a>
+
         <a href="<?php echo $basePath; ?>notifications/index.php" class="nav-item <?php echo ($currentPage == 'notifications') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-bell"></i>
             <span>Notifications</span>

@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 header('Content-Type: application/json');

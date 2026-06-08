@@ -109,16 +109,16 @@ if ($conn && $selected_class_id) {
                                 </td>
                                 <td class="p-4 text-sm text-gray-600"><?php echo htmlspecialchars($student['parent_name'] ?: '-'); ?></td>
                                 <td class="p-4 text-right">
-                                    <div class="flex justify-end gap-2">
-                                        <a href="bonafide.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3 py-1.5 rounded text-xs font-medium transition-colors border border-indigo-100" title="Bonafide Certificate">
-                                            Bonafide
-                                        </a>
-                                        <a href="character.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-green-50 text-green-700 hover:bg-green-100 px-3 py-1.5 rounded text-xs font-medium transition-colors border border-green-100" title="Character Certificate">
-                                            Character
-                                        </a>
-                                        <a href="leaving.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-red-50 text-red-700 hover:bg-red-100 px-3 py-1.5 rounded text-xs font-medium transition-colors border border-red-100" title="School Leaving Certificate">
-                                            Leaving (LC)
-                                        </a>
+                                    <div class="flex justify-end gap-2 flex-wrap max-w-[280px] ml-auto">
+                                        <a href="bonafide.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-2 py-1 rounded text-[10px] font-bold uppercase transition-colors border border-indigo-100" title="Bonafide Certificate">Bonafide</a>
+                                        <a href="character.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-green-50 text-green-700 hover:bg-green-100 px-2 py-1 rounded text-[10px] font-bold uppercase transition-colors border border-green-100" title="Character Certificate">Character</a>
+                                        <a href="leaving.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-red-50 text-red-700 hover:bg-red-100 px-2 py-1 rounded text-[10px] font-bold uppercase transition-colors border border-red-100" title="School Leaving Certificate">Leaving</a>
+                                        <a href="conduct.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-2 py-1 rounded text-[10px] font-bold uppercase transition-colors border border-blue-100" title="Conduct Certificate">Conduct</a>
+                                        <a href="study.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-purple-50 text-purple-700 hover:bg-purple-100 px-2 py-1 rounded text-[10px] font-bold uppercase transition-colors border border-purple-100" title="Study Certificate">Study</a>
+                                        <a href="scholarship.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-yellow-50 text-yellow-700 hover:bg-yellow-100 px-2 py-1 rounded text-[10px] font-bold uppercase transition-colors border border-yellow-100" title="Scholarship Certificate">Scholarship</a>
+                                        <a href="participation.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-orange-50 text-orange-700 hover:bg-orange-100 px-2 py-1 rounded text-[10px] font-bold uppercase transition-colors border border-orange-100" title="Participation Certificate">Participation</a>
+                                        <a href="excellence.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-teal-50 text-teal-700 hover:bg-teal-100 px-2 py-1 rounded text-[10px] font-bold uppercase transition-colors border border-teal-100" title="Excellence Certificate">Excellence</a>
+                                        <a href="attendance.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-pink-50 text-pink-700 hover:bg-pink-100 px-2 py-1 rounded text-[10px] font-bold uppercase transition-colors border border-pink-100" title="Attendance Certificate">Attendance</a>
                                     </div>
                                 </td>
                             </tr>

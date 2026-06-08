@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 if (isset($_SESSION['student_id'])) {
     header("Location: dashboard.php");
     exit;
@@ -113,7 +113,8 @@ if (isset($_SESSION['student_id'])) {
         </form>
 
         <div class="mt-6 text-center text-sm text-gray-500">
-            Forgot your Admission Number? <a href="#" style="color: #e11d48;" class="hover:underline font-medium">Contact your Teacher</a>
+            Forgot your Admission Number? <a href="#" style="color: #e11d48;" class="hover:underline font-medium">Contact your Teacher</a><br>
+            <a href="../forgot-password.php" style="color: #e11d48;" class="hover:underline font-medium mt-2 inline-block">Forgot Password?</a>
         </div>
         
         <!-- Watermelon stripe accent -->

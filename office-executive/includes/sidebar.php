@@ -109,6 +109,11 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Manage Fees</span>
         </a>
 
+        <a href="<?php echo $basePath; ?>finance/dashboard.php" class="nav-item <?php echo (strpos($currentPage, 'finance') !== false) ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-wallet"></i>
+            <span>Finance & Expenses</span>
+        </a>
+
         <a href="<?php echo $basePath; ?>certificates/index.php" class="nav-item <?php echo ($currentPage == 'certificates') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-certificate"></i>
             <span>Certificates</span>

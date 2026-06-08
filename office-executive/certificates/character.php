@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
@@ -59,6 +59,14 @@ if (!$student || !$school) {
     <div class="max-w-[210mm] mx-auto mb-4 no-print flex justify-end gap-3">
         <button onclick="window.close()" class="px-4 py-2 bg-gray-500 text-white rounded shadow">Close</button>
         <button onclick="window.print()" class="px-4 py-2 bg-emerald-600 text-white rounded shadow">Print Certificate</button>
+        <?php if (!defined('STUDENT_VIEW')): ?>
+        <form action="send_certificate.php" method="POST" class="inline">
+            <input type="hidden" name="request_id" value="<?php echo htmlspecialchars($_GET['request_id'] ?? ''); ?>">
+            <input type="hidden" name="student_id" value="<?php echo htmlspecialchars($student_id); ?>">
+            <input type="hidden" name="certificate_type" value="Character">
+            <button type="submit" class="px-4 py-2 bg-emerald-700 text-white rounded shadow hover:bg-emerald-800">Send to Student Portal</button>
+        </form>
+        <?php endif; ?>
     </div>
 
     <div class="cert-container shadow-xl bg-white relative print-border border-[10px] border-emerald-900 p-12 flex flex-col">

@@ -1,6 +1,6 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 }
 if (!isset($_SESSION['teacher_id'])) {
     header("Location: " . (isset($basePath) ? $basePath : '/Shalahub/teacher/') . "login.php");

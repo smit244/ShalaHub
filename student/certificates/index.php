@@ -1,6 +1,6 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 }
 $page = 'certificates';
 $pageTitle = 'Certificates - Student Portal';
@@ -95,7 +95,7 @@ if ($conn && $student_id) {
                                     </td>
                                     <td class="px-6 py-4 text-right">
                                         <?php if(!empty($cert['file_path'])): ?>
-                                            <a href="<?php echo htmlspecialchars($cert['file_path']); ?>" download class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white rounded-lg text-xs font-bold transition-colors">
+                                            <a href="<?php echo htmlspecialchars($cert['file_path']); ?>&download=1" target="_blank" class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white rounded-lg text-xs font-bold transition-colors">
                                                 <i class="fa-solid fa-download"></i> Download
                                             </a>
                                         <?php else: ?>

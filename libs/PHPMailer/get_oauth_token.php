@@ -77,7 +77,7 @@ if (!isset($_GET['code']) && !isset($_POST['provider'])) {
 
 require 'vendor/autoload.php';
 
-session_start();
+require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 
 $providerName = '';
 $clientId = '';

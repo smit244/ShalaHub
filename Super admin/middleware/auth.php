@@ -1,6 +1,6 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 }
 
 // જો સેશનમાં 'admin_id' સેટ ન હોય, તો યુઝરને login.php પર મોકલો
