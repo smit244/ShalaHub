@@ -45,6 +45,7 @@ if (!$school) {
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <form action="update.php" method="POST" enctype="multipart/form-data" class="p-8">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 
                 <h3 class="text-lg font-semibold text-gray-800 mb-6 border-b pb-2"><i class="fa-solid fa-school text-blue-500 mr-2"></i> General Information</h3>
                 

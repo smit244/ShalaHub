@@ -117,6 +117,7 @@ if ($conn && $selected_date) {
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <form action="teacher-attendance.php" method="POST">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="date" value="<?php echo htmlspecialchars($selected_date); ?>">
             
             <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">

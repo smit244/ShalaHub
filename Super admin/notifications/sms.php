@@ -67,6 +67,7 @@ require_once __DIR__ . '/../includes/topbar.php';
 
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                 <form action="send-sms.php" method="POST" class="p-6 md:p-8">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                         <div class="lg:col-span-2 space-y-6">

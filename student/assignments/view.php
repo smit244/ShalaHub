@@ -214,6 +214,7 @@ $is_overdue = strtotime($assignment['due_date']) < time() && !$submission;
                         </div>
                     <?php else: ?>
                         <form method="POST" action="" enctype="multipart/form-data" class="pt-4 border-t border-gray-100">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                             <div class="mb-4">
                                 <label class="block text-sm font-bold text-gray-700 mb-2">Upload Your Work <span class="text-rose-500">*</span></label>
                                 <input type="file" name="submission_file" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-gray-200 p-2 rounded-lg">

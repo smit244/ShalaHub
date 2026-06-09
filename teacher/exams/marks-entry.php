@@ -230,6 +230,7 @@ foreach ($exams as $e) {
             </div>
         <?php else: ?>
             <form method="POST" action="" class="panel p-0 rounded-2xl shadow-sm border border-gray-100 bg-white overflow-hidden fade-up fade-up-2">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 <input type="hidden" name="exam_id" value="<?php echo $selected_exam; ?>">
                 <input type="hidden" name="class_id" value="<?php echo $selected_class; ?>">
                 <input type="hidden" name="subject_id" value="<?php echo $selected_subject; ?>">

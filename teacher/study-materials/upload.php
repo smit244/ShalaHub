@@ -187,6 +187,7 @@ if ($conn) {
 
     <div class="max-w-3xl">
         <form action="" method="POST" enctype="multipart/form-data" class="panel p-6 sm:p-8 border border-gray-100 shadow-sm rounded-2xl bg-white fade-up fade-up-1">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <div>

@@ -194,6 +194,7 @@ if ($conn && $selected_exam && $selected_class && $selected_subject) {
                 <div class="p-0">
                     <?php if (count($students) > 0): ?>
                         <form method="POST" action="" class="p-6">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                             <input type="hidden" name="exam_id" value="<?php echo $selected_exam; ?>">
                             <input type="hidden" name="class_id" value="<?php echo $selected_class; ?>">
                             <input type="hidden" name="subject_id" value="<?php echo $selected_subject; ?>">

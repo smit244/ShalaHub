@@ -119,6 +119,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                             <!-- Reply Form -->
                             <?php if($ticket['status'] != 'closed'): ?>
                                 <form action="reply.php" method="POST" class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                     <input type="hidden" name="ticket_id" value="<?php echo $ticket['id']; ?>">
                                     <textarea name="message" rows="3" required placeholder="Type your reply here..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-3 text-sm"></textarea>
                                     <div class="flex justify-end">
@@ -159,6 +160,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                         <h4 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Update Status</h4>
                         <form action="update_status.php" method="POST">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                             <input type="hidden" name="id" value="<?php echo $ticket['id']; ?>">
                             <select name="status" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white mb-4">
                                 <option value="open" <?php echo ($ticket['status'] == 'open') ? 'selected' : ''; ?>>Open</option>

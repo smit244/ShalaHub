@@ -94,6 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_bulk'])) {
             <input type="file" id="fileSelector" multiple class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-gray-50 mb-6">
 
             <form method="POST" enctype="multipart/form-data" id="bulkForm" class="hidden">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 <input type="hidden" name="save_bulk" value="1">
                 
                 <h3 class="font-semibold text-gray-800 mb-4"><i class="fa-solid fa-list-check text-blue-500 mr-2"></i> Map Files to Users</h3>

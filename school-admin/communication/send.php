@@ -74,6 +74,7 @@ if ($conn) {
             </div>
 
             <form action="send-process.php" method="POST" class="p-8">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 <input type="hidden" name="method" value="<?php echo htmlspecialchars($method); ?>">
                 <input type="hidden" name="to" value="<?php echo htmlspecialchars($to); ?>">
 

@@ -96,6 +96,7 @@ if (isset($_SESSION['school_admin_id'])) {
         <?php endif; ?>
 
         <form action="controllers/AuthController.php" method="POST">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="action" value="login">
             
             <div class="mb-5">

@@ -107,6 +107,7 @@ $fullName = htmlspecialchars($student['first_name'] . ' ' . $student['last_name'
                     <i class="fa-solid fa-triangle-exclamation mr-2"></i> Warning: Issuing TC will deactivate this student's account.
                 </h3>
                 <form action="" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Reason for Leaving</label>
                         <input type="text" name="leaving_reason" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Parent Transfer">

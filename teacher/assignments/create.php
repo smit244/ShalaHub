@@ -181,6 +181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="POST" action="" enctype="multipart/form-data" class="grid grid-cols-1 xl:grid-cols-3 gap-6 fade-up fade-up-1">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
         
         <!-- Main Details -->
         <div class="xl:col-span-2 space-y-6">

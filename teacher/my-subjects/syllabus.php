@@ -167,6 +167,7 @@ foreach ($chapters as $chapter) {
             <h3 class="text-lg font-bold text-gray-900 mb-4 border-b border-gray-200 pb-2">Complete Syllabus Breakdown</h3>
             
             <form id="syllabusForm" method="POST" class="space-y-4">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 <input type="hidden" name="action" value="save_progress">
                 <?php foreach($chapters as $idx => $chapter): ?>
                 <div class="panel overflow-hidden border border-gray-200">

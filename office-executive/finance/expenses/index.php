@@ -221,6 +221,7 @@ $categories = $catStmt->fetchAll(PDO::FETCH_ASSOC);
                                     <td class="px-6 py-4 text-right space-x-2 whitespace-nowrap">
                                         <?php if ($tx['status'] == 'pending'): ?>
                                             <form action="" method="POST" class="inline-block">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                                 <input type="hidden" name="approve_id" value="<?php echo $tx['id']; ?>">
                                                 <button type="submit" class="text-emerald-600 hover:text-emerald-800 transition-colors mr-2 font-medium bg-emerald-50 px-2 py-1 rounded text-xs" title="Approve">
                                                     Approve
@@ -229,6 +230,7 @@ $categories = $catStmt->fetchAll(PDO::FETCH_ASSOC);
                                         <?php endif; ?>
                                         
                                         <form action="" method="POST" class="inline-block" onsubmit="return confirm('Are you sure you want to delete this expense record?');">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                             <input type="hidden" name="delete_id" value="<?php echo $tx['id']; ?>">
                                             <button type="submit" class="text-red-500 hover:text-red-700 transition-colors bg-red-50 px-2 py-1 rounded text-xs" title="Delete">
                                                 <i class="fa-solid fa-trash-can"></i>

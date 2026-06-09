@@ -178,6 +178,7 @@ $categories = $catStmt->fetchAll(PDO::FETCH_ASSOC);
                                     </td>
                                     <td class="px-6 py-4 text-right space-x-2">
                                         <form action="" method="POST" class="inline-block" onsubmit="return confirm('Are you sure you want to delete this income record?');">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                             <input type="hidden" name="delete_id" value="<?php echo $tx['id']; ?>">
                                             <button type="submit" class="text-red-500 hover:text-red-700 transition-colors" title="Delete">
                                                 <i class="fa-solid fa-trash-can"></i>

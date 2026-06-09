@@ -92,6 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form action="" method="POST" enctype="multipart/form-data" class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <div class="p-6">
                 
                 <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class="fa-regular fa-id-badge text-blue-500 mr-2"></i> Professional Details</h3>

@@ -197,6 +197,7 @@ if (!$homework) {
                             </td>
                             
                             <form method="POST">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                 <input type="hidden" name="grade_submission" value="1">
                                 <input type="hidden" name="student_id" value="<?php echo $stu['id']; ?>">
                                 <input type="hidden" name="homework_id" value="<?php echo $homework['id']; ?>">

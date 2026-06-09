@@ -88,6 +88,7 @@ if ($conn) {
             </div>
             
             <form method="POST" action="" class="p-6">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 <div class="mb-5">
                     <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Exam Name <span class="text-rose-500">*</span></label>
                     <input type="text" name="exam_name" value="<?php echo htmlspecialchars($exam['exam_name']); ?>" required class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-indigo-500 focus:border-indigo-500 transition-all form-input">

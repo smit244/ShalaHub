@@ -62,6 +62,7 @@ if (!$student || !$school) {
         <button onclick="window.print()" class="px-4 py-2 bg-red-600 text-white rounded shadow">Print LC</button>
         <?php if (!defined('STUDENT_VIEW')): ?>
         <form action="send_certificate.php" method="POST" class="inline">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="request_id" value="<?php echo htmlspecialchars($_GET['request_id'] ?? ''); ?>">
             <input type="hidden" name="student_id" value="<?php echo htmlspecialchars($student_id); ?>">
             <input type="hidden" name="certificate_type" value="Leaving">

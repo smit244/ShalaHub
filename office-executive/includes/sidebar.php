@@ -78,6 +78,10 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
 
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Document Management</p>
 
+        <a href="<?php echo $basePath; ?>document-templates/index.php" class="nav-item <?php echo ($currentPage == 'document-templates') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-layer-group"></i>
+            <span>Template Designer</span>
+        </a>
         <a href="<?php echo $basePath; ?>documents/students.php" class="nav-item <?php echo ($currentPage == 'student_documents') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-file-invoice"></i>
             <span>Student Documents</span>

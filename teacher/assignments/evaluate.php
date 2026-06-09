@@ -160,6 +160,7 @@ if ($conn && $assignment_id && $student_id) {
                 </div>
 
                 <form method="POST" action="">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     <div class="space-y-5">
                         <div>
                             <label class="block text-sm font-bold text-gray-700 mb-2">Score</label>

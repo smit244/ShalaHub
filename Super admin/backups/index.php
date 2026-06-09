@@ -41,6 +41,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                 </div>
                 <div class="mt-4 md:mt-0">
                     <form action="generate.php" method="POST">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition-colors flex items-center">
                             <i class="fa-solid fa-plus mr-2"></i> Generate New Backup
                         </button>

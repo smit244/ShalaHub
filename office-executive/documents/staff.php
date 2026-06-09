@@ -149,6 +149,7 @@ if ($staff_id) {
                         </div>
                         <h4 class="font-semibold text-gray-800 mb-3">Upload New Document</h4>
                         <form method="POST" enctype="multipart/form-data" class="space-y-4">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                             <input type="hidden" name="upload_document" value="1">
                             <input type="hidden" name="staff_id" value="<?php echo $staff_id; ?>">
                             
@@ -213,6 +214,7 @@ if ($staff_id) {
                                         
                                         <div class="flex items-center gap-3 w-full sm:w-auto">
                                             <form method="POST" class="flex items-center gap-2">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                                 <input type="hidden" name="update_verification" value="1">
                                                 <input type="hidden" name="document_id" value="<?php echo $doc['id']; ?>">
                                                 <input type="hidden" name="staff_id" value="<?php echo $staff_id; ?>">

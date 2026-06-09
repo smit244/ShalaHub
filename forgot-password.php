@@ -130,6 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php else: ?>
 
             <form action="" method="POST" class="space-y-6">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
                     <div class="relative">

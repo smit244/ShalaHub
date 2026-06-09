@@ -57,6 +57,7 @@ if ($conn) {
             </div>
             
             <form action="save.php" method="POST" class="p-8">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                     <!-- Class -->

@@ -149,6 +149,7 @@ if ($student['doc_birth_delayed'] == 1 && empty($student['doc_birth'])) $pending
                         <h3 class="font-bold text-gray-800"><i class="fa-solid fa-cloud-arrow-up text-blue-500 mr-2"></i> Upload New</h3>
                     </div>
                     <form action="" method="POST" enctype="multipart/form-data" class="p-5">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Document Type / Name</label>
                             <?php if (!empty($pending_docs)): ?>

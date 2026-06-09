@@ -97,6 +97,7 @@ if ($conn) {
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
                     <h3 class="font-semibold text-gray-800 mb-4 pb-2 border-b"><i class="fa-solid fa-calendar-plus text-blue-500 mr-2"></i> Add New Entry</h3>
                     <form method="POST" class="space-y-4">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         <input type="hidden" name="add_calendar_entry" value="1">
                         
                         <div>
@@ -175,6 +176,7 @@ if ($conn) {
                                     </div>
                                     <div>
                                         <form method="POST" onsubmit="return confirm('Are you sure you want to delete this calendar entry?');">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                             <input type="hidden" name="delete_entry" value="1">
                                             <input type="hidden" name="entry_id" value="<?php echo $entry['id']; ?>">
                                             <button type="submit" class="text-red-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition-colors" title="Delete">

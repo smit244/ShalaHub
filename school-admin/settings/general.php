@@ -62,6 +62,7 @@ if (!$school) {
         <!-- Settings Content -->
         <div class="bg-white rounded-b-xl shadow-sm border border-gray-200 border-t-0 p-8">
             <form action="save.php" method="POST">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 <input type="hidden" name="setting_type" value="general">
                 
                 <h3 class="text-lg font-semibold text-gray-800 mb-6 border-b pb-2">Institution Details</h3>

@@ -55,6 +55,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                 </div>
                 
                 <form action="update_profile.php" method="POST" class="p-6">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     <div class="grid grid-cols-1 gap-6">
                         
                         <!-- Name -->

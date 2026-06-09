@@ -142,6 +142,11 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <i class="nav-icon fa-solid fa-gear"></i>
             <span>Settings</span>
         </a>
+
+        <a href="<?php echo $basePath; ?>document-templates/index.php" class="nav-item <?php echo ($currentPage == 'document-templates') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-file-invoice"></i>
+            <span>Document Templates</span>
+        </a>
     </nav>
 
     <!-- Bottom: Profile -->

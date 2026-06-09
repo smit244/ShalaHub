@@ -1,8 +1,12 @@
 <?php
-require 'Super admin/config/database.php';
-$db = new Database();
-$conn = $db->getConnection();
-$stmt = $conn->query("SHOW TABLES");
-while ($row = $stmt->fetch(PDO::FETCH_NUM)) {
-    echo $row[0] . "\n";
+try {
+    $pdo = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
+    $q = $pdo->query('DESCRIBE schools');
+    $rows = $q->fetchAll(PDO::FETCH_ASSOC);
+    foreach($rows as $row) {
+        echo $row['Field'] . " - " . $row['Type'] . "\n";
+    }
+} catch (Exception $e) {
+    echo $e->getMessage();
 }
+?>

@@ -82,6 +82,7 @@
         <?php endif; ?>
 
         <form action="controllers/AuthController.php" method="POST">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="action" value="register">
             
             <div class="mb-5">

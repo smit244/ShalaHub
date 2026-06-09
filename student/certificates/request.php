@@ -70,6 +70,7 @@ require_once __DIR__ . '/../includes/topbar.php';
 
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden fade-up fade-up-1 p-6 lg:p-8">
             <form action="" method="POST">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 <div class="mb-6">
                     <label class="block text-sm font-bold text-gray-700 mb-2">Certificate Type</label>
                     <select name="certificate_type" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 bg-gray-50/50 transition-all font-semibold text-gray-800" required>

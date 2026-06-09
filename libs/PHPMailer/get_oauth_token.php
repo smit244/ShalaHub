@@ -52,6 +52,7 @@ if (!isset($_GET['code']) && !isset($_POST['provider'])) {
 <html>
 <body>
 <form method="post">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
     <h1>Select Provider</h1>
     <input type="radio" name="provider" value="Google" id="providerGoogle">
     <label for="providerGoogle">Google</label><br>

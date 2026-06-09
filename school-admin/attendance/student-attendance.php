@@ -142,6 +142,7 @@ if ($conn && $selected_class_id && $selected_date) {
     <?php if ($selected_class_id): ?>
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <form action="student-attendance.php" method="POST">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 <input type="hidden" name="class_id" value="<?php echo htmlspecialchars($selected_class_id); ?>">
                 <input type="hidden" name="date" value="<?php echo htmlspecialchars($selected_date); ?>">
                 

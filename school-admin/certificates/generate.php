@@ -34,6 +34,17 @@ if ($conn && $selected_class_id) {
         $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {}
 }
+
+// Fetch custom certificate templates
+$customTemplates = [];
+if ($conn) {
+    try {
+        $stmt = $conn->prepare("SELECT id, template_name FROM document_templates WHERE school_id = :sid AND template_type = 'certificate' AND is_active = 1 ORDER BY template_name ASC");
+        $stmt->bindParam(':sid', $school_id);
+        $stmt->execute();
+        $customTemplates = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {}
+}
 ?>
 
 <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
@@ -109,7 +120,7 @@ if ($conn && $selected_class_id) {
                                 </td>
                                 <td class="p-4 text-sm text-gray-600"><?php echo htmlspecialchars($student['parent_name'] ?: '-'); ?></td>
                                 <td class="p-4 text-right">
-                                    <div class="flex justify-end gap-2">
+                                    <div class="flex justify-end gap-2 flex-wrap">
                                         <a href="bonafide.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3 py-1.5 rounded text-xs font-medium transition-colors border border-indigo-100" title="Bonafide Certificate">
                                             Bonafide
                                         </a>
@@ -119,6 +130,11 @@ if ($conn && $selected_class_id) {
                                         <a href="leaving.php?student_id=<?php echo $student['id']; ?>" target="_blank" class="bg-red-50 text-red-700 hover:bg-red-100 px-3 py-1.5 rounded text-xs font-medium transition-colors border border-red-100" title="School Leaving Certificate">
                                             Leaving (LC)
                                         </a>
+                                        <?php foreach ($customTemplates as $ct): ?>
+                                            <a href="../document-templates/generate_document.php?student_id=<?php echo $student['id']; ?>&template_id=<?php echo $ct['id']; ?>" target="_blank" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded text-xs font-medium transition-colors border border-blue-100" title="Custom: <?php echo htmlspecialchars($ct['template_name']); ?>">
+                                                <?php echo htmlspecialchars($ct['template_name']); ?>
+                                            </a>
+                                        <?php endforeach; ?>
                                     </div>
                                 </td>
                             </tr>

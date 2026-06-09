@@ -126,6 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <!-- Salary Calculation Form -->
             <div class="md:col-span-2">
                 <form action="" method="POST" class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     <div class="p-6">
                         <h3 class="text-lg font-bold text-gray-800 mb-6 border-b pb-2"><i class="fa-solid fa-calculator text-orange-500 mr-2"></i> Salary Structure</h3>
                         

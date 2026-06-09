@@ -95,6 +95,7 @@ if ($conn) {
 
     <div class="panel p-6 max-w-3xl fade-up fade-up-1">
         <form method="POST" action="">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             
             <div class="mb-5">
                 <label class="block text-sm font-bold text-gray-700 mb-1.5">Homework Title <span class="text-red-500">*</span></label>

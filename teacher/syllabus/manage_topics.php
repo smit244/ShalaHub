@@ -127,6 +127,7 @@ foreach ($chaptersDb as $ch) {
             <div class="panel p-6 bg-white rounded-xl shadow-sm border border-gray-100 sticky top-6">
                 <h3 class="text-base font-bold text-gray-900 mb-4 border-b border-gray-100 pb-3">Add New Chapter</h3>
                 <form method="POST" action="">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     <input type="hidden" name="action" value="add_chapter">
                     <div class="space-y-4">
                         <div>
@@ -167,6 +168,7 @@ foreach ($chaptersDb as $ch) {
                                 <h4 class="text-lg font-bold text-gray-900"><?php echo htmlspecialchars($ch['title']); ?></h4>
                             </div>
                             <form method="POST" action="" onsubmit="return confirm('Are you sure? This will delete the chapter and ALL its topics!');">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                 <input type="hidden" name="action" value="delete_chapter">
                                 <input type="hidden" name="chapter_id" value="<?php echo $ch['id']; ?>">
                                 <button type="submit" class="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors" title="Delete Chapter">
@@ -188,6 +190,7 @@ foreach ($chaptersDb as $ch) {
                                                 <span class="text-sm font-medium text-gray-700"><?php echo htmlspecialchars($topic['title']); ?></span>
                                             </div>
                                             <form method="POST" action="" class="opacity-0 group-hover:opacity-100 transition-opacity">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                                 <input type="hidden" name="action" value="delete_topic">
                                                 <input type="hidden" name="topic_id" value="<?php echo $topic['id']; ?>">
                                                 <input type="hidden" name="chapter_id" value="<?php echo $ch['id']; ?>">
@@ -202,6 +205,7 @@ foreach ($chaptersDb as $ch) {
 
                             <!-- Add Topic Form -->
                             <form method="POST" action="" class="flex gap-3">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                 <input type="hidden" name="action" value="add_topic">
                                 <input type="hidden" name="chapter_id" value="<?php echo $ch['id']; ?>">
                                 <input type="text" name="title" required placeholder="New topic title..." class="flex-1 rounded-lg border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">

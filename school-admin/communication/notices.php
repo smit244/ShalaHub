@@ -150,6 +150,7 @@ if ($conn) {
                         <h3 class="font-bold text-gray-900 flex items-center"><i class="fa-solid fa-bullhorn text-amber-500 mr-2"></i> Publish Notice</h3>
                     </div>
                     <form action="notices.php" method="POST" class="p-6">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         <input type="hidden" name="action" value="add_notice">
                         <div class="mb-5">
                             <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">Notice Title <span class="text-rose-500">*</span></label>

@@ -84,6 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php unset($_SESSION['error']); endif; ?>
 
         <form action="" method="POST" class="panel p-6 sm:p-8 border border-gray-100 shadow-sm rounded-2xl bg-white fade-up fade-up-1">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             
             <div class="mb-6">
                 <label class="block text-sm font-bold text-gray-700 mb-2">To <span class="text-rose-500">*</span></label>

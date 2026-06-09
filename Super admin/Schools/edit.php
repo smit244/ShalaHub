@@ -97,6 +97,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                 </div>
                 
                 <form action="edit.php" method="POST" class="p-6">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     <input type="hidden" name="id" value="<?php echo $school['id']; ?>">
                     
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

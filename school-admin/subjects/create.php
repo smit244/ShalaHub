@@ -18,6 +18,7 @@ require_once __DIR__ . '/../includes/topbar.php';
 
     <div class="max-w-2xl">
         <form action="save.php" method="POST" class="panel p-6 border border-gray-100 shadow-sm rounded-2xl bg-white fade-up fade-up-1">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <div class="space-y-6">
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">Subject Name <span class="text-rose-500">*</span></label>

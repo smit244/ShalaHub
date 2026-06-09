@@ -194,6 +194,7 @@ if ($class_id && $section_id) {
                 </div>
             <?php else: ?>
                 <form method="POST" action="student-attendance.php">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     <input type="hidden" name="save_attendance" value="1">
                     <input type="hidden" name="date" value="<?php echo htmlspecialchars($date); ?>">
                     <input type="hidden" name="class_id" value="<?php echo htmlspecialchars($class_id); ?>">

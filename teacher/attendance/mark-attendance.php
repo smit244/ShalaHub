@@ -197,6 +197,7 @@ if ($conn && $class_id) {
 
     <?php if (!empty($students)): ?>
     <form method="POST" action="">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
         <input type="hidden" name="attendance_date" value="<?php echo htmlspecialchars($date); ?>">
         
         <div class="panel overflow-hidden fade-up fade-up-2 mb-6">

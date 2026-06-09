@@ -228,7 +228,8 @@ if ($conn && $student_id && $class_id) {
                                         <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Due Amount</p>
                                         <p class="text-xl font-bold text-gray-900">₹<?php echo number_format($fee['due'], 2); ?></p>
                                     </div>
-                                    <form method="POST" action="" onsubmit="return confirm('Proceed to simulate payment of ₹<?php echo $fee['due']; ?>?');">
+                                    <form method="POST" action="" onsubmit="return confirm('Proceed to simulate payment of ₹<?php echo $fee['due']; ?>
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">?');">
                                         <input type="hidden" name="fee_structure_id" value="<?php echo $fee['id']; ?>">
                                         <input type="hidden" name="amount" value="<?php echo $fee['due']; ?>">
                                         <input type="hidden" name="fee_title" value="<?php echo htmlspecialchars($fee['title']); ?>">

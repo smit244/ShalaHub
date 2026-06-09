@@ -112,6 +112,7 @@ $completedTasks = array_filter($studyTasks, function($task) { return $task['stat
             </div>
             <div class="p-5">
                 <form action="" method="POST" class="space-y-4">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     <input type="hidden" name="action" value="add">
                     
                     <div>
@@ -168,6 +169,7 @@ $completedTasks = array_filter($studyTasks, function($task) { return $task['stat
                                 <div class="flex items-start justify-between">
                                     <div class="flex items-start space-x-3">
                                         <form action="" method="POST" class="mt-0.5">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                             <input type="hidden" name="action" value="complete">
                                             <input type="hidden" name="task_id" value="<?php echo $task['id']; ?>">
                                             <button type="submit" class="w-5 h-5 rounded border-2 border-indigo-300 hover:border-indigo-500 flex items-center justify-center text-transparent hover:text-indigo-500 transition-colors" title="Mark as Complete">
@@ -189,6 +191,7 @@ $completedTasks = array_filter($studyTasks, function($task) { return $task['stat
                                     </div>
                                     <div>
                                         <form action="" method="POST" onsubmit="return confirm('Delete this task?');">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                             <input type="hidden" name="action" value="delete">
                                             <input type="hidden" name="task_id" value="<?php echo $task['id']; ?>">
                                             <button type="submit" class="text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all p-1">
@@ -224,6 +227,7 @@ $completedTasks = array_filter($studyTasks, function($task) { return $task['stat
                                     </div>
                                 </div>
                                 <form action="" method="POST" onsubmit="return confirm('Delete this completed task?');">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="task_id" value="<?php echo $task['id']; ?>">
                                     <button type="submit" class="text-gray-400 hover:text-red-500 p-1">

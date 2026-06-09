@@ -204,6 +204,7 @@ $avg_marks = $submitted_count > 0 ? round($total_marks_obtained / $submitted_cou
 
     <!-- Marks Entry Table -->
     <form method="POST" action="" class="panel overflow-hidden fade-up fade-up-2">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
         <div class="p-5 border-b border-gray-100 flex flex-col sm:flex-row gap-4 items-center justify-between bg-white">
             <h3 class="text-lg font-bold text-gray-900">Enter Student Marks</h3>
             <div class="flex gap-3 w-full sm:w-auto">

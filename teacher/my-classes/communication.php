@@ -213,6 +213,7 @@ if ($conn && $school_id) {
                 <h3 class="text-lg font-bold text-gray-900 mb-4 border-b border-gray-100 pb-3">New Message / Notice</h3>
                 
                 <form method="POST" action="" class="space-y-5" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     
                     <!-- Target Selection -->
                     <div>

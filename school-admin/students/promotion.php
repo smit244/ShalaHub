@@ -125,6 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['promote'])) {
                 </div>
                 
                 <form action="promotion.php" method="POST">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     <input type="hidden" name="to_class" value="<?php echo htmlspecialchars($to_class); ?>">
                     
                     <div class="overflow-x-auto">

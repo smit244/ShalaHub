@@ -26,6 +26,17 @@ header("X-XSS-Protection: 1; mode=block");
 // Prevent MIME-sniffing
 header("X-Content-Type-Options: nosniff");
 
+// 5. Global POST Request CSRF Check (Enforced)
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Exclude specific paths if needed, e.g., API endpoints or webhooks
+    $excluded_paths = ['/api/webhook.php'];
+    if (!in_array($_SERVER['PHP_SELF'], $excluded_paths)) {
+        if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+            die("CSRF Token Validation Failed. Please go back, refresh the page and try again.");
+        }
+    }
+}
+
 // 3. CSRF Token Management
 function generate_csrf_token() {
     if (empty($_SESSION['csrf_token'])) {

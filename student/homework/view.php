@@ -144,6 +144,7 @@ if (!$homework) {
                     </div>
                     <div class="p-5 bg-indigo-50/30">
                         <form action="submit.php" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                             <input type="hidden" name="homework_id" value="<?php echo $homework['id']; ?>">
                             
                             <div>

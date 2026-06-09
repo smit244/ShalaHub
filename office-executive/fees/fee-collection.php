@@ -213,6 +213,7 @@ if ($conn && !empty($searchQuery)) {
             </button>
         </div>
         <form method="POST" action="process-payment.php" class="p-6">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="student_id" id="modalStudentId">
             
             <div class="mb-5">
