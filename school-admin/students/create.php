@@ -57,6 +57,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($conn) {
         try {
+            // Check student capacity limit
+            $subStmt = $conn->prepare("SELECT plan_name, extra_students FROM subscriptions WHERE school_id = :id AND status = 'active' AND end_date >= CURDATE() ORDER BY id DESC LIMIT 1");
+            $subStmt->execute([':id' => $school_id]);
+            $subscription = $subStmt->fetch(PDO::FETCH_ASSOC);
+            
+            $maxStudents = 500; // Trial default
+            $extraStudents = 0;
+            if ($subscription) {
+                $extraStudents = $subscription['extra_students'] ?? 0;
+                $pStmt = $conn->prepare("SELECT max_students FROM plans WHERE plan_name = :pname LIMIT 1");
+                $pStmt->execute([':pname' => $subscription['plan_name']]);
+                $planData = $pStmt->fetch(PDO::FETCH_ASSOC);
+                if ($planData) {
+                    $maxStudents = $planData['max_students'];
+                }
+            }
+            $totalMaxStudents = $maxStudents + $extraStudents;
+            
+            $countStmt = $conn->prepare("SELECT COUNT(*) as cnt FROM students WHERE school_id = :id");
+            $countStmt->execute([':id' => $school_id]);
+            $currentStudents = $countStmt->fetch(PDO::FETCH_ASSOC)['cnt'];
+            
+            if ($currentStudents >= $totalMaxStudents) {
+                throw new Exception("You have reached your maximum student capacity ({$totalMaxStudents}). Please upgrade your plan or buy extra capacity to add more students.");
+            }
+
             // Check if email already exists in users table to prevent silent failures
             if (!empty($email)) {
                 $emailCheck = $conn->prepare("SELECT id, role FROM users WHERE email = :email");

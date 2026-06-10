@@ -58,21 +58,32 @@ try {
 $maxStudents = 500; // Trial default
 $maxTeachers = 50;  // Trial default
 $planName = 'Free Trial';
+$extraStudents = 0;
+$extraTeachers = 0;
 
 if ($subscription) {
-    // Ideally join with `plans` table to get max limits, but we'll simulate for now based on what's available
     $planName = $subscription['plan_name'];
-    if (stripos($planName, 'premium') !== false) {
-        $maxStudents = 2000;
-        $maxTeachers = 200;
-    } elseif (stripos($planName, 'enterprise') !== false) {
-        $maxStudents = 5000;
-        $maxTeachers = 500;
-    }
+    $extraStudents = $subscription['extra_students'] ?? 0;
+    $extraTeachers = $subscription['extra_teachers'] ?? 0;
+    
+    // Fetch plan details from plans table
+    try {
+        $pStmt = $conn->prepare("SELECT max_students, max_teachers FROM plans WHERE plan_name = :pname LIMIT 1");
+        $pStmt->bindParam(':pname', $planName);
+        $pStmt->execute();
+        $planData = $pStmt->fetch(PDO::FETCH_ASSOC);
+        if ($planData) {
+            $maxStudents = $planData['max_students'];
+            $maxTeachers = $planData['max_teachers'];
+        }
+    } catch (PDOException $e) {}
 }
 
-$stuPercent = min(100, ($totalStudents / $maxStudents) * 100);
-$tchPercent = min(100, ($totalTeachers / $maxTeachers) * 100);
+$totalMaxStudents = $maxStudents + $extraStudents;
+$totalMaxTeachers = $maxTeachers + $extraTeachers;
+
+$stuPercent = min(100, ($totalStudents / max(1, $totalMaxStudents)) * 100);
+$tchPercent = min(100, ($totalTeachers / max(1, $totalMaxTeachers)) * 100);
 
 $pageTitle = 'Subscription & Billing - ShalaHub';
 $page = 'subscription';
@@ -163,8 +174,15 @@ require_once __DIR__ . '/../includes/topbar.php';
                 </div>
 
                 <!-- Usage Analytics -->
-                <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-                    <h3 class="text-base font-bold text-gray-800 mb-6"><i class="fa-solid fa-chart-pie mr-2 text-blue-500"></i>Usage vs Plan Limits</h3>
+                <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm relative">
+                    <div class="flex justify-between items-start mb-6">
+                        <h3 class="text-base font-bold text-gray-800"><i class="fa-solid fa-chart-pie mr-2 text-blue-500"></i>Usage vs Plan Limits</h3>
+                        <?php if ($subscription): ?>
+                            <a href="buy_extra.php" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold py-1.5 px-3 rounded text-sm transition-colors border border-indigo-200 shadow-sm flex items-center">
+                                <i class="fa-solid fa-plus mr-1"></i> Buy Extra Capacity
+                            </a>
+                        <?php endif; ?>
+                    </div>
                     
                     <div class="space-y-8">
                         <!-- Students Progress -->
@@ -175,7 +193,10 @@ require_once __DIR__ . '/../includes/topbar.php';
                                 </div>
                                 <div class="text-right">
                                     <span class="text-lg font-black text-gray-900"><?php echo number_format($totalStudents); ?></span>
-                                    <span class="text-sm text-gray-400"> / <?php echo number_format($maxStudents); ?></span>
+                                    <span class="text-sm text-gray-400"> / <?php echo number_format($totalMaxStudents); ?></span>
+                                    <?php if ($extraStudents > 0): ?>
+                                        <div class="text-xs text-indigo-500 font-medium">Includes +<?php echo $extraStudents; ?> purchased</div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                             <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
@@ -194,7 +215,10 @@ require_once __DIR__ . '/../includes/topbar.php';
                                 </div>
                                 <div class="text-right">
                                     <span class="text-lg font-black text-gray-900"><?php echo number_format($totalTeachers); ?></span>
-                                    <span class="text-sm text-gray-400"> / <?php echo number_format($maxTeachers); ?></span>
+                                    <span class="text-sm text-gray-400"> / <?php echo number_format($totalMaxTeachers); ?></span>
+                                    <?php if ($extraTeachers > 0): ?>
+                                        <div class="text-xs text-indigo-500 font-medium">Includes +<?php echo $extraTeachers; ?> purchased</div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                             <div class="w-full bg-gray-100 rounded-full h-3 overflow-hidden">

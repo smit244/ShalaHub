@@ -6,7 +6,7 @@ $database = new Database();
 $conn = $database->getConnection();
 
 $http_host = $_SERVER['HTTP_HOST'];
-$is_super_admin_route = strpos($_SERVER['REQUEST_URI'], '/Super admin/') !== false;
+$is_super_admin_route = strpos(urldecode($_SERVER['REQUEST_URI']), '/Super admin/') !== false;
 
 // 1. Detect Custom Domain (if not localhost or main domain)
 // Note: for local testing, we might not match custom domains, but logic is here.

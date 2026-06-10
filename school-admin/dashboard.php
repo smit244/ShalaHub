@@ -107,9 +107,16 @@ $todayFormatted = date('l, F j, Y');
     ?>
 
     <!-- ── Greeting ── -->
-    <div class="mb-7 fade-up">
-        <h1 class="text-2xl font-bold text-gray-900"><?php echo $greeting; ?>, <?php echo htmlspecialchars($adminName); ?></h1>
-        <p class="text-sm text-gray-400 mt-1">Here's what's happening at <?php echo htmlspecialchars($schoolName); ?> · <?php echo $todayFormatted; ?></p>
+    <div class="mb-7 fade-up flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900"><?php echo $greeting; ?>, <?php echo htmlspecialchars($adminName); ?></h1>
+            <p class="text-sm text-gray-400 mt-1">Here's what's happening at <?php echo htmlspecialchars($schoolName); ?> · <?php echo $todayFormatted; ?></p>
+        </div>
+        <div>
+            <a href="subscription/index.php" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold py-2 px-4 rounded-lg text-sm transition-colors shadow-sm border border-indigo-200 flex items-center">
+                <i class="fa-solid fa-crown mr-2"></i> Manage Subscription
+            </a>
+        </div>
     </div>
 
     <!-- ── KPI Cards ── -->

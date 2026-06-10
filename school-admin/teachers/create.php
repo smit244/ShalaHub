@@ -49,6 +49,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($conn) {
         try {
+            // Check teacher capacity limit
+            $subStmt = $conn->prepare("SELECT plan_name, extra_teachers FROM subscriptions WHERE school_id = :id AND status = 'active' AND end_date >= CURDATE() ORDER BY id DESC LIMIT 1");
+            $subStmt->execute([':id' => $school_id]);
+            $subscription = $subStmt->fetch(PDO::FETCH_ASSOC);
+            
+            $maxTeachers = 50; // Trial default
+            $extraTeachers = 0;
+            if ($subscription) {
+                $extraTeachers = $subscription['extra_teachers'] ?? 0;
+                $pStmt = $conn->prepare("SELECT max_teachers FROM plans WHERE plan_name = :pname LIMIT 1");
+                $pStmt->execute([':pname' => $subscription['plan_name']]);
+                $planData = $pStmt->fetch(PDO::FETCH_ASSOC);
+                if ($planData) {
+                    $maxTeachers = $planData['max_teachers'];
+                }
+            }
+            $totalMaxTeachers = $maxTeachers + $extraTeachers;
+            
+            $countStmt = $conn->prepare("SELECT COUNT(*) as cnt FROM teachers WHERE school_id = :id");
+            $countStmt->execute([':id' => $school_id]);
+            $currentTeachers = $countStmt->fetch(PDO::FETCH_ASSOC)['cnt'];
+            
+            if ($currentTeachers >= $totalMaxTeachers) {
+                throw new Exception("You have reached your maximum teacher capacity ({$totalMaxTeachers}). Please upgrade your plan or buy extra capacity to add more teachers.");
+            }
+
             $query = "INSERT INTO teachers (school_id, employee_id, first_name, last_name, gender, dob, mobile, email, address, qualifications, status) 
                       VALUES (:sid, :emp_id, :fname, :lname, :gender, :dob, :mobile, :email, :address, :qualifications, :status)";
             

@@ -68,6 +68,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $conn->commit();
         
+        // 4. Send Email Notification
+        $schoolEmail = '';
+        $stmt = $conn->prepare("SELECT email, school_name FROM schools WHERE id = :id");
+        $stmt->bindParam(':id', $school_id);
+        $stmt->execute();
+        $schoolData = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($schoolData && !empty($schoolData['email'])) {
+            $to = $schoolData['email'];
+            $subject = "Receipt: Subscription Purchase - ShalaHub";
+            $message = "Hello " . $schoolData['school_name'] . ",\n\n";
+            $message .= "Thank you for purchasing the '$plan_name' subscription plan on ShalaHub.\n\n";
+            $message .= "Invoice Number: $invoiceNum\n";
+            $message .= "Amount Paid: Rs. " . number_format($amount, 2) . "\n";
+            $message .= "Valid Until: " . date('d M, Y', strtotime($endDate)) . "\n\n";
+            $message .= "You can now enjoy the full features of your plan.\n\n";
+            $message .= "Regards,\nShalaHub Team";
+            
+            $headers = "From: billing@shalahub.com\r\n";
+            @mail($to, $subject, $message, $headers);
+        }
+        
         $_SESSION['success'] = "Payment successful! You are now subscribed to the $plan_name plan.";
         header("Location: index.php");
         exit;

@@ -27,7 +27,7 @@ $reason = $_GET['reason'] ?? 'expired';
         <?php if ($reason == 'expired'): ?>
             <p class="text-gray-500 mb-6">Your school's free trial or subscription has expired. Please renew your subscription to restore access.</p>
             
-            <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'school_admin'): ?>
+            <?php if (isset($_SESSION['school_admin_id'])): ?>
                 <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-4 mb-6 text-left">
                     <p class="text-sm text-indigo-800 font-medium mb-3">As a School Admin, you can still access the billing portal to make a payment.</p>
                     <a href="/shalahub/school-admin/subscription/index.php" class="block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">
