@@ -1,7 +1,7 @@
 <?php
     $adminName = $_SESSION['admin_name'] ?? 'Super Admin';
     $currentPage = $page ?? 'dashboard';
-    $basePath = '/Shalahub/Super admin/';
+    $basePath = '/shalahub/Super admin/';
 ?>
 <aside class="w-[250px] dark-sidebar flex flex-col z-20 hidden md:flex h-full">
     <div class="h-16 flex items-center px-5 border-b border-white/[0.06]">

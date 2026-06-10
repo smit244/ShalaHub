@@ -116,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <label class="block text-sm font-medium text-gray-700 mb-1">Profile Photo</label>
                         <div class="flex items-center">
                             <?php if(!empty($executive['photo'])): ?>
-                                <img src="/Shalahub/uploads/profiles/<?php echo htmlspecialchars($executive['photo']); ?>" class="w-10 h-10 rounded-full mr-3 object-cover">
+                                <img src="/shalahub/uploads/profiles/<?php echo htmlspecialchars($executive['photo']); ?>" class="w-10 h-10 rounded-full mr-3 object-cover">
                             <?php endif; ?>
                             <input type="file" name="photo" accept="image/*" class="w-full px-4 py-1.5 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
                         </div>

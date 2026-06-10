@@ -3,10 +3,10 @@ if (session_status() === PHP_SESSION_NONE) {
     require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 }
 if (!isset($_SESSION['teacher_id'])) {
-    header("Location: " . (isset($basePath) ? $basePath : '/Shalahub/teacher/') . "login.php");
+    header("Location: " . (isset($basePath) ? $basePath : '/shalahub/teacher/') . "login.php");
     exit;
 }
-$basePath = isset($basePath) ? $basePath : '/Shalahub/teacher/';
+$basePath = isset($basePath) ? $basePath : '/shalahub/teacher/';
 ?>
 <!DOCTYPE html>
 <html lang="en">

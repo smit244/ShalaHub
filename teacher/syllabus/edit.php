@@ -181,7 +181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     Current File
                                 </span>
                             </div>
-                            <a href="/Shalahub/uploads/syllabus/<?php echo htmlspecialchars($syllabus['file_path']); ?>" target="_blank" class="text-xs font-bold text-indigo-600 hover:underline">View</a>
+                            <a href="/shalahub/uploads/syllabus/<?php echo htmlspecialchars($syllabus['file_path']); ?>" target="_blank" class="text-xs font-bold text-indigo-600 hover:underline">View</a>
                         </div>
                     <?php endif; ?>
 

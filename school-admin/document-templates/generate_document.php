@@ -55,7 +55,7 @@ if (!$student) {
 }
 
 // Compile Template Data
-$bgImageUrl = $template['background_image'] ? "/Shalahub/uploads/templates/" . $template['background_image'] : "";
+$bgImageUrl = $template['background_image'] ? "/shalahub/uploads/templates/" . $template['background_image'] : "";
 $elementsJson = $template['content'];
 $elements = json_decode($elementsJson, true);
 

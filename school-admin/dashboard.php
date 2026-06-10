@@ -61,6 +61,12 @@ if ($conn) {
             $stmt->bindParam(':sid', $school_id); $stmt->execute();
             $latestNotices = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch(Exception $e) {}
+
+        try {
+            $stmt = $conn->prepare("SELECT trial_ends_at FROM schools WHERE id = :sid");
+            $stmt->bindParam(':sid', $school_id); $stmt->execute();
+            $trial_ends_at = $stmt->fetchColumn();
+        } catch(Exception $e) {}
     } catch (PDOException $e) {}
 }
 
@@ -76,6 +82,29 @@ $todayFormatted = date('l, F j, Y');
 
 <!-- ═══ Dashboard Content ═══ -->
 <main class="flex-1 overflow-x-hidden overflow-y-auto p-6 lg:p-8">
+
+    <?php 
+    if (isset($trial_ends_at) && $trial_ends_at) {
+        $daysLeft = (strtotime($trial_ends_at) - time()) / (60 * 60 * 24);
+        if ($daysLeft > 0 && $daysLeft <= 7) {
+            $daysLeftInt = ceil($daysLeft);
+    ?>
+        <div class="bg-orange-50 border-l-4 border-orange-500 p-4 mb-6 rounded shadow-sm flex justify-between items-center fade-up">
+            <div class="flex items-center">
+                <i class="fa-solid fa-clock-rotate-left text-orange-500 text-xl mr-3"></i>
+                <div>
+                    <p class="text-orange-800 font-bold">Trial Expiring Soon</p>
+                    <p class="text-orange-600 text-sm">Your free trial will expire in <?php echo $daysLeftInt; ?> day(s). Subscribe now to avoid service interruption.</p>
+                </div>
+            </div>
+            <a href="subscription/upgrade.php" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded text-sm transition-colors shadow-sm">
+                Upgrade Plan
+            </a>
+        </div>
+    <?php 
+        } 
+    } 
+    ?>
 
     <!-- ── Greeting ── -->
     <div class="mb-7 fade-up">

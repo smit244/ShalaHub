@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Ensure content is valid JSON or empty array
 $elementsJson = $template['content'] ? $template['content'] : '[]';
-$bgImageUrl = $template['background_image'] ? "/Shalahub/uploads/templates/" . $template['background_image'] : "";
+$bgImageUrl = $template['background_image'] ? "/shalahub/uploads/templates/" . $template['background_image'] : "";
 ?>
 
 <style>

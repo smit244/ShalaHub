@@ -76,4 +76,7 @@ function sanitize_input($data) {
     $data = htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
     return $data;
 }
+
+// 5. Global SaaS Middleware
+require_once __DIR__ . '/saas_middleware.php';
 ?>

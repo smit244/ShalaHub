@@ -37,141 +37,156 @@ $totalDeductions = $slip['deductions'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Salary Slip - <?php echo htmlspecialchars($slip['name']); ?></title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
         @media print {
-            .no-print { display: none !important; }
-            body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .print-border { border: 1px solid #e5e7eb !important; }
+            body { background: #fff; margin: 0; padding: 0; }
+            .print-hide { display: none !important; }
+            .print-area { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; border: 1px solid #e5e7eb !important; border-radius: 0 !important; }
         }
     </style>
 </head>
-<body class="bg-gray-100 p-8">
+<body class="py-10 flex justify-center">
 
-    <div class="max-w-3xl mx-auto bg-white p-10 rounded-xl shadow-lg print-border print:shadow-none">
+    <div class="print-area w-full max-w-4xl bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 relative">
         
-        <!-- Header -->
-        <div class="flex justify-between items-start mb-8 border-b pb-6">
-            <div class="flex items-center gap-4">
-                <?php if (!empty($_SESSION['school_logo'])): ?>
-                    <img src="/Shalahub/uploads/logos/<?php echo htmlspecialchars($_SESSION['school_logo']); ?>" alt="Logo" class="w-16 h-16 object-contain">
-                <?php else: ?>
-                    <div class="w-16 h-16 bg-blue-600 text-white flex items-center justify-center rounded-lg text-2xl font-bold">
-                        <i class="fa-solid fa-graduation-cap"></i>
+        <!-- Watermark -->
+        <div class="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none z-0 print-hide">
+            <i class="fa-solid fa-file-invoice-dollar text-[300px]"></i>
+        </div>
+
+        <div class="relative z-10 p-10">
+            <!-- Header -->
+            <div class="flex justify-between items-start border-b border-gray-200 pb-8 mb-8">
+                <div class="flex items-center gap-4">
+                    <?php if (!empty($_SESSION['school_logo'])): ?>
+                        <img src="/shalahub/uploads/logos/<?php echo htmlspecialchars($_SESSION['school_logo']); ?>" alt="Logo" class="w-16 h-16 object-contain">
+                    <?php else: ?>
+                        <div class="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg shadow-indigo-200 print:bg-gray-800 print:shadow-none">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                    <?php endif; ?>
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight"><?php echo htmlspecialchars($school_name); ?></h1>
+                        <p class="text-sm text-gray-500 mt-1"><i class="fa-solid fa-calendar mr-1"></i> Salary Slip for <?php echo $monthName . ' ' . $year; ?></p>
                     </div>
-                <?php endif; ?>
+                </div>
+                <div class="text-right">
+                    <h2 class="text-3xl font-black text-gray-200 uppercase tracking-widest print:text-gray-400">Payslip</h2>
+                    <p class="text-sm font-bold text-indigo-600 mt-2">Date: <?php echo date('d M Y', strtotime($slip['payment_date'])); ?></p>
+                </div>
+            </div>
+
+            <!-- Employee Details -->
+            <div class="bg-gray-50 rounded-xl p-6 mb-8 border border-gray-100">
+                <h3 class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-4">Employee Details</h3>
+                <div class="grid grid-cols-2 gap-x-8 gap-y-4">
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">Employee Name</p>
+                        <p class="text-base font-bold text-gray-900"><?php echo htmlspecialchars($slip['name']); ?></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">Employee ID</p>
+                        <p class="text-base font-bold text-gray-900"><?php echo htmlspecialchars($slip['employee_id'] ?? 'N/A'); ?></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">Designation</p>
+                        <p class="text-base font-bold text-gray-900 capitalize"><?php echo str_replace('_', ' ', $slip['role']); ?></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">Payment Method</p>
+                        <p class="text-base font-bold text-gray-900"><?php echo htmlspecialchars($slip['payment_method']); ?></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Salary Details -->
+            <div class="grid grid-cols-2 gap-8 mb-8 border border-gray-200 rounded-xl overflow-hidden">
+                <!-- Earnings -->
+                <div class="border-r border-gray-200 bg-white">
+                    <div class="bg-gray-50 p-4 border-b border-gray-200">
+                        <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Earnings</h3>
+                    </div>
+                    <div class="p-0">
+                        <table class="w-full text-sm">
+                            <tr class="border-b border-gray-50">
+                                <td class="py-4 px-6 text-gray-600 font-medium">Basic Salary</td>
+                                <td class="py-4 px-6 text-right font-bold text-gray-900">₹<?php echo number_format($slip['basic_salary'], 2); ?></td>
+                            </tr>
+                            <tr class="border-b border-gray-50">
+                                <td class="py-4 px-6 text-gray-600 font-medium">Allowances</td>
+                                <td class="py-4 px-6 text-right font-bold text-gray-900">₹<?php echo number_format($slip['allowances'], 2); ?></td>
+                            </tr>
+                            <tr>
+                                <td class="py-4 px-6 text-gray-600 font-medium">Bonus</td>
+                                <td class="py-4 px-6 text-right font-bold text-gray-900">₹<?php echo number_format($slip['bonus'], 2); ?></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Deductions -->
+                <div class="bg-white">
+                    <div class="bg-gray-50 p-4 border-b border-gray-200">
+                        <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Deductions</h3>
+                    </div>
+                    <div class="p-0">
+                        <table class="w-full text-sm">
+                            <tr>
+                                <td class="py-4 px-6 text-gray-600 font-medium">Other Deductions</td>
+                                <td class="py-4 px-6 text-right font-bold text-gray-900">₹<?php echo number_format($slip['deductions'], 2); ?></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Totals -->
+                <div class="col-span-2 grid grid-cols-2 bg-gray-50 border-t border-gray-200">
+                    <div class="p-4 px-6 flex justify-between items-center border-r border-gray-200">
+                        <span class="text-sm font-bold text-gray-500 uppercase tracking-wider">Total Earnings</span>
+                        <span class="text-lg font-black text-emerald-600">₹<?php echo number_format($totalEarnings, 2); ?></span>
+                    </div>
+                    <div class="p-4 px-6 flex justify-between items-center">
+                        <span class="text-sm font-bold text-gray-500 uppercase tracking-wider">Total Deductions</span>
+                        <span class="text-lg font-black text-rose-600">₹<?php echo number_format($totalDeductions, 2); ?></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Net Pay -->
+            <div class="bg-indigo-50 border border-indigo-100 p-6 rounded-xl flex justify-between items-center mb-8">
                 <div>
-                    <h1 class="text-2xl font-bold text-gray-900"><?php echo htmlspecialchars($school_name); ?></h1>
-                    <p class="text-gray-500 text-sm">Salary Slip for the month of <?php echo $monthName . ' ' . $year; ?></p>
+                    <h3 class="text-indigo-900 font-bold text-lg">Net Salary Payable</h3>
+                    <p class="text-sm text-indigo-700 mt-1">Total Earnings - Total Deductions</p>
                 </div>
-            </div>
-            <div class="text-right">
-                <h2 class="text-3xl font-bold text-gray-200 uppercase tracking-widest">Payslip</h2>
-                <p class="text-sm text-gray-500 mt-1">Date: <?php echo date('d M Y', strtotime($slip['payment_date'])); ?></p>
-            </div>
-        </div>
-
-        <!-- Employee Details -->
-        <div class="grid grid-cols-2 gap-6 mb-8 bg-gray-50 p-4 rounded-lg border border-gray-100">
-            <div>
-                <p class="text-xs text-gray-500 font-semibold uppercase mb-1">Employee Name</p>
-                <p class="text-sm font-bold text-gray-900"><?php echo htmlspecialchars($slip['name']); ?></p>
-            </div>
-            <div>
-                <p class="text-xs text-gray-500 font-semibold uppercase mb-1">Employee ID</p>
-                <p class="text-sm font-bold text-gray-900"><?php echo htmlspecialchars($slip['employee_id'] ?? 'N/A'); ?></p>
-            </div>
-            <div>
-                <p class="text-xs text-gray-500 font-semibold uppercase mb-1">Designation / Role</p>
-                <p class="text-sm font-bold text-gray-900 capitalize"><?php echo str_replace('_', ' ', $slip['role']); ?></p>
-            </div>
-            <div>
-                <p class="text-xs text-gray-500 font-semibold uppercase mb-1">Payment Method</p>
-                <p class="text-sm font-bold text-gray-900"><?php echo htmlspecialchars($slip['payment_method']); ?></p>
-            </div>
-        </div>
-
-        <!-- Salary Breakdown -->
-        <div class="grid grid-cols-2 gap-8 mb-8">
-            <!-- Earnings -->
-            <div>
-                <h3 class="text-sm font-bold text-gray-800 uppercase border-b pb-2 mb-3">Earnings</h3>
-                <div class="space-y-3">
-                    <div class="flex justify-between text-sm">
-                        <span class="text-gray-600">Basic Salary</span>
-                        <span class="font-medium text-gray-900">₹<?php echo number_format($slip['basic_salary'], 2); ?></span>
-                    </div>
-                    <div class="flex justify-between text-sm">
-                        <span class="text-gray-600">Allowances</span>
-                        <span class="font-medium text-gray-900">₹<?php echo number_format($slip['allowances'], 2); ?></span>
-                    </div>
-                    <div class="flex justify-between text-sm">
-                        <span class="text-gray-600">Bonus</span>
-                        <span class="font-medium text-gray-900">₹<?php echo number_format($slip['bonus'], 2); ?></span>
-                    </div>
+                <div class="text-3xl font-black text-indigo-700">
+                    ₹<?php echo number_format($slip['net_salary'], 2); ?>
                 </div>
             </div>
 
-            <!-- Deductions -->
-            <div>
-                <h3 class="text-sm font-bold text-gray-800 uppercase border-b pb-2 mb-3">Deductions</h3>
-                <div class="space-y-3">
-                    <div class="flex justify-between text-sm">
-                        <span class="text-gray-600">Other Deductions</span>
-                        <span class="font-medium text-gray-900">₹<?php echo number_format($slip['deductions'], 2); ?></span>
-                    </div>
+            <!-- Signatures -->
+            <div class="flex justify-between items-end mt-16 pt-8 border-t border-gray-100">
+                <div class="text-xs text-gray-400">
+                    <p>This is a computer-generated document. No signature is required if sent electronically.</p>
+                </div>
+                <div class="text-center w-48">
+                    <div class="border-b-2 border-gray-300 pb-2 mb-2"></div>
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Authorized Signatory</p>
                 </div>
             </div>
-        </div>
-
-        <!-- Totals -->
-        <div class="grid grid-cols-2 gap-8 mb-8 border-t border-gray-200 pt-4">
-            <div class="flex justify-between text-sm font-bold bg-gray-50 p-2 rounded">
-                <span class="text-gray-800">Total Earnings</span>
-                <span class="text-emerald-600">₹<?php echo number_format($totalEarnings, 2); ?></span>
-            </div>
-            <div class="flex justify-between text-sm font-bold bg-gray-50 p-2 rounded">
-                <span class="text-gray-800">Total Deductions</span>
-                <span class="text-red-600">₹<?php echo number_format($totalDeductions, 2); ?></span>
-            </div>
-        </div>
-
-        <!-- Net Salary -->
-        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 flex justify-between items-center mb-12">
-            <div>
-                <h3 class="text-lg font-bold text-blue-900">Net Salary Payable</h3>
-                <p class="text-xs text-blue-700 mt-1">Total Earnings - Total Deductions</p>
-            </div>
-            <div class="text-3xl font-black text-blue-700">
-                ₹<?php echo number_format($slip['net_salary'], 2); ?>
-            </div>
-        </div>
-
-        <!-- Signatures -->
-        <div class="flex justify-between mt-16 pt-8 border-t border-gray-200">
-            <div class="text-center w-48">
-                <p class="text-xs text-gray-400 mb-8 border-b border-gray-300 pb-8"></p>
-                <p class="text-sm font-bold text-gray-800">Employer Signature</p>
-            </div>
-            <div class="text-center w-48">
-                <p class="text-xs text-gray-400 mb-8 border-b border-gray-300 pb-8"></p>
-                <p class="text-sm font-bold text-gray-800">Employee Signature</p>
-            </div>
-        </div>
-
-        <!-- Footer -->
-        <div class="mt-8 text-center text-xs text-gray-400 border-t border-gray-100 pt-4">
-            <p>This is a computer-generated document. No signature is required if sent electronically.</p>
         </div>
     </div>
 
-    <div class="max-w-3xl mx-auto mt-6 text-center no-print flex gap-4 justify-center">
-        <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-bold shadow-md transition-colors flex items-center">
-            <i class="fa-solid fa-print mr-2"></i> Print Payslip
+    <!-- Actions -->
+    <div class="print-hide fixed bottom-8 right-8 flex gap-3">
+        <button onclick="window.close()" class="w-12 h-12 bg-white rounded-full shadow-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors" title="Close">
+            <i class="fa-solid fa-xmark text-xl"></i>
         </button>
-        <button onclick="window.close()" class="bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 px-6 py-2 rounded-lg font-bold shadow-sm transition-colors">
-            Close
+        <button onclick="window.print()" class="w-14 h-14 bg-indigo-600 rounded-full shadow-lg shadow-indigo-600/30 flex items-center justify-center text-white hover:bg-indigo-700 hover:scale-105 transition-all" title="Print Payslip">
+            <i class="fa-solid fa-print text-xl"></i>
         </button>
     </div>
 

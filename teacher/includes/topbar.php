@@ -1,5 +1,5 @@
 <?php
-$basePath = isset($basePath) ? $basePath : '/Shalahub/teacher/';
+$basePath = isset($basePath) ? $basePath : '/shalahub/teacher/';
 $teacherName = $_SESSION['teacher_name'] ?? 'Teacher';
 ?>
 <!-- ═══ Main Content Wrapper ═══ -->

@@ -86,6 +86,14 @@ require_once __DIR__ . '/../includes/topbar.php';
                                         <i class="fa-solid fa-check text-green-500 mr-3"></i>
                                         <span class="font-medium">Up to <?php echo htmlspecialchars($plan['max_teachers']); ?> Teachers</span>
                                     </li>
+                                    <li class="flex items-center text-gray-600 text-sm">
+                                        <i class="fa-solid fa-plus text-indigo-500 mr-3"></i>
+                                        <span class="font-medium">Extra Student: ₹<?php echo htmlspecialchars($plan['extra_student_price']); ?>/mo</span>
+                                    </li>
+                                    <li class="flex items-center text-gray-600 text-sm">
+                                        <i class="fa-solid fa-plus text-indigo-500 mr-3"></i>
+                                        <span class="font-medium">Extra Teacher: ₹<?php echo htmlspecialchars($plan['extra_teacher_price']); ?>/mo</span>
+                                    </li>
                                     <?php 
                                         $features = explode("\n", $plan['features']);
                                         foreach($features as $feature): 

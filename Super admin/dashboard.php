@@ -28,6 +28,10 @@ try {
     $revStmt = $conn->query("SELECT SUM(amount) as total_revenue FROM subscriptions");
     if($revStmt) $totalRevenue = $revStmt->fetch(PDO::FETCH_ASSOC)['total_revenue'] ?? 0;
 
+    $activeTrials = 0;
+    $trialStmt = $conn->query("SELECT COUNT(*) as active_trials FROM schools WHERE trial_ends_at >= CURDATE()");
+    if($trialStmt) $activeTrials = $trialStmt->fetch(PDO::FETCH_ASSOC)['active_trials'];
+
     $ticketStmt = $conn->query("SELECT COUNT(*) as pending_tickets FROM support_tickets WHERE status = 'open' OR status = 'pending'");
     if($ticketStmt) $pendingTickets = $ticketStmt->fetch(PDO::FETCH_ASSOC)['pending_tickets'];
 
@@ -66,14 +70,14 @@ require_once __DIR__ . '/includes/topbar.php';
                 </div>
             </div>
 
-            <!-- Top Row Grid (3 stats + 1 side panel) -->
+            <!-- Top Row Grid (4 stats + 0 side panel) -->
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
                 
-                <!-- Stat Cards Container (Col Span 3) -->
-                <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Stat Cards Container (Col Span 4) -->
+                <div class="lg:col-span-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                     
                     <!-- Card 1: Schools -->
-                    <a href="/Shalahub/Super admin/Schools/index.php" class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-between h-48 relative overflow-hidden group hover:shadow-md transition-shadow cursor-pointer block">
+                    <a href="/shalahub/Super admin/Schools/index.php" class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-between h-48 relative overflow-hidden group hover:shadow-md transition-shadow cursor-pointer block">
                         <div class="flex justify-between items-start">
                             <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
                                 <i class="fa-solid fa-building"></i>
@@ -92,7 +96,7 @@ require_once __DIR__ . '/includes/topbar.php';
                     </a>
 
                     <!-- Card 2: Revenue -->
-                    <a href="/Shalahub/Super admin/revenue/index.php" class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-between h-48 relative overflow-hidden group hover:shadow-md transition-shadow cursor-pointer block">
+                    <a href="/shalahub/Super admin/revenue/index.php" class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-between h-48 relative overflow-hidden group hover:shadow-md transition-shadow cursor-pointer block">
                         <div class="flex justify-between items-start">
                             <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg">
                                 <i class="fa-solid fa-money-bill-wave"></i>
@@ -116,59 +120,34 @@ require_once __DIR__ . '/includes/topbar.php';
                     </a>
 
                     <!-- Card 3: Subscriptions -->
-                    <a href="/Shalahub/Super admin/subscriptions/index.php" class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-between h-48 relative overflow-hidden group hover:shadow-md transition-shadow cursor-pointer block">
+                    <a href="/shalahub/Super admin/subscriptions/index.php" class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-between h-48 relative overflow-hidden group hover:shadow-md transition-shadow cursor-pointer block">
                         <div class="flex justify-between items-start">
                             <div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center text-lg">
                                 <i class="fa-solid fa-chart-line"></i>
                             </div>
-                            <!-- No percentage tag here as per mockup -->
                         </div>
                         <div class="mt-auto">
-                            <p class="text-xs font-bold text-gray-500 mb-1">Net New Subscriptions</p>
+                            <p class="text-xs font-bold text-gray-500 mb-1">Active Subscriptions</p>
                             <h3 class="text-4xl font-extrabold text-gray-900 tracking-tight"><?php echo number_format($activeSubscriptions); ?></h3>
                         </div>
                     </a>
                     
+                    <!-- Card 4: Active Trials -->
+                    <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-between h-48 relative overflow-hidden group hover:shadow-md transition-shadow cursor-pointer block">
+                        <div class="flex justify-between items-start">
+                            <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                            </div>
+                        </div>
+                        <div class="mt-auto">
+                            <p class="text-xs font-bold text-gray-500 mb-1">Active Free Trials</p>
+                            <h3 class="text-4xl font-extrabold text-gray-900 tracking-tight"><?php echo number_format($activeTrials); ?></h3>
+                        </div>
+                    </div>
+                    
                 </div>
 
-                <!-- AI Health Insights (Col Span 1) -->
-                <div class="lg:col-span-1 bg-white rounded-2xl p-6 border border-blue-100 shadow-sm flex flex-col h-full relative overflow-hidden">
-                    <div class="flex items-center mb-5">
-                        <i class="fa-solid fa-sparkles text-purple-600 mr-2"></i>
-                        <h3 class="text-sm font-bold text-gray-800">AI Health Insights</h3>
-                    </div>
-                    
-                    <div class="space-y-3 mb-auto">
-                        <!-- Risk Item 1 -->
-                        <div class="bg-red-50 border border-red-100 rounded-xl p-3 flex justify-between items-start">
-                            <div class="flex items-start">
-                                <div class="w-2 h-2 rounded-full bg-red-500 mt-1.5 mr-2"></div>
-                                <div>
-                                    <p class="text-xs font-bold text-gray-900">Oakridge High</p>
-                                    <p class="text-[10px] text-gray-500 mt-0.5">Usage dropped 40%</p>
-                                </div>
-                            </div>
-                            <span class="text-[10px] font-bold text-red-600">Risk: High</span>
-                        </div>
-                        
-                        <!-- Risk Item 2 -->
-                        <div class="bg-orange-50 border border-orange-100 rounded-xl p-3 flex justify-between items-start">
-                            <div class="flex items-start">
-                                <div class="w-2 h-2 rounded-full bg-orange-500 mt-1.5 mr-2"></div>
-                                <div>
-                                    <p class="text-xs font-bold text-gray-900">Lincoln Prep</p>
-                                    <p class="text-[10px] text-gray-500 mt-0.5">Payment overdue 5d</p>
-                                </div>
-                            </div>
-                            <span class="text-[10px] font-bold text-orange-600">Risk: Med</span>
-                        </div>
-                    </div>
-                    
-                    <button class="w-full mt-4 py-2 bg-white border border-gray-200 text-xs font-bold text-gray-700 rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
-                        View All At-Risk Accounts
-                    </button>
-                </div>
-            </div>
+
 
             <!-- Bottom Row Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

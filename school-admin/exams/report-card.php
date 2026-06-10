@@ -233,104 +233,128 @@ if ($conn && $selected_exam && $selected_class && $student_id) {
 
         <!-- Printable Report Card View -->
         <?php if ($student_id && $report_data): ?>
-            <div class="bg-white border-2 border-gray-800 p-8 max-w-4xl mx-auto print:border-none print:p-0">
-                <!-- Header -->
-                <div class="text-center border-b-2 border-gray-800 pb-6 mb-8">
-                    <h1 class="text-4xl font-black text-gray-900 uppercase tracking-wider mb-2"><?php echo htmlspecialchars($school_name); ?></h1>
-                    <h2 class="text-xl font-bold text-gray-700 uppercase tracking-widest mb-1">Student Report Card</h2>
-                    <h3 class="text-lg font-medium text-gray-500"><?php echo htmlspecialchars($report_data['exam']['exam_name']); ?></h3>
-                </div>
+            <div class="print-area bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 p-10 max-w-4xl mx-auto relative print:shadow-none print:border-none print:p-0">
                 
-                <!-- Student Details -->
-                <div class="grid grid-cols-2 gap-8 mb-8 text-gray-800">
-                    <div>
-                        <table class="w-full">
-                            <tr><td class="py-1 font-bold w-32 text-gray-600">Student Name:</td><td class="py-1 font-bold border-b border-dashed border-gray-300"><?php echo htmlspecialchars($report_data['student']['first_name'] . ' ' . $report_data['student']['last_name']); ?></td></tr>
-                            <tr><td class="py-1 font-bold w-32 text-gray-600">Class & Section:</td><td class="py-1 font-medium border-b border-dashed border-gray-300"><?php echo htmlspecialchars($report_data['student']['class_name']); ?></td></tr>
-                        </table>
-                    </div>
-                    <div>
-                        <table class="w-full">
-                            <tr><td class="py-1 font-bold w-32 text-gray-600">Roll No:</td><td class="py-1 font-medium border-b border-dashed border-gray-300"><?php echo htmlspecialchars($report_data['student']['roll_no'] ?: '-'); ?></td></tr>
-                            <tr><td class="py-1 font-bold w-32 text-gray-600">Date:</td><td class="py-1 font-medium border-b border-dashed border-gray-300"><?php echo date('d M, Y'); ?></td></tr>
-                        </table>
-                    </div>
+                <!-- Watermark -->
+                <div class="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none z-0 print-hide">
+                    <i class="fa-solid fa-graduation-cap text-[300px]"></i>
                 </div>
 
-                <!-- Marks Table -->
-                <table class="w-full text-center border-collapse border-2 border-gray-800 mb-8">
-                    <thead class="bg-gray-100">
-                        <tr>
-                            <th class="p-3 border border-gray-800 text-left uppercase text-sm font-bold text-gray-700">Subject</th>
-                            <th class="p-3 border border-gray-800 uppercase text-sm font-bold text-gray-700 w-32">Max Marks</th>
-                            <th class="p-3 border border-gray-800 uppercase text-sm font-bold text-gray-700 w-32">Passing Marks</th>
-                            <th class="p-3 border border-gray-800 uppercase text-sm font-bold text-gray-700 w-32">Marks Obtained</th>
-                            <th class="p-3 border border-gray-800 uppercase text-sm font-bold text-gray-700 w-32">Remarks</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (count($report_data['marks']) > 0): ?>
-                            <?php foreach ($report_data['marks'] as $m): ?>
+                <div class="relative z-10">
+                    <!-- Header -->
+                    <div class="flex justify-between items-start border-b border-gray-200 pb-8 mb-8">
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg shadow-indigo-200 print:bg-gray-800 print:shadow-none">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight"><?php echo htmlspecialchars($school_name); ?></h1>
+                                <p class="text-sm text-gray-500 mt-1"><i class="fa-solid fa-clipboard-user mr-1"></i> Student Report Card</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <h2 class="text-3xl font-black text-gray-200 uppercase tracking-widest print:text-gray-400">Report Card</h2>
+                            <p class="text-sm font-bold text-indigo-600 mt-2"><?php echo htmlspecialchars($report_data['exam']['exam_name']); ?></p>
+                            <p class="text-xs text-gray-500 font-medium mt-1">Date: <?php echo date('d M, Y'); ?></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Student Details -->
+                    <div class="bg-gray-50 rounded-xl p-6 mb-8 border border-gray-100">
+                        <h3 class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-4">Student Details</h3>
+                        <div class="grid grid-cols-3 gap-x-8 gap-y-4">
+                            <div>
+                                <p class="text-xs text-gray-500 mb-1">Student Name</p>
+                                <p class="text-base font-bold text-gray-900"><?php echo htmlspecialchars($report_data['student']['first_name'] . ' ' . $report_data['student']['last_name']); ?></p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-500 mb-1">Class & Section</p>
+                                <p class="text-base font-bold text-gray-900"><?php echo htmlspecialchars($report_data['student']['class_name']); ?></p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-500 mb-1">Roll No</p>
+                                <p class="text-base font-bold text-gray-900 font-mono"><?php echo htmlspecialchars($report_data['student']['roll_no'] ?: '-'); ?></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Marks Table -->
+                    <div class="mb-8 border border-gray-200 rounded-xl overflow-hidden bg-white">
+                        <table class="w-full text-center">
+                            <thead class="bg-gray-50 border-b border-gray-200">
                                 <tr>
-                                    <td class="p-3 border border-gray-800 text-left font-bold text-gray-800"><?php echo htmlspecialchars($m['subject_name']); ?></td>
-                                    <td class="p-3 border border-gray-800 text-gray-700"><?php echo htmlspecialchars($m['max_marks']); ?></td>
-                                    <td class="p-3 border border-gray-800 text-gray-700"><?php echo htmlspecialchars($m['passing_marks']); ?></td>
-                                    <?php 
-                                        $obt = $m['marks_obtained'] !== null ? floatval($m['marks_obtained']) : 'N/A';
-                                    ?>
-                                    <td class="p-3 border border-gray-800 font-bold text-gray-900"><?php echo htmlspecialchars($obt); ?></td>
-                                    <td class="p-3 border border-gray-800 font-bold">
-                                        <?php if ($obt !== 'N/A'): ?>
-                                            <?php echo ($obt >= $m['passing_marks']) ? '<span class="text-green-600 print:text-black">Pass</span>' : '<span class="text-red-600 print:text-black">Fail</span>'; ?>
-                                        <?php else: ?>
-                                            <span class="text-gray-400">-</span>
-                                        <?php endif; ?>
-                                    </td>
+                                    <th class="p-4 text-left uppercase text-xs font-bold text-gray-500 tracking-wider">Subject</th>
+                                    <th class="p-4 uppercase text-xs font-bold text-gray-500 tracking-wider w-32">Max Marks</th>
+                                    <th class="p-4 uppercase text-xs font-bold text-gray-500 tracking-wider w-32">Passing Marks</th>
+                                    <th class="p-4 uppercase text-xs font-bold text-gray-500 tracking-wider w-32">Marks Obtained</th>
+                                    <th class="p-4 uppercase text-xs font-bold text-gray-500 tracking-wider w-32">Remarks</th>
                                 </tr>
-                            <?php endforeach; ?>
-                            
-                            <!-- Totals Row -->
-                            <tr class="bg-gray-50">
-                                <td class="p-3 border border-gray-800 text-right font-black uppercase tracking-wider text-gray-700">Grand Total:</td>
-                                <td class="p-3 border border-gray-800 font-black text-gray-900"><?php echo $report_data['total_max']; ?></td>
-                                <td class="p-3 border border-gray-800 text-gray-400">-</td>
-                                <td class="p-3 border border-gray-800 font-black text-gray-900"><?php echo $report_data['total_obtained']; ?></td>
-                                <td class="p-3 border border-gray-800 text-gray-400">-</td>
-                            </tr>
-                        <?php else: ?>
-                            <tr><td colspan="5" class="p-6 text-gray-500">No subjects configured for this exam.</td></tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <?php if (count($report_data['marks']) > 0): ?>
+                                    <?php foreach ($report_data['marks'] as $m): ?>
+                                        <tr>
+                                            <td class="p-4 text-left font-bold text-gray-900"><?php echo htmlspecialchars($m['subject_name']); ?></td>
+                                            <td class="p-4 text-gray-600 font-medium"><?php echo htmlspecialchars($m['max_marks']); ?></td>
+                                            <td class="p-4 text-gray-600 font-medium"><?php echo htmlspecialchars($m['passing_marks']); ?></td>
+                                            <?php 
+                                                $obt = $m['marks_obtained'] !== null ? floatval($m['marks_obtained']) : 'N/A';
+                                            ?>
+                                            <td class="p-4 font-black text-gray-900 text-lg"><?php echo htmlspecialchars($obt); ?></td>
+                                            <td class="p-4 font-bold">
+                                                <?php if ($obt !== 'N/A'): ?>
+                                                    <?php echo ($obt >= $m['passing_marks']) ? '<span class="text-emerald-600 bg-emerald-50 px-2 py-1 rounded text-xs print:bg-transparent print:p-0">PASS</span>' : '<span class="text-rose-600 bg-rose-50 px-2 py-1 rounded text-xs print:bg-transparent print:p-0">FAIL</span>'; ?>
+                                                <?php else: ?>
+                                                    <span class="text-gray-400">-</span>
+                                                <?php endif; ?>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                    
+                                    <!-- Totals Row -->
+                                    <tr class="bg-gray-50 border-t border-gray-200">
+                                        <td class="p-4 text-right font-bold uppercase tracking-wider text-gray-500 text-xs">Grand Total</td>
+                                        <td class="p-4 font-black text-gray-900 text-lg"><?php echo $report_data['total_max']; ?></td>
+                                        <td class="p-4 text-gray-400">-</td>
+                                        <td class="p-4 font-black text-indigo-600 text-xl"><?php echo $report_data['total_obtained']; ?></td>
+                                        <td class="p-4 text-gray-400">-</td>
+                                    </tr>
+                                <?php else: ?>
+                                    <tr><td colspan="5" class="p-6 text-gray-500">No subjects configured for this exam.</td></tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
 
-                <!-- Result Summary & Signatures -->
-                <div class="grid grid-cols-3 gap-8 mt-12 mb-16 px-4">
-                    <div class="text-center">
-                        <div class="inline-block border-2 border-gray-300 rounded-lg p-4 bg-gray-50 min-w-[150px]">
-                            <p class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-1">Percentage</p>
-                            <p class="text-3xl font-black text-blue-600 print:text-black"><?php echo $report_data['percentage']; ?>%</p>
+                    <!-- Result Summary & Signatures -->
+                    <div class="grid grid-cols-3 gap-8 mt-12 mb-8 px-4">
+                        <div class="text-center">
+                            <div class="inline-block border border-gray-200 rounded-xl p-5 bg-white shadow-sm min-w-[160px]">
+                                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Percentage</p>
+                                <p class="text-4xl font-black text-indigo-600"><?php echo $report_data['percentage']; ?>%</p>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div class="inline-block border border-gray-200 rounded-xl p-5 bg-white shadow-sm min-w-[160px]">
+                                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Final Result</p>
+                                <?php if ($report_data['result'] === 'PASS'): ?>
+                                    <p class="text-4xl font-black text-emerald-600">PASS</p>
+                                <?php else: ?>
+                                    <p class="text-4xl font-black text-rose-600">FAIL</p>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                        <div class="text-center flex flex-col justify-end">
+                            <div class="border-b-2 border-gray-300 w-48 mx-auto mb-3"></div>
+                            <p class="font-bold text-gray-500 text-xs uppercase tracking-wider">Principal / Class Teacher</p>
                         </div>
                     </div>
-                    <div class="text-center">
-                        <div class="inline-block border-2 border-gray-300 rounded-lg p-4 bg-gray-50 min-w-[150px]">
-                            <p class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-1">Final Result</p>
-                            <?php if ($report_data['result'] === 'PASS'): ?>
-                                <p class="text-3xl font-black text-green-600 print:text-black">PASS</p>
-                            <?php else: ?>
-                                <p class="text-3xl font-black text-red-600 print:text-black">FAIL</p>
-                            <?php endif; ?>
-                        </div>
+                    
+                    <div class="text-center mt-12 text-[10px] text-gray-400 uppercase tracking-widest border-t border-gray-100 pt-6">
+                        Generated by ShalaHub Management System on <?php echo date('Y-m-d H:i:s'); ?>
                     </div>
-                    <div class="text-center flex flex-col justify-end">
-                        <div class="border-b border-gray-400 w-48 mx-auto mb-2"></div>
-                        <p class="font-bold text-gray-600 text-sm uppercase tracking-wider">Principal / Class Teacher</p>
-                    </div>
+                    
                 </div>
-                
-                <div class="text-center mt-12 text-xs text-gray-400 print:text-gray-500 uppercase tracking-widest border-t border-gray-100 pt-4">
-                    Generated by ShalaHub Management System on <?php echo date('Y-m-d H:i:s'); ?>
-                </div>
-                
             </div>
         <?php endif; ?>
 

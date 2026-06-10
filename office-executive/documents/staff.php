@@ -230,11 +230,11 @@ if ($staff_id) {
                                                 </select>
                                             </form>
                                             
-                                            <a href="/Shalahub/uploads/documents/<?php echo htmlspecialchars($doc['file_path']); ?>" target="_blank" class="text-blue-600 hover:text-blue-800 p-2 bg-blue-50 rounded-lg" title="View Document">
+                                            <a href="/shalahub/uploads/documents/<?php echo htmlspecialchars($doc['file_path']); ?>" target="_blank" class="text-blue-600 hover:text-blue-800 p-2 bg-blue-50 rounded-lg" title="View Document">
                                                 <i class="fa-regular fa-eye"></i>
                                             </a>
                                             <?php if($doc['digital_signature_path']): ?>
-                                                <a href="/Shalahub/uploads/signatures/<?php echo htmlspecialchars($doc['digital_signature_path']); ?>" target="_blank" class="text-indigo-600 hover:text-indigo-800 p-2 bg-indigo-50 rounded-lg" title="View Signature">
+                                                <a href="/shalahub/uploads/signatures/<?php echo htmlspecialchars($doc['digital_signature_path']); ?>" target="_blank" class="text-indigo-600 hover:text-indigo-800 p-2 bg-indigo-50 rounded-lg" title="View Signature">
                                                     <i class="fa-solid fa-signature"></i>
                                                 </a>
                                             <?php else: ?>

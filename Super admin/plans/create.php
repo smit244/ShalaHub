@@ -68,6 +68,18 @@ require_once __DIR__ . '/../includes/topbar.php';
                             <input type="number" name="max_teachers" required class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="e.g. 25">
                         </div>
 
+                        <!-- Extra Student Price -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Extra Student Price /mo (₹)</label>
+                            <input type="number" step="0.01" name="extra_student_price" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="100.00">
+                        </div>
+
+                        <!-- Extra Teacher Price -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Extra Teacher Price /mo (₹)</label>
+                            <input type="number" step="0.01" name="extra_teacher_price" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="200.00">
+                        </div>
+
                         <!-- Features -->
                         <div class="col-span-1 md:col-span-2">
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Features Included <span class="text-red-500">*</span></label>

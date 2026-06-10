@@ -127,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>
                             <p style='color:#555;font-size:15px;line-height:1.6;'>Please log in to your student portal to download and review the material.</p>
                             <div style='text-align:center;margin-top:30px;'>
-                                <a href='http://localhost/Shalahub/student/login.php' style='display:inline-block;padding:12px 25px;background-color:#4f46e5;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;'>View Study Material</a>
+                                <a href='http://localhost/shalahub/student/login.php' style='display:inline-block;padding:12px 25px;background-color:#4f46e5;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;'>View Study Material</a>
                             </div>
                         ";
 

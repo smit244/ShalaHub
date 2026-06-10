@@ -13,6 +13,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $yearly_price = $_POST['yearly_price'] ?? 0;
     $max_students = $_POST['max_students'] ?? 0;
     $max_teachers = $_POST['max_teachers'] ?? 0;
+    $extra_student_price = $_POST['extra_student_price'] ?? 0;
+    $extra_teacher_price = $_POST['extra_teacher_price'] ?? 0;
     $features = $_POST['features'] ?? '';
 
     if (empty($plan_name)) {
@@ -25,14 +27,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $conn = $database->getConnection();
 
     try {
-        $query = "INSERT INTO plans (plan_name, monthly_price, yearly_price, max_students, max_teachers, features, status) 
-                  VALUES (:pname, :mprice, :yprice, :mstu, :mtea, :feat, 'active')";
+        $query = "INSERT INTO plans (plan_name, monthly_price, yearly_price, max_students, max_teachers, extra_student_price, extra_teacher_price, features, status) 
+                  VALUES (:pname, :mprice, :yprice, :mstu, :mtea, :estu, :etea, :feat, 'active')";
         $stmt = $conn->prepare($query);
         $stmt->bindParam(':pname', $plan_name);
         $stmt->bindParam(':mprice', $monthly_price);
         $stmt->bindParam(':yprice', $yearly_price);
         $stmt->bindParam(':mstu', $max_students);
         $stmt->bindParam(':mtea', $max_teachers);
+        $stmt->bindParam(':estu', $extra_student_price);
+        $stmt->bindParam(':etea', $extra_teacher_price);
         $stmt->bindParam(':feat', $features);
         $stmt->execute();
 

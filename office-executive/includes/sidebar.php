@@ -1,6 +1,6 @@
 <?php
 $currentPage = isset($page) ? $page : 'dashboard';
-$basePath = '/Shalahub/office-executive/';
+$basePath = '/shalahub/office-executive/';
 $adminName = $_SESSION['office_executive_name'] ?? 'Executive';
 $schoolName = $_SESSION['school_name'] ?? 'School';
 ?>
@@ -10,7 +10,7 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
     <!-- Logo -->
     <div class="h-16 flex items-center px-5 border-b border-white/[0.06]">
         <?php if (!empty($_SESSION['school_logo'])): ?>
-            <img src="/Shalahub/uploads/logos/<?php echo htmlspecialchars($_SESSION['school_logo']); ?>" alt="Logo" class="w-8 h-8 rounded-lg object-contain bg-white mr-3">
+            <img src="/shalahub/uploads/logos/<?php echo htmlspecialchars($_SESSION['school_logo']); ?>" alt="Logo" class="w-8 h-8 rounded-lg object-contain bg-white mr-3">
         <?php else: ?>
             <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center text-white mr-3">
                 <i class="fa-solid fa-building-user text-xs"></i>

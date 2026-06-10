@@ -88,7 +88,7 @@ if ($conn) {
                                 <td class="p-4">
                                     <div class="flex items-center">
                                         <?php if (!empty($executive['photo']) && file_exists(__DIR__ . '/../../uploads/profiles/' . $executive['photo'])): ?>
-                                            <img src="/Shalahub/uploads/profiles/<?php echo htmlspecialchars($executive['photo']); ?>" class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-200">
+                                            <img src="/shalahub/uploads/profiles/<?php echo htmlspecialchars($executive['photo']); ?>" class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-200">
                                         <?php else: ?>
                                             <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mr-3 font-bold text-sm border border-blue-200">
                                                 <?php echo strtoupper(substr($executive['name'], 0, 1)); ?>

@@ -20,6 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $yearly_price = $_POST['yearly_price'] ?? 0;
     $max_students = $_POST['max_students'] ?? 0;
     $max_teachers = $_POST['max_teachers'] ?? 0;
+    $extra_student_price = $_POST['extra_student_price'] ?? 0;
+    $extra_teacher_price = $_POST['extra_teacher_price'] ?? 0;
     $features = $_POST['features'] ?? '';
     $status = $_POST['status'] ?? 'active';
 
@@ -30,13 +32,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        $updateQuery = "UPDATE plans SET plan_name = :pname, monthly_price = :mprice, yearly_price = :yprice, max_students = :mstu, max_teachers = :mtea, features = :feat, status = :status WHERE id = :id";
+        $updateQuery = "UPDATE plans SET plan_name = :pname, monthly_price = :mprice, yearly_price = :yprice, max_students = :mstu, max_teachers = :mtea, extra_student_price = :estu, extra_teacher_price = :etea, features = :feat, status = :status WHERE id = :id";
         $stmt = $conn->prepare($updateQuery);
         $stmt->bindParam(':pname', $plan_name);
         $stmt->bindParam(':mprice', $monthly_price);
         $stmt->bindParam(':yprice', $yearly_price);
         $stmt->bindParam(':mstu', $max_students);
         $stmt->bindParam(':mtea', $max_teachers);
+        $stmt->bindParam(':estu', $extra_student_price);
+        $stmt->bindParam(':etea', $extra_teacher_price);
         $stmt->bindParam(':feat', $features);
         $stmt->bindParam(':status', $status);
         $stmt->bindParam(':id', $id);
@@ -139,6 +143,18 @@ require_once __DIR__ . '/../includes/topbar.php';
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Maximum Teachers <span class="text-red-500">*</span></label>
                             <input type="number" name="max_teachers" value="<?php echo htmlspecialchars($plan['max_teachers']); ?>" required class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+
+                        <!-- Extra Student Price -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Extra Student Price /mo (₹)</label>
+                            <input type="number" step="0.01" name="extra_student_price" value="<?php echo htmlspecialchars($plan['extra_student_price'] ?? '100.00'); ?>" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+
+                        <!-- Extra Teacher Price -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Extra Teacher Price /mo (₹)</label>
+                            <input type="number" step="0.01" name="extra_teacher_price" value="<?php echo htmlspecialchars($plan['extra_teacher_price'] ?? '200.00'); ?>" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
                         </div>
 
                         <!-- Features -->

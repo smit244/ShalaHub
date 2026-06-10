@@ -211,7 +211,7 @@ $categories = $catStmt->fetchAll(PDO::FETCH_ASSOC);
                                     </td>
                                     <td class="px-6 py-4">
                                         <?php if (!empty($tx['bill_file'])): ?>
-                                            <a href="/Shalahub/uploads/finance/bills/<?php echo htmlspecialchars($tx['bill_file']); ?>" target="_blank" class="text-blue-500 hover:text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100 inline-block" title="View Bill">
+                                            <a href="/shalahub/uploads/finance/bills/<?php echo htmlspecialchars($tx['bill_file']); ?>" target="_blank" class="text-blue-500 hover:text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100 inline-block" title="View Bill">
                                                 <i class="fa-solid fa-file-pdf"></i> View
                                             </a>
                                         <?php else: ?>

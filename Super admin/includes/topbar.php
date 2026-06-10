@@ -25,9 +25,9 @@
 
                 <!-- Quick Links -->
                 <div class="hidden lg:flex items-center space-x-5 ml-6">
-                    <a href="/Shalahub/Super admin/Schools/index.php" class="text-xs text-gray-400 hover:text-gray-700 font-medium transition-colors">Directory</a>
-                    <a href="/Shalahub/Super admin/subscriptions/index.php" class="text-xs text-gray-400 hover:text-gray-700 font-medium transition-colors">Subscriptions</a>
-                    <a href="/Shalahub/Super admin/reports/school-report.php" class="text-xs text-gray-400 hover:text-gray-700 font-medium transition-colors">Reports</a>
+                    <a href="/shalahub/Super admin/Schools/index.php" class="text-xs text-gray-400 hover:text-gray-700 font-medium transition-colors">Directory</a>
+                    <a href="/shalahub/Super admin/subscriptions/index.php" class="text-xs text-gray-400 hover:text-gray-700 font-medium transition-colors">Subscriptions</a>
+                    <a href="/shalahub/Super admin/reports/school-report.php" class="text-xs text-gray-400 hover:text-gray-700 font-medium transition-colors">Reports</a>
                 </div>
             </div>
 
@@ -43,7 +43,7 @@
                 <div class="w-px h-6 bg-gray-100 mx-2"></div>
 
                 <div class="relative flex items-center">
-                    <a href="/Shalahub/Super admin/controllers/AuthController.php?action=logout" class="flex items-center gap-2">
+                    <a href="/shalahub/Super admin/controllers/AuthController.php?action=logout" class="flex items-center gap-2">
                         <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white text-xs font-bold hover:ring-2 hover:ring-indigo-200 transition-all">
                             <?php echo strtoupper(substr($adminName ?? 'A', 0, 1)); ?>
                         </div>

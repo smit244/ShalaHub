@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $destPath = $uploadDir . $newFileName;
 
                 if (move_uploaded_file($fileTmpPath, $destPath)) {
-                    $filePath = '/Shalahub/uploads/homework_submissions/' . $newFileName;
+                    $filePath = '/shalahub/uploads/homework_submissions/' . $newFileName;
                 } else {
                     $_SESSION['error'] = "There was an error moving the uploaded file.";
                     header("Location: view.php?id=" . $homework_id);

@@ -100,6 +100,42 @@ require_once __DIR__ . '/../includes/topbar.php';
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Full Address</label>
                             <textarea name="address" rows="3" class="form-input w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="Enter full address here..."></textarea>
                         </div>
+                        
+                        <!-- SaaS Specific Settings -->
+                        <div class="col-span-1 md:col-span-2 mt-4">
+                            <h4 class="text-md font-bold text-gray-800 border-b pb-2 mb-4"><i class="fa-solid fa-cloud mr-2"></i>SaaS & Trial Configuration</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                
+                                <!-- Custom Domain -->
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Custom Domain</label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fa-solid fa-globe text-gray-400"></i>
+                                        </div>
+                                        <input type="text" name="custom_domain" class="form-input w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="e.g. school.com">
+                                    </div>
+                                    <p class="text-[10px] text-gray-500 mt-1">Leave blank if using sub-directory.</p>
+                                </div>
+                                
+                                <!-- Theme Color -->
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Theme Color</label>
+                                    <div class="flex items-center space-x-2">
+                                        <input type="color" name="theme_color" value="#4f46e5" class="h-10 w-12 rounded cursor-pointer border border-gray-300">
+                                        <span class="text-xs text-gray-500">Select base brand color</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Trial End Date -->
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Trial Ends At</label>
+                                    <input type="date" name="trial_ends_at" value="<?php echo date('Y-m-d', strtotime('+14 days')); ?>" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                                    <p class="text-[10px] text-gray-500 mt-1">Defaults to 14 days from today.</p>
+                                </div>
+                                
+                            </div>
+                        </div>
 
                     </div>
 

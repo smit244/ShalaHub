@@ -21,6 +21,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phone = $_POST['phone'] ?? '';
     $address = $_POST['address'] ?? '';
     $status = $_POST['status'] ?? 'active';
+    
+    // SaaS Fields
+    $custom_domain = !empty($_POST['custom_domain']) ? $_POST['custom_domain'] : null;
+    $theme_color = !empty($_POST['theme_color']) ? $_POST['theme_color'] : null;
+    $trial_ends_at = !empty($_POST['trial_ends_at']) ? $_POST['trial_ends_at'] : null;
 
     if (empty($school_name) || empty($school_code)) {
         $_SESSION['error'] = "School Name and Code are required.";
@@ -29,13 +34,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        $updateQuery = "UPDATE schools SET school_name = :name, school_code = :code, phone = :phone, address = :address, status = :status WHERE id = :id";
+        $updateQuery = "UPDATE schools SET school_name = :name, school_code = :code, phone = :phone, address = :address, status = :status, custom_domain = :cdomain, theme_color = :tcolor, trial_ends_at = :trialends WHERE id = :id";
         $stmt = $conn->prepare($updateQuery);
         $stmt->bindParam(':name', $school_name);
         $stmt->bindParam(':code', $school_code);
         $stmt->bindParam(':phone', $phone);
         $stmt->bindParam(':address', $address);
         $stmt->bindParam(':status', $status);
+        $stmt->bindParam(':cdomain', $custom_domain);
+        $stmt->bindParam(':tcolor', $theme_color);
+        $stmt->bindParam(':trialends', $trial_ends_at);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
         
@@ -139,6 +147,34 @@ require_once __DIR__ . '/../includes/topbar.php';
                         <div class="col-span-1 md:col-span-2">
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Full Address</label>
                             <textarea name="address" rows="3" class="form-input w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><?php echo htmlspecialchars($school['address'] ?? ''); ?></textarea>
+                        </div>
+                        
+                        <!-- SaaS Specific Settings -->
+                        <div class="col-span-1 md:col-span-2 mt-4">
+                            <h4 class="text-md font-bold text-gray-800 border-b pb-2 mb-4"><i class="fa-solid fa-cloud mr-2"></i>SaaS & Trial Configuration</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                
+                                <!-- Custom Domain -->
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Custom Domain</label>
+                                    <input type="text" name="custom_domain" value="<?php echo htmlspecialchars($school['custom_domain'] ?? ''); ?>" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="e.g. school.com">
+                                </div>
+                                
+                                <!-- Theme Color -->
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Theme Color</label>
+                                    <div class="flex items-center space-x-2">
+                                        <input type="color" name="theme_color" value="<?php echo htmlspecialchars($school['theme_color'] ?? '#4f46e5'); ?>" class="h-10 w-12 rounded cursor-pointer border border-gray-300">
+                                    </div>
+                                </div>
+                                
+                                <!-- Trial End Date -->
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Trial Ends At</label>
+                                    <input type="date" name="trial_ends_at" value="<?php echo htmlspecialchars($school['trial_ends_at'] ?? ''); ?>" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                                </div>
+                                
+                            </div>
                         </div>
 
                     </div>
