@@ -31,7 +31,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Exclude specific paths if needed, e.g., API endpoints or webhooks
     $excluded_paths = ['/api/webhook.php'];
     if (!in_array($_SERVER['PHP_SELF'], $excluded_paths)) {
-        if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+        $csrf_token = $_POST['csrf_token'] ?? '';
+        
+        // If not in POST, check if it's in a JSON payload
+        if (empty($csrf_token) && isset($_SERVER['CONTENT_TYPE']) && strpos($_SERVER['CONTENT_TYPE'], 'application/json') !== false) {
+            $input = json_decode(file_get_contents('php://input'), true);
+            $csrf_token = $input['csrf_token'] ?? '';
+        }
+        
+        if (empty($csrf_token) || !verify_csrf_token($csrf_token)) {
             die("CSRF Token Validation Failed. Please go back, refresh the page and try again.");
         }
     }

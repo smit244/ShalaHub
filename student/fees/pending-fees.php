@@ -55,6 +55,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['pay_fee'])) {
             ]);
             $payment_id = $conn->lastInsertId();
             
+            // Automatically record in Income Transactions
+            try {
+                $catStmt = $conn->prepare("SELECT id FROM income_categories WHERE school_id = :sid AND name = 'Student Fees' LIMIT 1");
+                $catStmt->execute([':sid' => $school_id]);
+                $catRow = $catStmt->fetch(PDO::FETCH_ASSOC);
+                
+                if ($catRow) {
+                    $category_id = $catRow['id'];
+                } else {
+                    $insCatStmt = $conn->prepare("INSERT INTO income_categories (school_id, name) VALUES (:sid, 'Student Fees')");
+                    $insCatStmt->execute([':sid' => $school_id]);
+                    $category_id = $conn->lastInsertId();
+                }
+
+                $studentDescName = $student_name ? $student_name : "Student ID " . $student_id;
+                
+                $incStmt = $conn->prepare("INSERT INTO income_transactions 
+                    (school_id, category_id, amount, date, title, description, reference_no, created_by) 
+                    VALUES (:sid, :cat_id, :amt, CURDATE(), :title, :desc, :ref_no, :created_by)");
+                
+                $incStmt->execute([
+                    ':sid' => $school_id,
+                    ':cat_id' => $category_id,
+                    ':amt' => $amount_to_pay,
+                    ':title' => 'Fee Payment: ' . $fee_title,
+                    ':desc' => 'Fee payment received from ' . $studentDescName,
+                    ':ref_no' => $receipt_no,
+                    ':created_by' => $student_id
+                ]);
+            } catch (PDOException $e) {
+                // Silently continue if income logging fails, as main payment was successful
+            }
+            
             $success_msg = "Payment of ₹" . number_format($amount_to_pay, 2) . " successful! Receipt No: " . $receipt_no;
             
             // Send Email Confirmation
@@ -228,8 +261,8 @@ if ($conn && $student_id && $class_id) {
                                         <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Due Amount</p>
                                         <p class="text-xl font-bold text-gray-900">₹<?php echo number_format($fee['due'], 2); ?></p>
                                     </div>
-                                    <form method="POST" action="" onsubmit="return confirm('Proceed to simulate payment of ₹<?php echo $fee['due']; ?>
-            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">?');">
+                                    <form method="POST" action="" onsubmit="return confirm('Proceed to simulate payment of ₹<?php echo $fee['due']; ?>?');">
+                                        <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                         <input type="hidden" name="fee_structure_id" value="<?php echo $fee['id']; ?>">
                                         <input type="hidden" name="amount" value="<?php echo $fee['due']; ?>">
                                         <input type="hidden" name="fee_title" value="<?php echo htmlspecialchars($fee['title']); ?>">

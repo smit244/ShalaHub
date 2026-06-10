@@ -37,6 +37,9 @@ $typeIcons = [
             <p class="text-sm text-gray-500 mt-1">Design and manage custom templates for results, receipts, and certificates.</p>
         </div>
         <div class="mt-4 md:mt-0 flex gap-3">
+            <a href="edit-default.php" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-50 transition-colors shadow-sm flex items-center">
+                <i class="fa-solid fa-code mr-2"></i> Edit Default Templates
+            </a>
             <a href="create.php" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors shadow-sm flex items-center">
                 <i class="fa-solid fa-plus mr-2"></i> Create New Template
             </a>

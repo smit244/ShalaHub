@@ -7,7 +7,7 @@ require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
-require_once __DIR__ . '/../helpers/send_result_email.php';
+require_once __DIR__ . '/../../school-admin/helpers/send_result_email.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
 $message = '';

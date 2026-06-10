@@ -143,9 +143,10 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Settings</span>
         </a>
 
-        <a href="<?php echo $basePath; ?>document-templates/index.php" class="nav-item <?php echo ($currentPage == 'document-templates') ? 'active' : ''; ?>">
+        <a href="javascript:void(0)" class="nav-item relative opacity-60 cursor-not-allowed" title="Coming Soon">
             <i class="nav-icon fa-solid fa-file-invoice"></i>
             <span>Document Templates</span>
+            <span class="absolute right-2 top-1/2 -translate-y-1/2 bg-yellow-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded uppercase">Soon</span>
         </a>
     </nav>
 

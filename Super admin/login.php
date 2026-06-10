@@ -1,5 +1,12 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/auth_helper.php';
+
+if (check_auto_login('super_admin')) {
+    header("Location: dashboard.php");
+    exit;
+}
+
 if (isset($_SESSION['admin_id'])) {
     header("Location: dashboard.php");
     exit;
@@ -117,6 +124,12 @@ if (isset($_SESSION['admin_id'])) {
                         <i class="fa-solid fa-lock text-gray-400"></i>
                     </div>
                     <input type="password" id="password" name="password" class="wm-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="••••••••" required>
+                </div>
+            </div>
+            <div class="mb-6 flex items-center justify-between">
+                <div class="flex items-center">
+                    <input type="checkbox" id="remember" name="remember" class="w-4 h-4 text-[#ff3b5c] bg-gray-100 border-gray-300 rounded focus:ring-[#ff3b5c]">
+                    <label for="remember" class="ml-2 text-sm font-medium text-gray-700">Remember me</label>
                 </div>
             </div>
 

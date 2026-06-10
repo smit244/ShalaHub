@@ -2,6 +2,7 @@
 require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../config/smtp.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/auth_helper.php';
 
 class AuthController {
     private $userModel;
@@ -83,8 +84,16 @@ class AuthController {
         }
 
         if ($this->userModel->authenticate($email, $password)) {
+            $_SESSION['user_id'] = $this->userModel->id;
             $_SESSION['admin_id'] = $this->userModel->id;
+            $_SESSION['super_admin_id'] = $this->userModel->id;
             $_SESSION['admin_name'] = $this->userModel->name;
+            $_SESSION['super_admin_name'] = $this->userModel->name;
+            
+            if (isset($_POST['remember'])) {
+                set_remember_token($this->userModel->id);
+            }
+            
             header("Location: ../dashboard.php");
         } else {
             $_SESSION['error'] = "ખોટો ઈમેલ અથવા પાસવર્ડ.";
@@ -94,6 +103,11 @@ class AuthController {
     }
 
     private function logout() {
+        if (isset($_SESSION['user_id'])) {
+            clear_remember_token($_SESSION['user_id']);
+        } elseif (isset($_SESSION['admin_id'])) {
+            clear_remember_token($_SESSION['admin_id']);
+        }
         session_destroy();
         header("Location: ../login.php");
         exit;

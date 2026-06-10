@@ -1,6 +1,7 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/auth_helper.php';
 
 class AuthController {
     private $conn;
@@ -78,6 +79,10 @@ class AuthController {
                 $_SESSION['class_id'] = $studentProfile ? $studentProfile['class_id'] : null;
                 $_SESSION['section_id'] = $studentProfile ? $studentProfile['section_id'] : null;
                 
+                if (isset($_POST['remember'])) {
+                    set_remember_token($user['id']);
+                }
+                
                 header("Location: ../dashboard.php");
                 exit;
             }
@@ -92,6 +97,9 @@ class AuthController {
     }
 
     private function logout() {
+        if (isset($_SESSION['student_id'])) {
+            clear_remember_token($_SESSION['student_id']);
+        }
         session_destroy();
         header("Location: ../login.php");
         exit;
