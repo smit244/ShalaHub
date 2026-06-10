@@ -1,6 +1,7 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once __DIR__ . '/../../Super admin/config/smtp.php';
 
 if (!isset($_SESSION['school_admin_id'])) {
     header("Location: ../login.php");
@@ -56,17 +57,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($schoolData && !empty($schoolData['email'])) {
             $to = $schoolData['email'];
             $subject = "Receipt: Extra Capacity Purchase - ShalaHub";
-            $message = "Hello " . $schoolData['school_name'] . ",\n\n";
-            $message .= "Thank you for purchasing extra capacity for your ShalaHub subscription.\n\n";
-            $message .= "Invoice Number: $invoiceNum\n";
-            $message .= "Extra Students: +$qty_students\n";
-            $message .= "Extra Teachers: +$qty_teachers\n";
-            $message .= "Amount Paid: Rs. " . number_format($total_amount, 2) . "\n\n";
-            $message .= "Your new limits are now active.\n\n";
-            $message .= "Regards,\nShalaHub Team";
             
-            $headers = "From: billing@shalahub.com\r\n";
-            @mail($to, $subject, $message, $headers); // @ to suppress warnings on localhost
+            $emailBody = "
+            <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;'>
+                <div style='text-align: center; margin-bottom: 20px;'>
+                    <h1 style='color: #2563eb; margin: 0;'>ShalaHub</h1>
+                    <p style='color: #6b7280; margin: 5px 0 0 0;'>Add-on Receipt</p>
+                </div>
+                <h2 style='color: #1f2937;'>Hello {$schoolData['school_name']},</h2>
+                <p style='color: #4b5563; line-height: 1.6;'>Thank you for purchasing extra capacity for your ShalaHub subscription.</p>
+                
+                <div style='background: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #e2e8f0;'>
+                    <p style='margin: 0 0 10px 0; font-size: 15px;'><b>Invoice Number:</b> {$invoiceNum}</p>
+                    <p style='margin: 0 0 10px 0; font-size: 15px;'><b>Extra Students:</b> +{$qty_students}</p>
+                    <p style='margin: 0 0 10px 0; font-size: 15px;'><b>Extra Teachers:</b> +{$qty_teachers}</p>
+                    <p style='margin: 0; font-size: 15px;'><b>Amount Paid:</b> Rs. " . number_format($total_amount, 2) . "</p>
+                </div>
+                
+                <p style='color: #4b5563;'>Your new limits are now active.</p>
+                <hr style='border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;'>
+                <p style='color: #9ca3af; font-size: 12px; text-align: center;'>This is an automated message from ShalaHub. Please do not reply to this email.</p>
+            </div>";
+            
+            sendEmail($to, $subject, $emailBody);
         }
 
         $_SESSION['success'] = "Purchase successful! Added $qty_students students and $qty_teachers teachers to your plan.";

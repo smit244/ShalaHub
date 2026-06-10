@@ -99,7 +99,35 @@ require_once __DIR__ . '/../includes/topbar.php';
 
         <!-- Main Dashboard Area -->
         <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6 md:p-8">
-            <!-- Removed breadcrumbs -->
+            
+            <?php if (isset($_SESSION['success'])): ?>
+                <div class="bg-emerald-50 border border-emerald-200 p-5 mb-8 rounded-xl shadow-sm flex flex-col sm:flex-row justify-between items-center fade-up">
+                    <div class="flex items-center mb-4 sm:mb-0">
+                        <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <i class="fa-solid fa-check text-emerald-600 text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-emerald-800 font-bold text-lg">Payment Successful!</h3>
+                            <p class="text-emerald-600 text-sm"><?php echo $_SESSION['success']; ?></p>
+                        </div>
+                    </div>
+                    <a href="../dashboard.php" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-6 rounded-lg text-sm transition-colors shadow-sm flex items-center whitespace-nowrap">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> Subscription is done, Back to Portal
+                    </a>
+                </div>
+                <?php unset($_SESSION['success']); ?>
+            <?php endif; ?>
+
+            <?php if (isset($_SESSION['error'])): ?>
+                <div class="bg-rose-50 border border-rose-200 p-4 mb-8 rounded-xl shadow-sm flex items-center fade-up">
+                    <div class="w-8 h-8 bg-rose-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+                    </div>
+                    <p class="text-rose-700 text-sm font-medium"><?php echo $_SESSION['error']; ?></p>
+                </div>
+                <?php unset($_SESSION['error']); ?>
+            <?php endif; ?>
+
             <!-- Header Section -->
             <div class="flex justify-between items-start mb-8">
                 <div>

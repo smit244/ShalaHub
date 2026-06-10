@@ -30,6 +30,12 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
         <a href="<?php echo $basePath; ?>study-materials/subjects.php" class="nav-item <?php echo ($currentPage=='subjects')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-book"></i><span>My Subjects</span>
         </a>
+
+        <a href="<?php echo $basePath; ?>digital-locker/index.php" class="nav-item <?php echo ($currentPage == 'digital-locker') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-box-archive text-indigo-400"></i>
+            <span>My Digital Locker</span>
+        </a>
+
         <a href="<?php echo $basePath; ?>attendance/attendance.php" class="nav-item <?php echo ($currentPage=='attendance')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-clipboard-check"></i><span>My Attendance</span>
         </a>

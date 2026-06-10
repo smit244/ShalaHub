@@ -1153,3 +1153,101 @@
 2026-06-07 14:57:35 [2] SERVER -> CLIENT: 250 2.0.0 OK  1780837059 d9443c01a7336-2c164fa213asm158263025ad.35 - gsmtp
 2026-06-07 14:57:35 [1] CLIENT -> SERVER: QUIT
 2026-06-07 14:57:36 [2] SERVER -> CLIENT: 221 2.0.0 closing connection d9443c01a7336-2c164fa213asm158263025ad.35 - gsmtp
+2026-06-10 14:14:16 [2] SERVER -> CLIENT: 220 smtp.gmail.com ESMTP 98e67ed59e1d1-376245bb9f0sm3605751a91.9 - gsmtp
+2026-06-10 14:14:16 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-10 14:14:16 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [49.36.116.15]
+250-SIZE 35882577
+250-8BITMIME
+250-STARTTLS
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-10 14:14:16 [1] CLIENT -> SERVER: STARTTLS
+2026-06-10 14:14:17 [2] SERVER -> CLIENT: 220 2.0.0 Ready to start TLS
+2026-06-10 14:14:17 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-10 14:14:18 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [49.36.116.15]
+250-SIZE 35882577
+250-8BITMIME
+250-AUTH LOGIN PLAIN XOAUTH2 PLAIN-CLIENTTOKEN OAUTHBEARER XOAUTH
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-10 14:14:18 [1] CLIENT -> SERVER: AUTH LOGIN
+2026-06-10 14:14:18 [2] SERVER -> CLIENT: 334 VXNlcm5hbWU6
+2026-06-10 14:14:18 [1] CLIENT -> SERVER: [credentials hidden]2026-06-10 14:14:18 [2] SERVER -> CLIENT: 334 UGFzc3dvcmQ6
+2026-06-10 14:14:18 [1] CLIENT -> SERVER: [credentials hidden]2026-06-10 14:14:19 [2] SERVER -> CLIENT: 235 2.7.0 Accepted
+2026-06-10 14:14:19 [1] CLIENT -> SERVER: MAIL FROM:<ssm07.tdec@gmail.com>
+2026-06-10 14:14:19 [2] SERVER -> CLIENT: 250 2.1.0 OK 98e67ed59e1d1-376245bb9f0sm3605751a91.9 - gsmtp
+2026-06-10 14:14:19 [1] CLIENT -> SERVER: RCPT TO:<smitmandaliya24@gmail.com>
+2026-06-10 14:14:19 [2] SERVER -> CLIENT: 250 2.1.5 OK 98e67ed59e1d1-376245bb9f0sm3605751a91.9 - gsmtp
+2026-06-10 14:14:19 [1] CLIENT -> SERVER: DATA
+2026-06-10 14:14:20 [2] SERVER -> CLIENT: 354 Go ahead 98e67ed59e1d1-376245bb9f0sm3605751a91.9 - gsmtp
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: Date: Wed, 10 Jun 2026 14:14:15 +0200
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: To: smitmandaliya24@gmail.com
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: From: ShalaHub Admin <ssm07.tdec@gmail.com>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: Reply-To: ShalaHub Support <ssm07.tdec@gmail.com>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: Subject: Receipt: Extra Capacity Purchase - ShalaHub
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: Message-ID: <dqoXs42gvILhHjgpDKTyHBHn9aFEmD3FOP4Ep8nkuo@localhost>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: X-Mailer: PHPMailer 7.1.1 (https://github.com/PHPMailer/PHPMailer)
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: MIME-Version: 1.0
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: Content-Type: multipart/alternative;
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:  boundary="b1=_dqoXs42gvILhHjgpDKTyHBHn9aFEmD3FOP4Ep8nkuo"
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: --b1=_dqoXs42gvILhHjgpDKTyHBHn9aFEmD3FOP4Ep8nkuo
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: Content-Type: text/plain; charset=us-ascii
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:             
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                     ShalaHub
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                     Add-on Receipt
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 Hello J V International School,
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 Thank you for purchasing extra capacity for your ShalaHub subscription.
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                     Invoice Number: INV-EXT-6A295517BBE22
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                     Extra Students: +10
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                     Extra Teachers: +5
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                     Amount Paid: Rs. 2,000.00
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 Your new limits are now active.
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 This is an automated message from ShalaHub. Please do not reply to this email.
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:             
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: --b1=_dqoXs42gvILhHjgpDKTyHBHn9aFEmD3FOP4Ep8nkuo
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: Content-Type: text/html; charset=us-ascii
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:             <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;'>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 <div style='text-align: center; margin-bottom: 20px;'>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                     <h1 style='color: #2563eb; margin: 0;'>ShalaHub</h1>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                     <p style='color: #6b7280; margin: 5px 0 0 0;'>Add-on Receipt</p>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 </div>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 <h2 style='color: #1f2937;'>Hello J V International School,</h2>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 <p style='color: #4b5563; line-height: 1.6;'>Thank you for purchasing extra capacity for your ShalaHub subscription.</p>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 <div style='background: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #e2e8f0;'>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                     <p style='margin: 0 0 10px 0; font-size: 15px;'><b>Invoice Number:</b> INV-EXT-6A295517BBE22</p>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                     <p style='margin: 0 0 10px 0; font-size: 15px;'><b>Extra Students:</b> +10</p>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                     <p style='margin: 0 0 10px 0; font-size: 15px;'><b>Extra Teachers:</b> +5</p>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                     <p style='margin: 0; font-size: 15px;'><b>Amount Paid:</b> Rs. 2,000.00</p>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 </div>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 <p style='color: #4b5563;'>Your new limits are now active.</p>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 <hr style='border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;'>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:                 <p style='color: #9ca3af; font-size: 12px; text-align: center;'>This is an automated message from ShalaHub. Please do not reply to this email.</p>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER:             </div>
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: --b1=_dqoXs42gvILhHjgpDKTyHBHn9aFEmD3FOP4Ep8nkuo--
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: 
+2026-06-10 14:14:20 [1] CLIENT -> SERVER: .
+2026-06-10 14:14:21 [2] SERVER -> CLIENT: 250 2.0.0 OK  1781093670 98e67ed59e1d1-376245bb9f0sm3605751a91.9 - gsmtp
+2026-06-10 14:14:21 [1] CLIENT -> SERVER: QUIT
+2026-06-10 14:14:21 [2] SERVER -> CLIENT: 221 2.0.0 closing connection 98e67ed59e1d1-376245bb9f0sm3605751a91.9 - gsmtp

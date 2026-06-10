@@ -47,8 +47,20 @@ $reason = $_GET['reason'] ?? 'expired';
             </div>
         <?php endif; ?>
 
+        <?php
+            $login_url = "/shalahub/school-admin/login.php"; // Default fallback
+            if (isset($_SESSION['teacher_id'])) {
+                $login_url = "/shalahub/teacher/login.php";
+            } elseif (isset($_SESSION['student_id'])) {
+                $login_url = "/shalahub/student/login.php";
+            } elseif (isset($_SESSION['office_executive_id'])) {
+                $login_url = "/shalahub/office-executive/login.php";
+            } elseif (isset($_SESSION['school_admin_id'])) {
+                $login_url = "/shalahub/school-admin/login.php";
+            }
+        ?>
         <div class="border-t border-gray-100 pt-6 mt-2">
-            <a href="/shalahub/login.php" class="text-gray-500 hover:text-gray-900 font-medium text-sm transition-colors">
+            <a href="<?php echo $login_url; ?>" class="text-gray-500 hover:text-gray-900 font-medium text-sm transition-colors">
                 <i class="fa-solid fa-arrow-left mr-1"></i> Return to Login
             </a>
         </div>
