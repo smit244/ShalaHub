@@ -106,6 +106,33 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Exam Timetable</span>
         </a>
 
+        <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">HR & Payroll</p>
+
+        <a href="<?php echo $basePath; ?>hr-payroll/staff-attendance.php" class="nav-item <?php echo ($currentPage == 'staff-attendance') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-clipboard-user"></i>
+            <span>Staff Attendance</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>hr-payroll/leave-requests.php" class="nav-item <?php echo ($currentPage == 'leave-requests') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-person-walking-arrow-right"></i>
+            <span>Leave Requests</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>hr-payroll/payroll-setup.php" class="nav-item <?php echo ($currentPage == 'payroll-setup') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-money-check-dollar"></i>
+            <span>Payroll Setup</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>hr-payroll/generate-salary.php" class="nav-item <?php echo ($currentPage == 'generate-salary') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-file-invoice-dollar"></i>
+            <span>Generate Salary</span>
+        </a>
+        
+        <a href="<?php echo $basePath; ?>hr-payroll/salary-history.php" class="nav-item <?php echo ($currentPage == 'salary-history') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-clock-rotate-left"></i>
+            <span>Salary History</span>
+        </a>
+
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Administration</p>
 
         <a href="<?php echo $basePath; ?>office-executives/index.php" class="nav-item <?php echo ($currentPage == 'office-executives') ? 'active' : ''; ?>">

@@ -111,6 +111,23 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Notifications</span>
         </a>
 
+        <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">My HR</p>
+
+        <a href="<?php echo $basePath; ?>my-hr/attendance.php" class="nav-item <?php echo ($currentPage == 'my-attendance') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-clipboard-user"></i>
+            <span>My Attendance</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>my-hr/leaves.php" class="nav-item <?php echo ($currentPage == 'my-leaves') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-person-walking-arrow-right"></i>
+            <span>My Leaves</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>my-hr/payslips.php" class="nav-item <?php echo ($currentPage == 'payslips') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-file-invoice-dollar"></i>
+            <span>My Payslips</span>
+        </a>
+
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Personal</p>
 
         <a href="<?php echo $basePath; ?>my-profile/index.php" class="nav-item <?php echo ($currentPage == 'my-profile') ? 'active' : ''; ?>">
