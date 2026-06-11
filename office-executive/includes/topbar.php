@@ -10,7 +10,7 @@ $adminName = $_SESSION['office_executive_name'] ?? 'Executive';
         
         <div class="flex items-center flex-1">
             <!-- Mobile toggle -->
-            <button class="md:hidden text-gray-400 hover:text-gray-700 focus:outline-none mr-3">
+            <button type="button" class="md:hidden text-gray-400 hover:text-gray-700 focus:outline-none mr-3" onclick="toggleSidebar()">
                 <i class="fa-solid fa-bars text-lg"></i>
             </button>
 

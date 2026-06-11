@@ -110,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $contentHtml = "<div class=\"info-box\"><p>We have successfully received your fee payment.</p></div>";
                     $contentHtml .= "<p style='font-size: 15px; color: #4b5563;'>Below are your receipt details:</p>";
                     
-                    $contentHtml .= "<table style='width: 100%; border-collapse: collapse; margin-top: 20px;'>
+                    $contentHtml .= "<div class="overflow-x-auto">`r`n<table style='width: 100%; border-collapse: collapse; margin-top: 20px;'>
                                 <tr>
                                     <td style='padding: 10px; border-bottom: 1px solid #e5e7eb; color: #6b7280; font-weight: bold;'>Receipt No:</td>
                                     <td style='padding: 10px; border-bottom: 1px solid #e5e7eb; color: #111827; text-align: right;'>{$receipt_no}</td>
@@ -127,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <td style='padding: 10px; border-bottom: 1px solid #e5e7eb; color: #6b7280; font-weight: bold;'>Payment Method:</td>
                                     <td style='padding: 10px; border-bottom: 1px solid #e5e7eb; color: #111827; text-align: right;'>{$payment_mode}</td>
                                 </tr>
-                            </table>";
+                            </table>`r`n</div>";
                     $contentHtml .= "<p style='margin-top: 30px; font-size: 14px; color: #6b7280; text-align: center;'>Thank you for your payment.</p>";
                     
                     $email_body = EmailTemplate::getTemplate($student_name, $contentHtml);
@@ -183,3 +183,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit();
 }
 ?>
+

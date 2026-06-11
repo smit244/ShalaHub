@@ -74,7 +74,7 @@ $templateNames = [
         </div>
     <?php else: ?>
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <table class="min-w-full divide-y divide-gray-200">
+            <div class="overflow-x-auto">`r`n<table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
                         <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Template Name</th>
@@ -114,9 +114,10 @@ $templateNames = [
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table>`r`n</div>
         </div>
     <?php endif; ?>
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+

@@ -152,7 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
     <?php endif; ?>
 
-    <form method="POST" action="" enctype="multipart/form-data" class="grid grid-cols-1 xl:grid-cols-3 gap-6 fade-up fade-up-1">
+    <form method="POST" action="" enctype="multipart/form-data" class="grid grid-cols-1 xl: grid-cols-1 md:grid-cols-3  gap-6 fade-up fade-up-1">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
         <div class="xl:col-span-2 space-y-6">
             <div class="panel p-6">
@@ -163,7 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <input type="text" name="title" value="<?php echo htmlspecialchars($assignment['title']); ?>" required class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all">
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="grid grid-cols-1 md: grid-cols-1 md:grid-cols-2  gap-5">
                         <div>
                             <label class="block text-sm font-bold text-gray-700 mb-2">Subject <span class="text-rose-500">*</span></label>
                             <select name="subject_id" required class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
@@ -224,7 +224,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </select>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid  grid-cols-1 md:grid-cols-2  gap-4">
                         <div>
                             <label class="block text-sm font-bold text-gray-700 mb-2">Total Marks</label>
                             <input type="number" name="total_marks" value="<?php echo htmlspecialchars($assignment['total_marks']); ?>" min="0" class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
@@ -260,3 +260,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+

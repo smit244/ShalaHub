@@ -20,15 +20,14 @@
         });
     });
 
-    // Mobile sidebar toggle (if implemented)
-    const mobileToggle = document.querySelector('header button.md\\:hidden');
-    const sidebar = document.querySelector('aside');
-    if(mobileToggle && sidebar) {
-        mobileToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('hidden');
-            sidebar.classList.toggle('absolute');
-            sidebar.classList.toggle('z-50');
-        });
+    function toggleSidebar() {
+        const sidebar = document.getElementById('mobile-sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        
+        if (sidebar && overlay) {
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
     }
 </script>
 </body>

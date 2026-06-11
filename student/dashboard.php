@@ -62,7 +62,7 @@ if ($conn) {
     </div>
 
     <!-- Top KPI Row -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg: grid-cols-1 md:grid-cols-4  gap-6 mb-8">
         
         <!-- Attendance -->
         <div class="glass-card rounded-2xl p-6 flex items-center">
@@ -111,7 +111,7 @@ if ($conn) {
     </div>
 
     <!-- Content Sections -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg: grid-cols-1 md:grid-cols-3  gap-6">
         
         <!-- Attendance Chart Area -->
         <div class="glass-card rounded-2xl lg:col-span-2 overflow-hidden">
@@ -154,7 +154,7 @@ if ($conn) {
                 <div class="px-5 py-4 border-b border-gray-100">
                     <h3 class="text-base font-semibold text-gray-800">Quick Links</h3>
                 </div>
-                <div class="p-2 grid grid-cols-2 gap-2">
+                <div class="p-2 grid  grid-cols-1 md:grid-cols-2  gap-2">
                     <a href="study-materials/index.php" class="p-3 text-center rounded-lg hover:bg-gray-50 transition-colors">
                         <i class="fa-solid fa-download text-blue-500 text-xl mb-2"></i>
                         <p class="text-xs font-medium text-gray-700">Study Material</p>
@@ -220,3 +220,4 @@ new Chart(ctx, {
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
+

@@ -205,7 +205,7 @@ if ($conn && $school_id) {
     </div>
     <?php endif; ?>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 fade-up fade-up-1">
+    <div class="grid grid-cols-1 lg: grid-cols-1 md:grid-cols-3  gap-6 fade-up fade-up-1">
         
         <!-- Composer Form -->
         <div class="lg:col-span-2">
@@ -218,7 +218,7 @@ if ($conn && $school_id) {
                     <!-- Target Selection -->
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Message Type</label>
-                        <div class="grid grid-cols-2 gap-4">
+                        <div class="grid  grid-cols-1 md:grid-cols-2  gap-4">
                             <label class="cursor-pointer">
                                 <input type="radio" name="target" value="class" class="peer sr-only" onchange="toggleStudentSelect(false)" checked>
                                 <div class="p-4 rounded-xl border border-gray-200 bg-white peer-checked:border-indigo-500 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 hover:bg-gray-50 transition-all flex flex-col items-center justify-center text-center">
@@ -325,4 +325,5 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+
 

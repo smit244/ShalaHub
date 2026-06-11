@@ -48,7 +48,7 @@ if ($conn) {
                 <p>You haven't submitted any homework yet.</p>
             </div>
         <?php else: ?>
-            <table class="w-full text-left text-sm whitespace-nowrap">
+            <div class="overflow-x-auto">`r`n<table class="w-full text-left text-sm whitespace-nowrap">
                 <thead class="bg-gray-50 text-gray-600 border-b border-gray-100">
                     <tr>
                         <th class="px-6 py-4 font-semibold">Subject & Title</th>
@@ -98,9 +98,10 @@ if ($conn) {
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table>`r`n</div>
         <?php endif; ?>
     </div>
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+

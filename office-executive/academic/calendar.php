@@ -90,7 +90,7 @@ if ($conn) {
             </div>
         <?php endif; ?>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg: grid-cols-1 md:grid-cols-3  gap-6">
             
             <!-- Left: Add New Entry Form -->
             <div class="space-y-6">
@@ -111,7 +111,7 @@ if ($conn) {
                                 <option value="Event">Event</option>
                             </select>
                         </div>
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="grid  grid-cols-1 md:grid-cols-2  gap-3">
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">Start Date *</label>
                                 <input type="date" name="start_date" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm">
@@ -196,3 +196,4 @@ if ($conn) {
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+

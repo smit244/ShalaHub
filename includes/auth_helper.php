@@ -92,22 +92,33 @@ function check_auto_login($role) {
                 break;
                 
             case 'teacher':
-                $_SESSION['teacher_id'] = $user['id'];
+                $teacherQuery = "SELECT id FROM teachers WHERE email = (SELECT email FROM users WHERE id = :uid) LIMIT 1";
+                $teacherStmt = $conn->prepare($teacherQuery);
+                $teacherStmt->bindParam(':uid', $user['id']);
+                $teacherStmt->execute();
+                $teacherProfile = $teacherStmt->fetch(PDO::FETCH_ASSOC);
+                
+                $_SESSION['user_id'] = $user['id'];
+                $_SESSION['teacher_id'] = $teacherProfile ? $teacherProfile['id'] : $user['id'];
                 $_SESSION['teacher_name'] = $user['name'];
                 break;
                 
             case 'school_admin':
                 $_SESSION['school_admin_id'] = $user['id'];
-                $_SESSION['admin_name'] = $user['name'];
+                $_SESSION['school_admin_name'] = $user['name'];
                 break;
                 
             case 'office_executive':
+                $_SESSION['user_id'] = $user['id'];
                 $_SESSION['office_executive_id'] = $user['id'];
-                $_SESSION['executive_name'] = $user['name'];
+                $_SESSION['office_executive_name'] = $user['name'];
                 break;
                 
             case 'super_admin':
+                $_SESSION['user_id'] = $user['id'];
+                $_SESSION['admin_id'] = $user['id'];
                 $_SESSION['super_admin_id'] = $user['id'];
+                $_SESSION['admin_name'] = $user['name'];
                 $_SESSION['super_admin_name'] = $user['name'];
                 break;
         }

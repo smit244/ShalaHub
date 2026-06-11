@@ -4,7 +4,10 @@ $basePath = '/shalahub/student/';
 $studentName = $_SESSION['student_name'] ?? 'Student';
 $schoolName = $_SESSION['school_name'] ?? 'School';
 ?>
-<aside class="w-[250px] dark-sidebar flex flex-col z-20 hidden md:flex h-full">
+<!-- Mobile Overlay -->
+<div id="sidebar-overlay" class="fixed inset-0 bg-gray-900/50 z-30 hidden md:hidden" onclick="toggleSidebar()"></div>
+
+<aside id="mobile-sidebar" class="w-[250px] dark-sidebar flex flex-col z-40 fixed inset-y-0 left-0 transform -translate-x-full transition-transform duration-300 md:relative md:translate-x-0 h-full">
     <div class="h-16 flex items-center px-5 border-b border-white/[0.06]">
         <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center text-white mr-3">
             <i class="fa-solid fa-graduation-cap text-xs"></i>

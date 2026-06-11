@@ -214,7 +214,7 @@ $present_pct = ($total > 0) ? round(($present / $total) * 100, 1) : 0;
                     <h3 class="font-bold text-gray-900 flex items-center"><i class="fa-solid fa-list-ul text-indigo-500 mr-2"></i> Text-Wise Attendance</h3>
                 </div>
                 <div class="overflow-y-auto flex-1 p-0" style="max-height: 400px;">
-                    <table class="w-full text-left border-collapse">
+                    <div class="overflow-x-auto">`r`n<table class="w-full text-left border-collapse">
                         <thead class="sticky top-0 bg-white">
                             <tr class="border-b border-gray-100 text-[11px] uppercase tracking-wider text-gray-400 font-bold">
                                 <th class="p-4 pl-6">Date</th>
@@ -249,7 +249,7 @@ $present_pct = ($total > 0) ? round(($present / $total) * 100, 1) : 0;
                                 <?php endforeach; ?>
                             <?php endif; ?>
                         </tbody>
-                    </table>
+                    </table>`r`n</div>
                 </div>
             </div>
         </div>
@@ -258,3 +258,4 @@ $present_pct = ($total > 0) ? round(($present / $total) * 100, 1) : 0;
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+

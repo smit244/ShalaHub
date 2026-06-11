@@ -149,7 +149,7 @@ foreach ($chapters as $chapter) {
                 <span class="text-2xl font-extrabold"><?php echo $completion_percentage; ?>%</span>
             </div>
         </div>
-        <div class="w-full md:w-1/3 grid grid-cols-2 gap-4">
+        <div class="w-full md:w-1/3 grid  grid-cols-1 md:grid-cols-2  gap-4">
             <div class="bg-white/10 rounded-xl p-3 border border-white/20 text-center">
                 <p class="text-xs uppercase tracking-wider font-semibold text-indigo-100">Completed</p>
                 <p class="text-xl font-bold mt-1"><?php echo $completed_chapters_count; ?> <span class="text-sm font-normal text-indigo-200">/ <?php echo $total_chapters_count; ?> Ch.</span></p>
@@ -161,7 +161,7 @@ foreach ($chapters as $chapter) {
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 fade-up fade-up-2">
+    <div class="grid grid-cols-1 lg: grid-cols-1 md:grid-cols-3  gap-6 fade-up fade-up-2">
         
         <!-- Main Content: Chapter & Topic List -->
         <div class="lg:col-span-2 space-y-6">
@@ -267,3 +267,4 @@ foreach ($chapters as $chapter) {
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+

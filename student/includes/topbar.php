@@ -5,7 +5,7 @@ $studentName = $_SESSION['student_name'] ?? 'Student';
 <div class="flex-1 flex flex-col h-screen overflow-hidden">
     <header class="h-14 bg-white border-b border-gray-100/80 flex items-center justify-between px-6 z-10 flex-shrink-0">
         <div class="flex items-center flex-1">
-            <button class="md:hidden text-gray-400 hover:text-gray-700 focus:outline-none mr-3">
+            <button type="button" class="md:hidden text-gray-400 hover:text-gray-700 focus:outline-none mr-3" onclick="toggleSidebar()">
                 <i class="fa-solid fa-bars text-lg"></i>
             </button>
             <h2 class="text-base font-semibold text-gray-800 hidden md:block">
