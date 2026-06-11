@@ -79,6 +79,7 @@ if ($conn) {
 
 
 <?php
+$base_url = '../';
 require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
@@ -199,3 +200,4 @@ require_once __DIR__ . '/../includes/topbar.php';
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+

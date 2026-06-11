@@ -80,7 +80,8 @@ class AuthController {
         if (isset($_SESSION['school_admin_id'])) {
             clear_remember_token($_SESSION['school_admin_id']);
         }
-        session_destroy();
+        unset($_SESSION['school_admin_id']);
+        unset($_SESSION['school_admin_name']);
         header("Location: ../login.php");
         exit;
     }

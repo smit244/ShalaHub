@@ -111,26 +111,16 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Exam Timetable</span>
         </a>
 
-        <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">HR & Payroll</p>
-
-        <a href="<?php echo $basePath; ?>hr-payroll/staff-attendance.php" class="nav-item <?php echo ($currentPage == 'staff-attendance') ? 'active' : ''; ?>">
-            <i class="nav-icon fa-solid fa-clipboard-user"></i>
-            <span>Staff Attendance</span>
-        </a>
-
-        <a href="<?php echo $basePath; ?>hr-payroll/leave-requests.php" class="nav-item <?php echo ($currentPage == 'leave-requests') ? 'active' : ''; ?>">
-            <i class="nav-icon fa-solid fa-person-walking-arrow-right"></i>
-            <span>Leave Requests</span>
-        </a>
+        <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Payroll</p>
 
         <a href="<?php echo $basePath; ?>hr-payroll/payroll-setup.php" class="nav-item <?php echo ($currentPage == 'payroll-setup') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-money-check-dollar"></i>
-            <span>Payroll Setup</span>
+            <span>Add Salary</span>
         </a>
 
         <a href="<?php echo $basePath; ?>hr-payroll/generate-salary.php" class="nav-item <?php echo ($currentPage == 'generate-salary') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-file-invoice-dollar"></i>
-            <span>Generate Salary</span>
+            <span>Pay Salary</span>
         </a>
         
         <a href="<?php echo $basePath; ?>hr-payroll/salary-history.php" class="nav-item <?php echo ($currentPage == 'salary-history') ? 'active' : ''; ?>">
@@ -175,10 +165,9 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Settings</span>
         </a>
 
-        <a href="javascript:void(0)" class="nav-item relative opacity-60 cursor-not-allowed" title="Coming Soon">
+        <a href="<?php echo $basePath; ?>document-templates/index.php" class="nav-item <?php echo ($currentPage == 'document-templates') ? 'active' : ''; ?>">
             <i class="nav-icon fa-solid fa-file-invoice"></i>
             <span>Document Templates</span>
-            <span class="absolute right-2 top-1/2 -translate-y-1/2 bg-yellow-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded uppercase">Soon</span>
         </a>
     </nav>
 

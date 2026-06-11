@@ -57,17 +57,67 @@ $allowed_templates = [
     'leaving_cert' => [
         'name' => 'Leaving Certificate',
         'type' => 'student',
-        'shortcodes' => ['[school_name]', '[school_address]', '[student_name]', '[admission_no]', '[dob]', '[class]', '[roll_no]', '[conduct]', '[date]']
+        'shortcodes' => ['[school_name]', '[school_address]', '[student_name]', '[admission_no]', '[dob]', '[class]', '[roll_no]', '[conduct]', '[date]', '[qr_code]', '[student_photo]']
     ],
     'fee_receipt' => [
         'name' => 'Fee Receipt',
         'type' => 'receipt',
-        'shortcodes' => ['[school_name]', '[school_address]', '[school_phone]', '[school_email]', '[school_code]', '[receipt_no]', '[student_name]', '[class]', '[roll_no]', '[amount]', '[total_amount]', '[amount_words]', '[exam_fee]', '[transport_fee]', '[payment_date]', '[payment_method]']
+        'shortcodes' => ['[school_name]', '[school_address]', '[school_phone]', '[school_email]', '[school_code]', '[receipt_no]', '[student_name]', '[class]', '[roll_no]', '[amount]', '[total_amount]', '[amount_words]', '[exam_fee]', '[transport_fee]', '[payment_date]', '[payment_method]', '[qr_code]']
     ],
     'report_card' => [
         'name' => 'Report Card',
         'type' => 'exam',
-        'shortcodes' => ['[school_name]', '[student_name]', '[class]', '[roll_no]', '[exam_name]', '[marks_table]', '[total_max]', '[total_obtained]', '[percentage]', '[result]', '[date]']
+        'shortcodes' => ['[school_name]', '[student_name]', '[class]', '[roll_no]', '[exam_name]', '[marks_table]', '[total_max]', '[total_obtained]', '[percentage]', '[result]', '[date]', '[qr_code]', '[student_photo]']
+    ],
+    'bonafide_cert' => [
+        'name' => 'Bonafide Certificate',
+        'type' => 'student',
+        'shortcodes' => ['[school_name]', '[school_address]', '[student_name]', '[father_name]', '[admission_no]', '[dob]', '[class]', '[roll_no]', '[date]', '[qr_code]', '[student_photo]']
+    ],
+    'character_cert' => [
+        'name' => 'Character Certificate',
+        'type' => 'student',
+        'shortcodes' => ['[school_name]', '[school_address]', '[student_name]', '[father_name]', '[admission_no]', '[dob]', '[class]', '[roll_no]', '[date]', '[qr_code]', '[student_photo]']
+    ],
+    'conduct_cert' => [
+        'name' => 'Conduct Certificate',
+        'type' => 'student',
+        'shortcodes' => ['[school_name]', '[school_address]', '[student_name]', '[father_name]', '[admission_no]', '[dob]', '[class]', '[roll_no]', '[date]', '[qr_code]', '[student_photo]']
+    ],
+    'study_cert' => [
+        'name' => 'Study Certificate',
+        'type' => 'student',
+        'shortcodes' => ['[school_name]', '[school_address]', '[student_name]', '[father_name]', '[admission_no]', '[dob]', '[class]', '[roll_no]', '[date]', '[qr_code]', '[student_photo]']
+    ],
+    'scholarship_cert' => [
+        'name' => 'Scholarship Certificate',
+        'type' => 'student',
+        'shortcodes' => ['[school_name]', '[school_address]', '[student_name]', '[father_name]', '[admission_no]', '[dob]', '[class]', '[roll_no]', '[date]', '[qr_code]', '[student_photo]']
+    ],
+    'participation_cert' => [
+        'name' => 'Participation Certificate',
+        'type' => 'student',
+        'shortcodes' => ['[school_name]', '[school_address]', '[student_name]', '[father_name]', '[admission_no]', '[dob]', '[class]', '[roll_no]', '[event_name]', '[date]', '[qr_code]', '[student_photo]']
+    ],
+    'excellence_cert' => [
+        'name' => 'Excellence Certificate',
+        'type' => 'student',
+        'shortcodes' => ['[school_name]', '[school_address]', '[student_name]', '[father_name]', '[admission_no]', '[dob]', '[class]', '[roll_no]', '[achievement]', '[date]', '[qr_code]', '[student_photo]']
+    ],
+    'attendance_cert' => [
+        'name' => 'Attendance Certificate',
+        'type' => 'student',
+        'shortcodes' => ['[school_name]', '[school_address]', '[student_name]', '[father_name]', '[admission_no]', '[dob]', '[class]', '[roll_no]', '[attendance_percentage]', '[date]', '[qr_code]', '[student_photo]']
+    ],
+    'id_card' => [
+        'name' => 'ID Card',
+        'type' => 'student',
+        'shortcodes' => ['[school_name]', '[school_address]', '[school_phone]', '[student_name]', '[father_name]', '[admission_no]', '[dob]', '[class]', '[section]', '[roll_no]', '[blood_group]', '[phone]', '[address]', '[qr_code]', '[student_photo]']
+    ],
+    'payslip' => [
+        'name' => 'Payslip',
+        'type' => 'staff',
+        'shortcodes' => ['[school_name]', '[school_address]', '[employee_name]', '[employee_id]', '[role]', '[month]', '[year]', '[basic_salary]', '[deductions]', '[net_salary]', '[date]', '[qr_code]']
     ]
 ];
 

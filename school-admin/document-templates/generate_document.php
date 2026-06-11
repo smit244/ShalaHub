@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . '/../../includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 $schoolId = $_SESSION['school_id'] ?? 0;
@@ -63,6 +64,16 @@ if (!is_array($elements)) {
     $elements = [];
 }
 
+// Generate Verification QR Code
+$verifyString = "document-" . $templateId . "-" . $studentId;
+$verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=document&template_id=" . $templateId . "&student_id=" . $studentId . "&hash=" . $verifyHash;
+$qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($verifyUrl);
+$qrCodeImg = "<img src='" . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . "' alt='Verify QR Code' style='width: 5em; height: 5em; mix-blend-mode: multiply;'>";
+
+$photoPath = !empty($student['doc_passport']) ? "/shalahub/" . htmlspecialchars($student['doc_passport']) : "/shalahub/assets/images/default-avatar.png";
+$photoImg = "<img src='" . $photoPath . "' alt='Student Photo' style='width: 5em; height: 5em; object-fit: cover; border-radius: 4px;'>";
+
 // Placeholders Map
 $placeholders = [
     '{{SCHOOL_NAME}}' => htmlspecialchars($school['school_name'] ?? ''),
@@ -77,6 +88,8 @@ $placeholders = [
     '{{DOB}}' => htmlspecialchars(date('d M Y', strtotime($student['dob'] ?? 'now'))),
     '{{CURRENT_DATE}}' => date('d M Y'),
     '{{ACADEMIC_YEAR}}' => date('Y') . '-' . (date('Y') + 1),
+    '{{VERIFY_QR}}' => $qrCodeImg,
+    '{{STUDENT_PHOTO}}' => $photoImg,
 ];
 
 ?>

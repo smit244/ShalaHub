@@ -13,6 +13,8 @@ $database = new Database();
 $conn = $database->getConnection();
 $school_id = $_SESSION['school_id'] ?? 0;
 
+require_once __DIR__ . '/../../includes/security.php';
+
 $receipt = null;
 
 if ($conn && !empty($receipt_no)) {
@@ -27,10 +29,19 @@ if ($conn && !empty($receipt_no)) {
         $receipt = $stmt->fetch(PDO::FETCH_ASSOC);
         
         if ($receipt) {
+            // Generate QR Code
             $verifyString = "feeslip-" . $receipt['id'];
             $verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
             $verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=feeslip&receipt_id=" . $receipt['id'] . "&hash=" . $verifyHash;
-            $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" . urlencode($verifyUrl);
+            $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urlencode($verifyUrl);
+            $qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . '" alt="Verify QR Code" style="width: 80px; height: 80px; mix-blend-mode: multiply;">';
+
+            // Replace Shortcodes
+            $replacements = [
+                '[payment_date]' => date('d M, Y', strtotime($receipt['payment_date'])),
+                '[payment_method]' => htmlspecialchars($receipt['payment_mode']),
+                '[qr_code]' => $qrCodeHtml
+            ];
         }
     } catch (PDOException $e) {
         $error = "Error fetching receipt: " . $e->getMessage();
@@ -65,7 +76,7 @@ if ($conn && !empty($receipt_no)) {
                         <p class="text-sm text-gray-500 mt-1">Fee Payment Receipt</p>
                     </div>
                     <div class="w-24 text-center">
-                        <img src="<?php echo $qrCodeUrl; ?>" alt="Verify QR" class="w-20 h-20 border border-gray-200 rounded p-1 mx-auto">
+                        <?php echo $replacements['[qr_code]']; ?>
                         <p class="text-[8px] text-gray-400 mt-1 tracking-wider uppercase">Scan to Verify</p>
                     </div>
                 </div>
@@ -78,7 +89,7 @@ if ($conn && !empty($receipt_no)) {
                     </div>
                     <div class="text-right">
                         <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Payment Date</p>
-                        <p class="text-base font-semibold text-gray-900"><?php echo date('d M, Y', strtotime($receipt['payment_date'])); ?></p>
+                        <p class="text-base font-semibold text-gray-900"><?php echo $replacements['[payment_date]']; ?></p>
                     </div>
                     <div>
                         <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Student Name</p>
@@ -94,7 +105,7 @@ if ($conn && !empty($receipt_no)) {
                     </div>
                     <div class="text-right">
                         <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Payment Method</p>
-                        <p class="text-base font-semibold text-gray-900"><?php echo htmlspecialchars($receipt['payment_mode']); ?></p>
+                        <p class="text-base font-semibold text-gray-900"><?php echo $replacements['[payment_method]']; ?></p>
                     </div>
                 </div>
 

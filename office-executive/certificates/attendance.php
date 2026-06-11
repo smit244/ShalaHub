@@ -60,6 +60,13 @@ if ($conn) {
 if (!$student || !$school) {
     die("Student or School not found.");
 }
+
+// Generate QR Code
+$verifyString = "attendance-" . $student_id;
+$verifyHash = hash_hmac("sha256", $verifyString, APP_SECRET);
+$verifyUrl = "http://" . $_SERVER["HTTP_HOST"] . "/shalahub/verify.php?type=attendance&student_id=" . $student_id . "&hash=" . $verifyHash;
+$qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urlencode($verifyUrl);
+$qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, "UTF-8") . '" alt="Verify QR Code" style="width: 80px; height: 80px; mix-blend-mode: multiply;">';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -165,6 +172,12 @@ if (!$student || !$school) {
             </div>
         </div>
 
+    
+        <!-- QR Code -->
+        <div class="absolute bottom-12 left-12 flex flex-col items-center">
+            <?php echo $qrCodeHtml ?? ""; ?>
+            <span class="text-[8px] mt-1 text-gray-500 font-sans">Scan to Verify</span>
+        </div>
     </div>
 </body>
 </html>

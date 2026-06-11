@@ -173,6 +173,15 @@ if ($student_id && $report_data) {
             }
             $marks_html .= '</tbody></table>';
 
+            $photoPath = !empty($report_data['student']['doc_passport']) ? "/shalahub/" . htmlspecialchars($report_data['student']['doc_passport']) : "/shalahub/assets/images/default-avatar.png";
+            $photoHtml = '<img src="' . $photoPath . '" alt="Student Photo" style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;">';
+
+            $verifyString = "marksheet-" . $student_id . "-" . $selected_exam;
+            $verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
+            $verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=marksheet&student_id=" . $student_id . "&exam_id=" . $selected_exam . "&hash=" . $verifyHash;
+            $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($verifyUrl);
+            $qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . '" alt="Verify QR Code" style="width: 100px; height: 100px; mix-blend-mode: multiply;">';
+
             $replacements = [
                 '[school_name]' => htmlspecialchars($school_name),
                 '[student_name]' => htmlspecialchars($report_data['student']['first_name'] . ' ' . $report_data['student']['last_name']),
@@ -184,7 +193,9 @@ if ($student_id && $report_data) {
                 '[total_obtained]' => $report_data['total_obtained'],
                 '[percentage]' => $report_data['percentage'] . '%',
                 '[result]' => $report_data['result'],
-                '[date]' => date('d M, Y')
+                '[date]' => date('d M, Y'),
+                '[student_photo]' => $photoHtml,
+                '[qr_code]' => $qrCodeHtml
             ];
 
             $custom_html = str_replace(array_keys($replacements), array_values($replacements), $custom_html);

@@ -1,10 +1,11 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 $page = 'generate-salary';
-$pageTitle = 'Generate Salary - Shalahub';
-$topbarTitle = 'Generate Salary';
+$pageTitle = 'Pay Salary - Shalahub';
+$topbarTitle = 'Pay Salary';
 
 require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once __DIR__ . '/../../includes/helpers/send_payslip_email.php';
 
 $database = new Database();
 $conn = $database->getConnection();
@@ -46,7 +47,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate'])) {
             $stmt = $conn->prepare("INSERT INTO salary_payments (school_id, employee_user_id, month, year, basic_salary, allowances, deductions, bonus, pf_deduction, esic_deduction, tax_deduction, unpaid_leave_deduction, net_salary, payment_method, status, payment_date, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)");
             $stmt->execute([$school_id, $uid, $month, $year, $basic, $allowances, $deductions, $bonus, $pf, $esic, $tax, $unpaid_leave, $net_salary, $payment_method, $status, $admin_id]);
         }
-        $_SESSION['success'] = "Salary generated successfully.";
+        
+        // Fetch teacher email to send payslip
+        $t_stmt = $conn->prepare("SELECT name, email FROM users WHERE id = ?");
+        $t_stmt->execute([$uid]);
+        $teacher = $t_stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if ($teacher && !empty($teacher['email'])) {
+            $payslip_data = [
+                'month' => $month,
+                'year' => $year,
+                'basic_salary' => $basic,
+                'allowances' => $allowances,
+                'bonus' => $bonus,
+                'deductions' => $deductions,
+                'pf_deduction' => $pf,
+                'esic_deduction' => $esic,
+                'tax_deduction' => $tax,
+                'unpaid_leave_deduction' => $unpaid_leave,
+                'net_salary' => $net_salary,
+                'payment_method' => $payment_method
+            ];
+            sendPayslipEmail($teacher, $payslip_data, '/shalahub/teacher/');
+        }
+        
+        $_SESSION['success'] = "Salary generated and payslip emailed successfully.";
     } catch (PDOException $e) {
         $_SESSION['error'] = "Error generating salary.";
     }
@@ -83,24 +108,12 @@ if ($conn) {
                 $user['salary_status'] = 'not_generated';
             }
             
-            // Calculate absences
-            $att = $conn->prepare("SELECT COUNT(*) as absent_count FROM employee_attendance WHERE user_id = ? AND MONTH(attendance_date) = ? AND YEAR(attendance_date) = ? AND status = 'absent'");
-            $att->execute([$uid, $selected_month, $selected_year]);
-            $absent_days = $att->fetchColumn();
-            
-            // Calculate unpaid leave
-            $att_leave = $conn->prepare("SELECT COUNT(*) as unpaid_count FROM employee_attendance WHERE user_id = ? AND MONTH(attendance_date) = ? AND YEAR(attendance_date) = ? AND status = 'leave'");
-            $att_leave->execute([$uid, $selected_month, $selected_year]);
-            // For simplicity, treating all marked 'leave' without 'approved' paid request as unpaid. Here just using basic logic.
-            $leave_days = $att_leave->fetchColumn(); 
-            
-            $total_absences = $absent_days + $leave_days;
+            $total_absences = 0;
             $user['absent_days'] = $total_absences;
             
             // Basic calculations
             $basic = $user['basic_salary'] ?? 0;
-            $per_day = $basic > 0 ? ($basic / 30) : 0; // rough estimate
-            $user['suggested_unpaid'] = round($per_day * $total_absences, 2);
+            $user['suggested_unpaid'] = 0;
             
             // Suggest PF (12% of basic)
             $user['suggested_pf'] = !empty($user['pf_number']) ? round($basic * 0.12, 2) : 0;
@@ -124,6 +137,7 @@ $months = [
 
 
 <?php
+$base_url = '../';
 require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
@@ -132,7 +146,7 @@ require_once __DIR__ . '/../includes/topbar.php';
 <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center mb-6">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Generate Salary</h1>
+            <h1 class="text-2xl font-bold text-gray-900">Pay Salary</h1>
             <p class="text-sm text-gray-500 mt-1">Calculate and process monthly salaries for your staff.</p>
         </div>
     </div>
@@ -183,8 +197,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                     <div>
                         <h3 class="text-xl font-bold text-gray-900"><?php echo htmlspecialchars($member['name']); ?></h3>
                         <p class="text-sm text-gray-500 uppercase tracking-wider font-medium">
-                            <?php echo str_replace('_', ' ', $member['role']); ?> 
-                            | Absences: <span class="text-red-500 font-bold"><?php echo $member['absent_days']; ?> days</span>
+                            <?php echo str_replace('_', ' ', $member['role']); ?>
                         </p>
                     </div>
                 </div>
@@ -249,7 +262,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                         </select>
                     </div>
                     <button type="submit" class="w-full md:w-auto bg-blue-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-700 transition-colors shadow-sm text-sm">
-                        <i class="fa-solid fa-calculator mr-2"></i> <?php echo $member['salary_status'] === 'paid' ? 'Update Salary' : 'Generate Salary'; ?>
+                        <i class="fa-solid fa-calculator mr-2"></i> <?php echo $member['salary_status'] === 'paid' ? 'Update Salary' : 'Pay Salary'; ?>
                     </button>
                 </div>
             </form>
@@ -265,3 +278,4 @@ require_once __DIR__ . '/../includes/topbar.php';
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+

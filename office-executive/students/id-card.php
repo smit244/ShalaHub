@@ -45,6 +45,13 @@ if ($student_id && $conn) {
 
 $fullName = htmlspecialchars($student['first_name'] . ' ' . $student['last_name']);
 $initial = strtoupper(substr($student['first_name'], 0, 1));
+
+// Generate QR Code
+$verifyString = "idcard-" . $student_id;
+$verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=idcard&student_id=" . $student_id . "&hash=" . $verifyHash;
+$qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urlencode($verifyUrl);
+$qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . '" alt="QR" class="w-8 h-8 mx-auto mix-blend-multiply">';
 ?>
 
 <style>
@@ -137,9 +144,10 @@ $initial = strtoupper(substr($student['first_name'], 0, 1));
                 </div>
 
                 <!-- Footer / Barcode Area -->
-                <div class="bg-gray-50 border-t border-gray-100 py-2 text-center shrink-0">
-                    <div class="font-mono text-xs tracking-widest text-gray-600">
-                        *<?php echo htmlspecialchars($student['admission_no']); ?>*
+                <div class="bg-gray-50 border-t border-gray-100 py-2 text-center shrink-0 flex items-center justify-center gap-2">
+                    <?php echo $qrCodeHtml; ?>
+                    <div class="font-mono text-[10px] tracking-widest text-gray-500 text-left">
+                        SCAN TO<br>VERIFY
                     </div>
                 </div>
             </div>

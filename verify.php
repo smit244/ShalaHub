@@ -14,7 +14,7 @@ if ($type === 'marksheet') {
     $student_id = $_GET['student_id'] ?? 0;
     $exam_id = $_GET['exam_id'] ?? 0;
     $paramsString = "marksheet-$student_id-$exam_id";
-} elseif ($type === 'idcard' || $type === 'bonafide' || $type === 'character' || $type === 'leaving') {
+} elseif (in_array($type, ['idcard', 'bonafide', 'character', 'leaving', 'attendance', 'conduct', 'excellence', 'participation', 'scholarship', 'study'])) {
     $student_id = $_GET['student_id'] ?? 0;
     $paramsString = "$type-$student_id";
 } elseif ($type === 'certificate') {
@@ -70,7 +70,7 @@ if ($isValid) {
             $stmt->execute([':sid' => $student_id, ':eid' => $exam_id]);
             $documentData['marks'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
             
-        } elseif ($type === 'idcard' || $type === 'bonafide' || $type === 'character' || $type === 'leaving') {
+        } elseif (in_array($type, ['idcard', 'bonafide', 'character', 'leaving', 'attendance', 'conduct', 'excellence', 'participation', 'scholarship', 'study'])) {
             $stmt = $conn->prepare("
                 SELECT s.*, c.class_name, sec.section_name, sch.school_name, sch.logo
                 FROM students s
@@ -143,123 +143,183 @@ if ($isValid) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document Verification - ShalaHub</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            500: '#14b8a6',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
-        .success-pulse { animation: pulseGreen 2s infinite; }
-        @keyframes pulseGreen {
-            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
-            70% { box-shadow: 0 0 0 15px rgba(34, 197, 94, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        body { 
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .verified-badge {
+            background: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+        }
+        .invalid-badge {
+            background: #fff1f2;
+            color: #e11d48;
+            border: 1px solid #fecdd3;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.03;
+            pointer-events: none;
+            width: 80%;
+            height: auto;
+            z-index: 0;
+        }
+        .content-z {
+            position: relative;
+            z-index: 10;
         }
     </style>
 </head>
 <body class="flex items-center justify-center min-h-screen p-4">
 
-<div class="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden relative">
-    <!-- Header -->
-    <div class="bg-indigo-900 text-white p-5 text-center relative">
-        <h1 class="text-xl font-bold tracking-wide">ShalaHub Verification</h1>
-        <p class="text-xs text-indigo-200 mt-1 uppercase tracking-widest">Official Document System</p>
-    </div>
+<div class="w-full max-w-md bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 relative overflow-hidden">
+    
+    <?php if (!empty($documentData['logo'])): ?>
+        <img src="/shalahub/uploads/logos/<?php echo htmlspecialchars($documentData['logo']); ?>" alt="" class="watermark">
+    <?php else: ?>
+        <i class="fa-solid fa-award watermark text-[200px] text-slate-900"></i>
+    <?php endif; ?>
 
-    <div class="p-6">
+    <div class="p-8 content-z">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <?php if (!empty($documentData['logo'])): ?>
+                <img src="/shalahub/uploads/logos/<?php echo htmlspecialchars($documentData['logo']); ?>" alt="Logo" class="h-16 mx-auto mb-4">
+            <?php else: ?>
+                <div class="w-16 h-16 mx-auto mb-4 bg-slate-50 rounded-full flex items-center justify-center border border-slate-100">
+                    <i class="fa-solid fa-building-columns text-2xl text-slate-400"></i>
+                </div>
+            <?php endif; ?>
+            <h1 class="text-xl font-bold text-slate-800"><?php echo htmlspecialchars($documentData['school_name'] ?? 'ShalaHub Education'); ?></h1>
+            <p class="text-xs text-slate-400 uppercase tracking-widest font-semibold mt-1">Official Verification</p>
+        </div>
+
         <?php if ($isValid && $documentData): ?>
             
-            <div class="flex flex-col items-center mb-6">
-                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center text-green-500 text-4xl mb-4 success-pulse border-4 border-white shadow-lg">
+            <div class="flex flex-col items-center mb-8">
+                <div class="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-500 text-3xl mb-3 border border-emerald-100">
                     <i class="fa-solid fa-check"></i>
                 </div>
-                <h2 class="text-2xl font-black text-gray-800">VERIFIED</h2>
-                <p class="text-sm text-gray-500 font-medium">Authentic Document</p>
+                <h2 class="text-2xl font-serif font-bold text-emerald-600 italic">Verified Authentic</h2>
+                <div class="verified-badge px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mt-3 inline-flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Record Found
+                </div>
             </div>
 
-            <!-- Organization Details -->
-            <div class="text-center mb-6 pb-6 border-b border-gray-100">
-                <?php if (!empty($documentData['logo'])): ?>
-                    <img src="/shalahub/<?php echo htmlspecialchars($documentData['logo']); ?>" alt="Logo" class="h-12 mx-auto mb-2">
-                <?php endif; ?>
-                <h3 class="font-bold text-gray-800"><?php echo htmlspecialchars($documentData['school_name'] ?? 'ShalaHub School'); ?></h3>
-            </div>
-
-            <!-- Document Specific Details -->
-            <div class="space-y-4">
+            <div class="bg-slate-50 rounded-xl p-5 border border-slate-100 mb-6">
                 
                 <?php if ($type === 'idcard'): ?>
-                    <div><p class="text-xs text-gray-500">Document Type</p><p class="font-semibold text-gray-800">Student ID Card</p></div>
-                    <div><p class="text-xs text-gray-500">Student Name</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Admission No</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['admission_no']); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Class & Section</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['class_name'] . ' - ' . $documentData['section_name']); ?></p></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Document</span><span class="text-sm font-semibold text-slate-800">Student ID Card</span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Name</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?></span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Admission No</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['admission_no']); ?></span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Class</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['class_name'] . ' - ' . $documentData['section_name']); ?></span></div>
                     
-                <?php elseif (in_array($type, ['bonafide', 'character', 'leaving'])): ?>
-                    <div><p class="text-xs text-gray-500">Document Type</p><p class="font-semibold text-gray-800"><?php echo ucfirst($type); ?> Certificate Verification</p></div>
-                    <div><p class="text-xs text-gray-500">Student Name</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Admission No</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['admission_no']); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Current Status</p><p class="font-bold text-green-600 text-lg">Verified Institution Record</p></div>
-
+                <?php elseif (in_array($type, ['bonafide', 'character', 'leaving', 'attendance', 'conduct', 'excellence', 'participation', 'scholarship', 'study'])): ?>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Document</span><span class="text-sm font-semibold text-slate-800"><?php echo ucfirst($type); ?> Certificate</span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Name</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?></span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Admission No</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['admission_no']); ?></span></div>
+                    
                 <?php elseif ($type === 'certificate'): ?>
-                    <div><p class="text-xs text-gray-500">Document Type</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['certificate_type']); ?> Certificate</p></div>
-                    <div><p class="text-xs text-gray-500">Issued To</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Admission No</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['admission_no']); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Issue Date</p><p class="font-semibold text-gray-800"><?php echo date('d M Y', strtotime($documentData['issue_date'])); ?></p></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Document</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['certificate_type']); ?> Certificate</span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Issued To</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?></span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Admission No</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['admission_no']); ?></span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Issue Date</span><span class="text-sm font-semibold text-slate-800"><?php echo date('d M Y', strtotime($documentData['issue_date'])); ?></span></div>
                     
                 <?php elseif ($type === 'document'): ?>
-                    <div><p class="text-xs text-gray-500">Document Type</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['document_type']); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Student Name</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Admission No</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['admission_no']); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Current Status</p><p class="font-bold text-green-600 text-lg">Verified Institution Record</p></div>
-
-                <?php elseif ($type === 'marksheet'): ?>
-                    <div><p class="text-xs text-gray-500">Document Type</p><p class="font-semibold text-gray-800">Report Card / Marksheet</p></div>
-                    <div><p class="text-xs text-gray-500">Student</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Exam</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['exam_name']); ?> (<?php echo date('M Y', strtotime($documentData['start_date'])); ?>)</p></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Document</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['document_type']); ?></span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Name</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?></span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Admission No</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['admission_no']); ?></span></div>
                     
-                    <div class="mt-4 pt-4 border-t border-gray-100">
-                        <p class="text-xs text-gray-500 mb-2">Verified Marks:</p>
-                        <table class="w-full text-sm text-left">
-                            <tr class="text-gray-400 border-b border-gray-100"><th class="pb-1 font-medium">Subject</th><th class="pb-1 font-medium text-right">Marks</th></tr>
+                <?php elseif ($type === 'marksheet'): ?>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Document</span><span class="text-sm font-semibold text-slate-800">Report Card</span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Name</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?></span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Examination</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['exam_name']); ?></span></div>
+                    
+                    <div class="mt-4 pt-4 border-t border-slate-200">
+                        <p class="text-[10px] text-slate-400 uppercase tracking-wider font-bold mb-3">Marks Verified</p>
+                        <div class="space-y-2">
                             <?php foreach($documentData['marks'] as $m): ?>
-                            <tr><td class="py-1 font-medium text-gray-700"><?php echo htmlspecialchars($m['subject_name']); ?></td><td class="py-1 text-right text-gray-900"><?php echo $m['marks_obtained']; ?></td></tr>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-600"><?php echo htmlspecialchars($m['subject_name']); ?></span>
+                                <span class="font-bold text-slate-800"><?php echo $m['marks_obtained']; ?></span>
+                            </div>
                             <?php endforeach; ?>
-                        </table>
+                        </div>
                     </div>
 
                 <?php elseif ($type === 'feeslip'): ?>
-                    <div><p class="text-xs text-gray-500">Document Type</p><p class="font-semibold text-gray-800">Fee Payment Receipt</p></div>
-                    <div><p class="text-xs text-gray-500">Receipt No</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['receipt_no']); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Student</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?> (Class <?php echo htmlspecialchars($documentData['class_name']); ?>)</p></div>
-                    <div><p class="text-xs text-gray-500">Amount Paid</p><p class="font-bold text-green-600 text-lg">₹<?php echo number_format($documentData['amount'], 2); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Payment Date</p><p class="font-semibold text-gray-800"><?php echo date('d M Y', strtotime($documentData['payment_date'])); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Payment Mode</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['payment_mode']); ?></p></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Document</span><span class="text-sm font-semibold text-slate-800">Fee Receipt</span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Receipt No</span><span class="text-sm font-semibold text-slate-800">#<?php echo htmlspecialchars($documentData['receipt_no']); ?></span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Student</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?></span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Amount</span><span class="text-sm font-bold text-emerald-600">₹<?php echo number_format($documentData['amount'], 2); ?></span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Date</span><span class="text-sm font-semibold text-slate-800"><?php echo date('d M Y', strtotime($documentData['payment_date'])); ?></span></div>
                     
                 <?php elseif ($type === 'payslip'): ?>
-                    <div><p class="text-xs text-gray-500">Document Type</p><p class="font-semibold text-gray-800">Employee Payslip</p></div>
-                    <div><p class="text-xs text-gray-500">Employee</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['employee_name']); ?> (<?php echo ucfirst($documentData['role']); ?>)</p></div>
-                    <div><p class="text-xs text-gray-500">Salary Month</p><p class="font-semibold text-gray-800"><?php echo date('F Y', mktime(0, 0, 0, $documentData['month'], 1, $documentData['year'])); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Net Salary Paid</p><p class="font-bold text-green-600 text-lg">₹<?php echo number_format($documentData['net_salary'], 2); ?></p></div>
-                    <div><p class="text-xs text-gray-500">Status</p><p class="font-semibold text-gray-800 uppercase"><?php echo htmlspecialchars($documentData['status']); ?></p></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Document</span><span class="text-sm font-semibold text-slate-800">Payslip</span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Employee</span><span class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($documentData['employee_name']); ?></span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Month</span><span class="text-sm font-semibold text-slate-800"><?php echo date('F Y', mktime(0, 0, 0, $documentData['month'], 1, $documentData['year'])); ?></span></div>
+                    <div class="detail-row"><span class="text-xs text-slate-500 font-medium">Net Salary</span><span class="text-sm font-bold text-emerald-600">₹<?php echo number_format($documentData['net_salary'], 2); ?></span></div>
                 <?php endif; ?>
 
             </div>
 
-            <div class="mt-8 pt-4 border-t border-gray-100 text-center text-xs text-gray-400">
-                Secured by ShalaHub Verification Engine
+            <div class="text-center">
+                <p class="text-[10px] text-slate-400 font-medium flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-lock"></i> Secured digitally via ShalaHub
+                </p>
             </div>
 
         <?php else: ?>
             
-            <div class="flex flex-col items-center my-6">
-                <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center text-red-500 text-4xl mb-4 border-4 border-white shadow-sm">
+            <div class="flex flex-col items-center mb-8">
+                <div class="w-16 h-16 bg-rose-50 rounded-full flex items-center justify-center text-rose-500 text-3xl mb-3 border border-rose-100">
                     <i class="fa-solid fa-xmark"></i>
                 </div>
-                <h2 class="text-2xl font-black text-gray-800">INVALID</h2>
-                <p class="text-sm text-red-500 font-medium text-center mt-2">This document could not be verified.</p>
+                <h2 class="text-2xl font-serif font-bold text-rose-600 italic">Invalid Document</h2>
+                <div class="invalid-badge px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mt-3 inline-flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Record Not Found
+                </div>
             </div>
             
-            <div class="bg-red-50 p-4 rounded-xl text-sm text-red-700">
-                <p><i class="fa-solid fa-triangle-exclamation mr-2"></i> The QR code you scanned is either invalid, forged, or the document has been revoked from our system.</p>
+            <div class="bg-rose-50 border border-rose-100 p-5 rounded-xl text-sm text-rose-700 text-center leading-relaxed">
+                This QR code does not match any official records. The document may be forged, modified, or revoked.
             </div>
             
         <?php endif; ?>

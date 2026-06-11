@@ -108,7 +108,10 @@ class AuthController {
         } elseif (isset($_SESSION['admin_id'])) {
             clear_remember_token($_SESSION['admin_id']);
         }
-        session_destroy();
+        unset($_SESSION['admin_id']);
+        unset($_SESSION['super_admin_id']);
+        unset($_SESSION['admin_name']);
+        unset($_SESSION['super_admin_name']);
         header("Location: ../login.php");
         exit;
     }

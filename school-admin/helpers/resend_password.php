@@ -1,10 +1,13 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
-require_once __DIR__ . '/../../../Super admin/config/database.php';
-require_once __DIR__ . '/../../../Super admin/config/smtp.php';
+require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once __DIR__ . '/../../Super admin/config/smtp.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/auth_helper.php';
 
-require_login('school_admin');
+if (!isset($_SESSION['school_admin_id'])) {
+    header("Location: ../login.php");
+    exit;
+}
 
 $school_id = $_SESSION['school_id'] ?? 0;
 $id = $_GET['id'] ?? null;
@@ -47,17 +50,25 @@ try {
     $checkUser = $conn->prepare("SELECT id FROM users WHERE email = :email AND role = :role LIMIT 1");
     $checkUser->execute([':email' => $email, ':role' => $role]);
     
-    if ($checkUser->rowCount() === 0) {
-        throw new Exception("Login account not found for this user. They might not be fully registered yet.");
-    }
-
     // 3. Generate new password
     $raw_password = substr(str_shuffle('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*'), 0, 10);
     $hashed_password = password_hash($raw_password, PASSWORD_DEFAULT);
 
-    // 4. Update the `users` table
-    $updateStmt = $conn->prepare("UPDATE users SET password = :hash WHERE email = :email AND role = :role");
-    $updateStmt->execute([':hash' => $hashed_password, ':email' => $email, ':role' => $role]);
+    if ($checkUser->rowCount() === 0) {
+        // Create the user if they don't exist
+        $insertStmt = $conn->prepare("INSERT INTO users (school_id, role, name, email, password, status) VALUES (:sid, :role, :name, :email, :hash, 'active')");
+        $insertStmt->execute([
+            ':sid' => $school_id,
+            ':role' => $role,
+            ':name' => $name,
+            ':email' => $email,
+            ':hash' => $hashed_password
+        ]);
+    } else {
+        // 4. Update the `users` table
+        $updateStmt = $conn->prepare("UPDATE users SET password = :hash WHERE email = :email AND role = :role");
+        $updateStmt->execute([':hash' => $hashed_password, ':email' => $email, ':role' => $role]);
+    }
 
     // 5. Send email
     $subject = "Your Password Has Been Reset - ShalaHub";

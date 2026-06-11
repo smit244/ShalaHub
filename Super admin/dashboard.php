@@ -37,6 +37,12 @@ try {
 
     $recentSchoolsStmt = $conn->query("SELECT school_name, email, status, created_at FROM schools ORDER BY created_at DESC LIMIT 5");
     if($recentSchoolsStmt) $recentSchools = $recentSchoolsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $recentActivity = [];
+    $activityStmt = $conn->query("SELECT a.action, a.created_at, u.name as user_name FROM activity_logs a LEFT JOIN users u ON a.user_id = u.id ORDER BY a.created_at DESC LIMIT 5");
+    if($activityStmt) {
+        $recentActivity = $activityStmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 } catch (PDOException $e) {}
 
 $pageTitle = 'Super Admin Dashboard - ShalaHub';
@@ -155,57 +161,62 @@ require_once __DIR__ . '/includes/topbar.php';
                 <!-- Map / Nodes Area -->
                 <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm relative min-h-[300px] flex flex-col">
                     <div class="flex justify-between items-center mb-6">
-                        <h3 class="text-base font-bold text-gray-800">Global Active Nodes</h3>
-                        <a href="#" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">View Detailed Map</a>
+                        <h3 class="text-base font-bold text-gray-800">Recently Onboarded Schools</h3>
+                        <a href="/shalahub/Super admin/Schools/index.php" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">View All Schools</a>
                     </div>
                     
-                    <!-- Stylized Map Placeholder -->
-                    <div class="flex-1 bg-gray-50 rounded-xl border border-dashed border-gray-200 relative flex items-center justify-center overflow-hidden">
-                        <!-- Dots pattern background -->
-                        <div class="absolute inset-0" style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 20px 20px;"></div>
-                        
-                        <!-- Simulated Nodes -->
-                        <div class="absolute top-1/4 left-1/4 w-3 h-3 bg-blue-500 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.6)] animate-pulse"></div>
-                        <div class="absolute top-1/2 left-2/3 w-4 h-4 bg-purple-600 rounded-full shadow-[0_0_20px_rgba(147,51,234,0.8)] animate-pulse" style="animation-delay: 1s"></div>
-                        <div class="absolute bottom-1/3 left-1/2 w-2 h-2 bg-green-400 rounded-full shadow-[0_0_10px_rgba(74,222,128,0.5)] animate-pulse" style="animation-delay: 0.5s"></div>
-                        
-                        <!-- Label -->
-                        <div class="relative z-10 bg-white/90 backdrop-blur px-4 py-2 rounded-lg border border-gray-200 shadow-sm text-xs font-bold text-gray-600 font-mono">
-                            Interactive WebGL Map Canvas Area
-                        </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-4 py-3">School Name</th>
+                                    <th scope="col" class="px-4 py-3">Status</th>
+                                    <th scope="col" class="px-4 py-3">Onboarded</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (!empty($recentSchools)): ?>
+                                    <?php foreach($recentSchools as $rs): ?>
+                                    <tr class="bg-white border-b hover:bg-gray-50">
+                                        <td class="px-4 py-3 font-medium text-gray-900"><?php echo htmlspecialchars($rs['school_name']); ?><br><span class="text-xs text-gray-500 font-normal"><?php echo htmlspecialchars($rs['email'] ?? ''); ?></span></td>
+                                        <td class="px-4 py-3">
+                                            <?php if($rs['status'] === 'active'): ?>
+                                                <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded border border-green-200">Active</span>
+                                            <?php else: ?>
+                                                <span class="bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded border border-gray-200"><?php echo ucfirst(htmlspecialchars($rs['status'] ?? 'Pending')); ?></span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="px-4 py-3"><?php echo date('M d, Y', strtotime($rs['created_at'])); ?></td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr><td colspan="3" class="px-4 py-4 text-center text-gray-500">No schools found.</td></tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 
                 <!-- Admin Activity -->
                 <div class="lg:col-span-1 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col h-full">
-                    <h3 class="text-base font-bold text-gray-800 mb-6">Admin Activity</h3>
+                    <h3 class="text-base font-bold text-gray-800 mb-6">Recent Activity</h3>
                     
                     <div class="relative border-l border-gray-100 ml-3 space-y-6">
-                        
-                        <!-- Activity 1 -->
-                        <div class="relative pl-6">
-                            <div class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-blue-600 ring-4 ring-white"></div>
-                            <p class="text-[10px] font-bold text-gray-400 mb-0.5">10:42 AM</p>
-                            <h4 class="text-xs font-bold text-gray-800">System Upgrade Triggered</h4>
-                            <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">Automated v2.4 rollout to 450 nodes in NA region.</p>
-                        </div>
-                        
-                        <!-- Activity 2 -->
-                        <div class="relative pl-6">
-                            <div class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-300 ring-4 ring-white"></div>
-                            <p class="text-[10px] font-bold text-gray-400 mb-0.5">09:15 AM</p>
-                            <h4 class="text-xs font-bold text-gray-800">New Enterprise Account</h4>
-                            <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">Wellington District onboarded 12 new campuses.</p>
-                        </div>
-                        
-                        <!-- Activity 3 -->
-                        <div class="relative pl-6">
-                            <div class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-300 ring-4 ring-white"></div>
-                            <p class="text-[10px] font-bold text-gray-400 mb-0.5">Yesterday, 14:30</p>
-                            <h4 class="text-xs font-bold text-gray-800">Security Audit Passed</h4>
-                            <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">Q3 compliance check completed with zero flags.</p>
-                        </div>
-
+                        <?php if(!empty($recentActivity)): ?>
+                            <?php foreach($recentActivity as $act): ?>
+                            <div class="relative pl-6">
+                                <div class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-blue-500 ring-4 ring-white"></div>
+                                <p class="text-[10px] font-bold text-gray-400 mb-0.5"><?php echo date('M d, h:i A', strtotime($act['created_at'])); ?></p>
+                                <h4 class="text-xs font-bold text-gray-800"><?php echo htmlspecialchars($act['user_name'] ?? 'System'); ?></h4>
+                                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed"><?php echo htmlspecialchars($act['action']); ?></p>
+                            </div>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <div class="relative pl-6">
+                                <div class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-300 ring-4 ring-white"></div>
+                                <p class="text-xs text-gray-500">No recent activity found.</p>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
 

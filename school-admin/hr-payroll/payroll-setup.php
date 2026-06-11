@@ -1,8 +1,8 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 $page = 'payroll-setup';
-$pageTitle = 'Payroll Setup - Shalahub';
-$topbarTitle = 'Payroll Setup';
+$pageTitle = 'Add Salary - Shalahub';
+$topbarTitle = 'Add Salary';
 
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
@@ -61,6 +61,7 @@ if ($conn) {
 
 
 <?php
+$base_url = '../';
 require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
@@ -69,7 +70,7 @@ require_once __DIR__ . '/../includes/topbar.php';
 <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center mb-6">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Payroll Setup</h1>
+            <h1 class="text-2xl font-bold text-gray-900">Add Salary</h1>
             <p class="text-sm text-gray-500 mt-1">Configure base salary, PF, ESIC, and bank details for employees.</p>
         </div>
     </div>
@@ -154,3 +155,4 @@ require_once __DIR__ . '/../includes/topbar.php';
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+

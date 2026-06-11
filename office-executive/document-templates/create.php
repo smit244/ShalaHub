@@ -173,6 +173,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <button type="button" class="add-element-btn text-[11px] font-mono bg-white border border-indigo-200 text-indigo-700 px-2 py-1 rounded hover:bg-indigo-100 transition-colors" data-tag="{{FATHER_NAME}}">+ Father Name</button>
                         <button type="button" class="add-element-btn text-[11px] font-mono bg-white border border-indigo-200 text-indigo-700 px-2 py-1 rounded hover:bg-indigo-100 transition-colors" data-tag="{{DOB}}">+ DOB</button>
                         <button type="button" class="add-element-btn text-[11px] font-mono bg-white border border-indigo-200 text-indigo-700 px-2 py-1 rounded hover:bg-indigo-100 transition-colors" data-tag="{{CURRENT_DATE}}">+ Date</button>
+                        <button type="button" class="add-element-btn text-[11px] font-mono bg-white border border-indigo-200 text-indigo-700 px-2 py-1 rounded hover:bg-indigo-100 transition-colors" data-tag="{{VERIFY_QR}}">+ QR Code</button>
+                        <button type="button" class="add-element-btn text-[11px] font-mono bg-white border border-indigo-200 text-indigo-700 px-2 py-1 rounded hover:bg-indigo-100 transition-colors" data-tag="{{STUDENT_PHOTO}}">+ Student Photo</button>
                         <button type="button" class="add-element-btn text-[11px] font-mono bg-white border border-indigo-200 text-indigo-700 px-2 py-1 rounded hover:bg-indigo-100 transition-colors" data-tag="Static Text">+ Custom Text</button>
                     </div>
                 </div>

@@ -6,10 +6,15 @@
 $sessionLifetime = 86400; // 1 day
 ini_set('session.gc_maxlifetime', $sessionLifetime);
 
+$domain = $_SERVER['HTTP_HOST'];
+if ($domain === 'localhost') {
+    $domain = ''; // Let browser handle localhost automatically
+}
+
 session_set_cookie_params([
     'lifetime' => $sessionLifetime,
     'path' => '/',
-    'domain' => $_SERVER['HTTP_HOST'],
+    'domain' => $domain,
     'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on', // Only send over HTTPS if enabled
     'httponly' => true, // Prevent JavaScript access to session cookie
     'samesite' => 'Lax' // Mitigate CSRF attacks

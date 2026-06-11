@@ -13,6 +13,8 @@ $database = new Database();
 $conn = $database->getConnection();
 $school_id = $_SESSION['school_id'] ?? 0;
 
+require_once __DIR__ . '/../../includes/security.php';
+
 $receipt = null;
 
 if ($conn && !empty($receipt_no)) {
@@ -100,6 +102,13 @@ function convertNumberToWord($num = false) {
     return trim(implode(' ', $words));
 }
 
+// Generate QR Code
+$verifyString = "feeslip-" . $receipt['id'];
+$verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=feeslip&receipt_id=" . $receipt['id'] . "&hash=" . $verifyHash;
+$qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urlencode($verifyUrl);
+$qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . '" alt="Verify QR Code" style="width: 80px; height: 80px; mix-blend-mode: multiply;">';
+
 // Replace Shortcodes
 $replacements = [
     '[school_name]' => htmlspecialchars($school['school_name'] ?? 'ShalaHub School'),
@@ -117,7 +126,8 @@ $replacements = [
     '[exam_fee]' => '0.00', // Default if not broken down in fee_payments
     '[transport_fee]' => '0.00', // Default if not broken down
     '[payment_date]' => date('d M, Y', strtotime($receipt['payment_date'])),
-    '[payment_method]' => htmlspecialchars($receipt['payment_mode'])
+    '[payment_method]' => htmlspecialchars($receipt['payment_mode']),
+    '[qr_code]' => $qrCodeHtml
 ];
 
 $html = str_replace(array_keys($replacements), array_values($replacements), $html);

@@ -3,6 +3,7 @@ $page = 'salary-history';
 $pageTitle = 'Salary History - Shalahub';
 $topbarTitle = 'Salary History';
 
+$base_url = '../';
 require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
@@ -144,3 +145,4 @@ $months = [
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+
