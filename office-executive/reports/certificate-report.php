@@ -15,8 +15,13 @@ $school_id = $_SESSION['school_id'] ?? 0;
 $certificates = [];
 if ($conn) {
     try {
-        // Just a dummy query to avoid errors if the table is missing, showing recent students instead
-        $stmt = $conn->prepare("SELECT s.*, c.class_name FROM students s LEFT JOIN classes c ON s.class_id = c.id WHERE s.school_id = :sid ORDER BY s.first_name ASC LIMIT 50");
+        // Query actual certificates and join with students to get student data
+        $stmt = $conn->prepare("SELECT cert.*, s.first_name, s.last_name, s.admission_no, c.class_name 
+                                FROM certificates cert 
+                                JOIN students s ON cert.student_id = s.id 
+                                LEFT JOIN classes c ON s.class_id = c.id 
+                                WHERE s.school_id = :sid 
+                                ORDER BY cert.issue_date DESC LIMIT 50");
         $stmt->execute([':sid' => $school_id]);
         $certificates = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {}

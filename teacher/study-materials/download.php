@@ -45,6 +45,10 @@ if ($conn && $id > 0) {
             header('Cache-Control: private, max-age=0, must-revalidate');
             header('Pragma: public');
             
+            if (ob_get_length()) {
+                ob_clean();
+            }
+            flush();
             readfile($file_path);
             exit;
         }

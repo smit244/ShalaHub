@@ -27,6 +27,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     if ($conn) {
         try {
+            // Check for class/section clash
+            $clashQuery1 = "SELECT id FROM timetable WHERE school_id = :school_id AND class_id = :class_id AND section_id = :section_id AND day_name = :day_name AND start_time < :end_time AND end_time > :start_time LIMIT 1";
+            $stmt1 = $conn->prepare($clashQuery1);
+            $stmt1->execute([
+                ':school_id' => $_SESSION['school_id'],
+                ':class_id' => $class_id,
+                ':section_id' => $section_id,
+                ':day_name' => $day_name,
+                ':start_time' => $start_time,
+                ':end_time' => $end_time
+            ]);
+            if ($stmt1->fetch()) {
+                $_SESSION['error'] = "This class and section already has a clashing period scheduled at this time.";
+                header("Location: create.php");
+                exit();
+            }
+
+            // Check for teacher clash
+            $clashQuery2 = "SELECT id FROM timetable WHERE school_id = :school_id AND teacher_id = :teacher_id AND day_name = :day_name AND start_time < :end_time AND end_time > :start_time LIMIT 1";
+            $stmt2 = $conn->prepare($clashQuery2);
+            $stmt2->execute([
+                ':school_id' => $_SESSION['school_id'],
+                ':teacher_id' => $teacher_id,
+                ':day_name' => $day_name,
+                ':start_time' => $start_time,
+                ':end_time' => $end_time
+            ]);
+            if ($stmt2->fetch()) {
+                $_SESSION['error'] = "The selected teacher is already scheduled for another class at this time.";
+                header("Location: create.php");
+                exit();
+            }
+
             $query = "INSERT INTO timetable (school_id, class_id, section_id, subject_id, teacher_id, day_name, start_time, end_time) 
                       VALUES (:school_id, :class_id, :section_id, :subject_id, :teacher_id, :day_name, :start_time, :end_time)";
             $stmt = $conn->prepare($query);

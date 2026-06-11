@@ -40,6 +40,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $file_extension = strtolower(pathinfo($_FILES['material_file']['name'], PATHINFO_EXTENSION));
+    $file_size = $_FILES['material_file']['size'];
+    $max_size = 10 * 1024 * 1024; // 10MB
+
+    if ($file_size > $max_size) {
+        $_SESSION['error'] = "File size exceeds the 10MB limit.";
+        echo "<script>window.location.href='index.php';</script>";
+        exit;
+    }
+
     $file_name = time() . '_' . uniqid() . '.' . $file_extension;
     $target_file = $upload_dir . $file_name;
 

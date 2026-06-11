@@ -20,6 +20,10 @@ if ($type === 'marksheet') {
 } elseif ($type === 'certificate') {
     $cert_id = $_GET['cert_id'] ?? 0;
     $paramsString = "certificate-$cert_id";
+} elseif ($type === 'document') {
+    $template_id = $_GET['template_id'] ?? 0;
+    $student_id = $_GET['student_id'] ?? 0;
+    $paramsString = "document-$template_id-$student_id";
 } elseif ($type === 'feeslip') {
     $receipt_id = $_GET['receipt_id'] ?? 0;
     $paramsString = "feeslip-$receipt_id";
@@ -87,6 +91,17 @@ if ($isValid) {
                 WHERE cert.id = :cid
             ");
             $stmt->execute([':cid' => $cert_id]);
+            $documentData = $stmt->fetch(PDO::FETCH_ASSOC);
+            
+        } elseif ($type === 'document') {
+            $stmt = $conn->prepare("
+                SELECT dt.template_name as document_type, s.first_name, s.last_name, s.admission_no, sch.school_name, sch.logo
+                FROM document_templates dt
+                JOIN students s ON s.id = :sid
+                JOIN schools sch ON sch.id = dt.school_id
+                WHERE dt.id = :tid
+            ");
+            $stmt->execute([':sid' => $student_id, ':tid' => $template_id]);
             $documentData = $stmt->fetch(PDO::FETCH_ASSOC);
             
         } elseif ($type === 'feeslip') {
@@ -190,6 +205,12 @@ if ($isValid) {
                     <div><p class="text-xs text-gray-500">Admission No</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['admission_no']); ?></p></div>
                     <div><p class="text-xs text-gray-500">Issue Date</p><p class="font-semibold text-gray-800"><?php echo date('d M Y', strtotime($documentData['issue_date'])); ?></p></div>
                     
+                <?php elseif ($type === 'document'): ?>
+                    <div><p class="text-xs text-gray-500">Document Type</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['document_type']); ?></p></div>
+                    <div><p class="text-xs text-gray-500">Student Name</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?></p></div>
+                    <div><p class="text-xs text-gray-500">Admission No</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['admission_no']); ?></p></div>
+                    <div><p class="text-xs text-gray-500">Current Status</p><p class="font-bold text-green-600 text-lg">Verified Institution Record</p></div>
+
                 <?php elseif ($type === 'marksheet'): ?>
                     <div><p class="text-xs text-gray-500">Document Type</p><p class="font-semibold text-gray-800">Report Card / Marksheet</p></div>
                     <div><p class="text-xs text-gray-500">Student</p><p class="font-semibold text-gray-800"><?php echo htmlspecialchars($documentData['first_name'] . ' ' . $documentData['last_name']); ?></p></div>
