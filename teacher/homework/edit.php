@@ -87,7 +87,8 @@ if ($conn) {
         $stmt->execute();
         $mySubjects = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
-        $stmt = $conn->prepare("SELECT * FROM sections");
+        $stmt = $conn->prepare("SELECT * FROM sections WHERE school_id = :sid");
+        $stmt->bindParam(':sid', $_SESSION['school_id']);
         $stmt->execute();
         $allSections = $stmt->fetchAll(PDO::FETCH_ASSOC);
 

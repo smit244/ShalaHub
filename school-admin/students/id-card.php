@@ -45,6 +45,11 @@ if ($student_id && $conn) {
 
 $fullName = htmlspecialchars($student['first_name'] . ' ' . $student['last_name']);
 $initial = strtoupper(substr($student['first_name'], 0, 1));
+
+$verifyString = "idcard-" . $student['id'];
+$verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=idcard&student_id=" . $student['id'] . "&hash=" . $verifyHash;
+$qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($verifyUrl);
 ?>
 
 <style>
@@ -137,10 +142,11 @@ $initial = strtoupper(substr($student['first_name'], 0, 1));
                 </div>
 
                 <!-- Footer / Barcode Area -->
-                <div class="bg-gray-50 border-t border-gray-100 py-2 text-center shrink-0">
+                <div class="bg-gray-50 border-t border-gray-100 py-2 px-4 flex justify-between items-center shrink-0">
                     <div class="font-mono text-xs tracking-widest text-gray-600">
                         *<?php echo htmlspecialchars($student['admission_no']); ?>*
                     </div>
+                    <img src="<?php echo $qrCodeUrl; ?>" alt="Verify QR" class="w-12 h-12 border border-gray-200 rounded shadow-sm bg-white p-0.5">
                 </div>
             </div>
 

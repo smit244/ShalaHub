@@ -53,7 +53,7 @@ function sendExamTimetableMail($conn, $class_id, $exam_id)
             $mail->SMTPAuth = true;
 
             $mail->Username = 'ssm07.tdec@gmail.com';
-            $mail->Password = 'lrnu cbzp ojfb mjfq';
+            $mail->Password = 'wnkwpzzrukmcgoxw';
 
             $mail->SMTPSecure = 'tls';
             $mail->Port = 587;

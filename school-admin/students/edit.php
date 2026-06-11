@@ -108,6 +108,7 @@ if ($student_id && $conn) {
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <form action="edit.php?id=<?php echo $student_id; ?>" method="POST" class="p-8">
+                <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 <input type="hidden" name="student_id" value="<?php echo $student['id']; ?>">
                 
                 <!-- Section 1: Academic Details -->

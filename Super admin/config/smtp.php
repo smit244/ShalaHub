@@ -15,8 +15,8 @@ function sendEmail($to, $subject, $message) {
         $mail->isSMTP();
         $mail->Host       = 'smtp.gmail.com';
         $mail->SMTPAuth   = true;
-        $mail->Username   = 'ssm07.tdec@gmail.com';
-        $mail->Password   = 'oser lhgl epui cgqq';
+        $mail->Username = 'ssm07.tdec@gmail.com';
+        $mail->Password = 'wnkwpzzrukmcgoxw';
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port       = 587;
         $mail->CharSet    = 'UTF-8';

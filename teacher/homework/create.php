@@ -27,13 +27,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "Please fill in all required fields.";
     } else {
         try {
-            $query = "INSERT INTO homework (class_id, section_id, subject_id, teacher_id, title, description, due_date) 
-                      VALUES (:class_id, :section_id, :subject_id, :teacher_id, :title, :description, :due_date)";
+            $query = "INSERT INTO homework (class_id, section_id, subject_id, teacher_id, school_id, title, description, due_date) 
+                      VALUES (:class_id, :section_id, :subject_id, :teacher_id, :school_id, :title, :description, :due_date)";
             $stmt = $conn->prepare($query);
             $stmt->bindParam(':class_id', $class_id);
             $stmt->bindParam(':section_id', $section_id);
             $stmt->bindParam(':subject_id', $subject_id);
             $stmt->bindParam(':teacher_id', $teacher_id);
+            $stmt->bindParam(':school_id', $_SESSION['school_id']);
             $stmt->bindParam(':title', $title);
             $stmt->bindParam(':description', $description);
             $stmt->bindParam(':due_date', $due_date);
@@ -67,7 +68,8 @@ if ($conn) {
         $mySubjects = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
         // Fetch all sections just for simple dropdown since we don't map section strictly to teacher in teacher_subjects in some schemas
-        $stmt = $conn->prepare("SELECT * FROM sections");
+        $stmt = $conn->prepare("SELECT * FROM sections WHERE school_id = :sid");
+        $stmt->bindParam(':sid', $_SESSION['school_id']);
         $stmt->execute();
         $allSections = $stmt->fetchAll(PDO::FETCH_ASSOC);
 

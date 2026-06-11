@@ -35,6 +35,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $receipt_no = 'REC-' . strtoupper(uniqid());
             $payment_date = date('Y-m-d');
             
+            // Validate that amount doesn't exceed due amount
+            // Calculate Total Fee
+            $fee_stmt = $conn->prepare("SELECT SUM(amount) FROM fee_structure WHERE school_id = :sid AND (class_id = :cid OR class_id = 0 OR class_id IS NULL) AND status = 'active'");
+            
+            // Get student class and school
+            $stu_stmt = $conn->prepare("SELECT school_id, class_id FROM students WHERE id = :stid");
+            $stu_stmt->execute([':stid' => $student_id]);
+            $stu_data = $stu_stmt->fetch(PDO::FETCH_ASSOC);
+            
+            if (!$stu_data) {
+                $_SESSION['error'] = "Student not found.";
+                header("Location: fee-collection.php");
+                exit();
+            }
+            
+            $fee_stmt->execute([':sid' => $stu_data['school_id'], ':cid' => $stu_data['class_id']]);
+            $total_fee = $fee_stmt->fetchColumn() ?: 0;
+            
+            // Calculate Paid
+            $paid_stmt = $conn->prepare("SELECT SUM(amount) FROM fee_payments WHERE student_id = :stid");
+            $paid_stmt->execute([':stid' => $student_id]);
+            $paid_amount = $paid_stmt->fetchColumn() ?: 0;
+            
+            $due_amount = max(0, $total_fee - $paid_amount);
+            
+            if ($amount > $due_amount) {
+                $_SESSION['error'] = "Amount exceeds the due balance (₹" . number_format($due_amount, 2) . ").";
+                header("Location: fee-collection.php");
+                exit();
+            }
+
+            // Prevent duplicate payments (same student, same amount, same date, same mode)
+            $dup_stmt = $conn->prepare("SELECT id FROM fee_payments WHERE student_id = :stid AND amount = :amt AND payment_date = :pdate AND payment_mode = :pmode");
+            $dup_stmt->execute([
+                ':stid' => $student_id,
+                ':amt' => $amount,
+                ':pdate' => $payment_date,
+                ':pmode' => $payment_mode
+            ]);
+            
+            if ($dup_stmt->rowCount() > 0) {
+                $_SESSION['error'] = "A payment of ₹" . number_format($amount, 2) . " via " . $payment_mode . " was already recorded today for this student.";
+                header("Location: fee-collection.php");
+                exit();
+            }
+
+            
             // Insert Payment
             $query = "INSERT INTO fee_payments (student_id, amount, payment_date, payment_mode, receipt_no) 
                       VALUES (:student_id, :amount, :payment_date, :payment_mode, :receipt_no)";
@@ -92,8 +139,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $mail->isSMTP();
                         $mail->Host       = 'smtp.gmail.com'; 
                         $mail->SMTPAuth   = true;
-                        $mail->Username   = 'ssm07.tdec@gmail.com'; 
-                        $mail->Password   = 'lrnu cbzp ojfb mjfq'; 
+                        $mail->Username = 'ssm07.tdec@gmail.com'; 
+                        $mail->Password = 'wnkwpzzrukmcgoxw'; 
                         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
                         $mail->Port       = 587;
                         

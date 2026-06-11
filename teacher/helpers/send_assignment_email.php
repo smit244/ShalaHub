@@ -18,7 +18,7 @@ function sendAssignmentEmail($student, $assignment) {
         $mail->Host = 'smtp.gmail.com';
         $mail->SMTPAuth = true;
         $mail->Username = 'ssm07.tdec@gmail.com';
-        $mail->Password = 'lrnu cbzp ojfb mjfq'; // From school-admin/helpers/send_result_email.php
+        $mail->Password = 'wnkwpzzrukmcgoxw'; // From school-admin/helpers/send_result_email.php
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port = 587;
 
@@ -92,7 +92,7 @@ function sendAssignmentResultEmail($student, $assignment, $submission) {
         $mail->Host = 'smtp.gmail.com';
         $mail->SMTPAuth = true;
         $mail->Username = 'ssm07.tdec@gmail.com';
-        $mail->Password = 'lrnu cbzp ojfb mjfq';
+        $mail->Password = 'wnkwpzzrukmcgoxw';
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port = 587;
 

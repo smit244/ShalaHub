@@ -57,8 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $mail->isSMTP();
                 $mail->Host       = 'smtp.gmail.com';
                 $mail->SMTPAuth   = true;
-                $mail->Username   = 'ssm07.tdec@gmail.com';
-                $mail->Password   = 'appccckyjoutdjzn';
+                $mail->Username = 'ssm07.tdec@gmail.com';
+                $mail->Password = 'wnkwpzzrukmcgoxw';
                 $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
                 $mail->Port       = 587;
                 $mail->setFrom('ssm07.tdec@gmail.com', 'ShalaHub Teacher');
@@ -120,8 +120,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $mail->isSMTP();
                     $mail->Host       = 'smtp.gmail.com';
                     $mail->SMTPAuth   = true;
-                    $mail->Username   = 'ssm07.tdec@gmail.com';
-                    $mail->Password   = 'appccckyjoutdjzn';
+                    $mail->Username = 'ssm07.tdec@gmail.com';
+                    $mail->Password = 'wnkwpzzrukmcgoxw';
                     $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
                     $mail->Port       = 587;
                     $mail->setFrom('ssm07.tdec@gmail.com', 'ShalaHub Teacher');

@@ -42,21 +42,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
         try {
             $conn->beginTransaction();
 
-            $checkStmt = $conn->prepare("SELECT id FROM attendance_students WHERE student_id = :sid AND attendance_date = :adate");
-            $updateStmt = $conn->prepare("UPDATE attendance_students SET status = :status WHERE id = :id");
-            $insertStmt = $conn->prepare("INSERT INTO attendance_students (student_id, attendance_date, status) VALUES (:sid, :adate, :status)");
+            $insertStmt = $conn->prepare("INSERT INTO attendance_students (student_id, attendance_date, status) VALUES (:sid, :adate, :status) ON DUPLICATE KEY UPDATE status = :status");
 
             $absent_student_ids = [];
 
             foreach ($attendance_data as $student_id => $status) {
-                $checkStmt->execute(['sid' => $student_id, 'adate' => $attendance_date]);
-                $existing = $checkStmt->fetch(PDO::FETCH_ASSOC);
-
-                if ($existing) {
-                    $updateStmt->execute(['status' => $status, 'id' => $existing['id']]);
-                } else {
-                    $insertStmt->execute(['sid' => $student_id, 'adate' => $attendance_date, 'status' => $status]);
-                }
+                $insertStmt->execute(['sid' => $student_id, 'adate' => $attendance_date, 'status' => $status]);
                 
                 if ($status === 'Absent') {
                     $absent_student_ids[] = $student_id;
@@ -78,8 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
                         $mail->isSMTP();
                         $mail->Host       = 'smtp.gmail.com';
                         $mail->SMTPAuth   = true;
-                        $mail->Username   = 'ssm07.tdec@gmail.com';
-                        $mail->Password   = 'appccckyjoutdjzn';
+                        $mail->Username = 'ssm07.tdec@gmail.com';
+                        $mail->Password = 'wnkwpzzrukmcgoxw';
                         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
                         $mail->Port       = 587;
                         $mail->setFrom('ssm07.tdec@gmail.com', 'ShalaHub Attendance');

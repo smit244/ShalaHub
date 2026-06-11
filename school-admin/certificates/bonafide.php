@@ -37,6 +37,11 @@ if ($conn) {
 if (!$student || !$school) {
     die("Student or School not found.");
 }
+
+$verifyString = "bonafide-" . $student['id'];
+$verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=bonafide&student_id=" . $student['id'] . "&hash=" . $verifyHash;
+$qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urlencode($verifyUrl);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -122,10 +127,15 @@ if (!$student || !$school) {
         </div>
 
         <!-- Footer signatures -->
-        <div class="flex justify-between items-end px-8 mt-20 pt-8">
-            <div class="text-center">
+        <div class="flex justify-between items-end px-8 mt-20 pt-8 relative">
+            <div class="text-center z-10">
                 <p class="mb-2">Date: <strong><?php echo date('d / m / Y'); ?></strong></p>
                 <div class="w-40 border-t border-gray-400 mt-12 pt-2 text-sm font-bold text-gray-600">Prepared By</div>
+            </div>
+            
+            <div class="absolute left-8 bottom-4 flex flex-col items-center">
+                <img src="<?php echo $qrCodeUrl; ?>" alt="Verify QR" class="w-20 h-20 mb-1 border p-1 bg-white">
+                <p class="text-[8px] text-gray-500 font-sans tracking-wide">SCAN TO VERIFY</p>
             </div>
             
             <div class="w-32 h-32 rounded-full border-2 border-blue-800 flex items-center justify-center opacity-30 mx-auto absolute left-1/2 bottom-32 -translate-x-1/2">

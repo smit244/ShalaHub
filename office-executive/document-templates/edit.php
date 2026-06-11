@@ -83,7 +83,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Ensure content is valid JSON or empty array
-$elementsJson = $template['content'] ? $template['content'] : '[]';
+$rawContent = $template['content'] ?: '[]';
+$decodedContent = json_decode($rawContent, true);
+if (!is_array($decodedContent)) {
+    $decodedContent = [];
+}
+$elementsJson = json_encode($decodedContent, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
 $bgImageUrl = $template['background_image'] ? "/shalahub/uploads/templates/" . $template['background_image'] : "";
 ?>
 

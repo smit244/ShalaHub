@@ -124,6 +124,9 @@ if ($conn) {
                                         <a href="edit.php?id=<?php echo $teacher['id']; ?>" class="text-gray-400 hover:text-orange-500 transition-colors p-1" title="Edit">
                                             <i class="fa-regular fa-pen-to-square"></i>
                                         </a>
+                                        <button onclick="confirmResendPassword(<?php echo $teacher['id']; ?>, 'teacher')" class="text-gray-400 hover:text-green-600 transition-colors p-1" title="Resend Password">
+                                            <i class="fa-solid fa-key"></i>
+                                        </button>
                                         <button onclick="confirmDelete(<?php echo $teacher['id']; ?>)" class="text-gray-400 hover:text-red-600 transition-colors p-1" title="Delete">
                                             <i class="fa-regular fa-trash-can"></i>
                                         </button>
@@ -155,6 +158,12 @@ document.getElementById('searchInput').addEventListener('keyup', function() {
 function confirmDelete(id) {
     if (confirm('Are you sure you want to delete this teacher? This action cannot be undone.')) {
         window.location.href = 'delete.php?id=' + id;
+    }
+}
+
+function confirmResendPassword(id, role) {
+    if (confirm('Are you sure you want to generate a new password and email it to this user? The current password will be invalidated immediately.')) {
+        window.location.href = '../helpers/resend_password.php?id=' + id + '&role=' + role;
     }
 }
 </script>

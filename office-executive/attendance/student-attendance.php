@@ -51,19 +51,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
 
     foreach ($attendance_data as $std_id => $status) {
         // Check if record exists
-        $stmt = $conn->prepare("SELECT id FROM attendance_students WHERE student_id = :std_id AND attendance_date = :dt");
+        $stmt = $conn->prepare("SELECT id, status FROM attendance_students WHERE student_id = :std_id AND attendance_date = :dt");
         $stmt->execute([':std_id' => $std_id, ':dt' => $post_date]);
         $existing = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($existing) {
-            $stmt = $conn->prepare("UPDATE attendance_students SET status = :status WHERE id = :id");
-            $stmt->execute([':status' => $status, ':id' => $existing['id']]);
-        } else {
-            $stmt = $conn->prepare("INSERT INTO attendance_students (student_id, attendance_date, status) VALUES (:std_id, :dt, :status)");
-            $stmt->execute([':std_id' => $std_id, ':dt' => $post_date, ':status' => $status]);
-            
-            // If new record and marked Absent, send email alert
-            if ($status === 'Absent') {
+        $stmt = $conn->prepare("INSERT INTO attendance_students (student_id, attendance_date, status) VALUES (:std_id, :dt, :status) ON DUPLICATE KEY UPDATE status = :status");
+        $stmt->execute([':std_id' => $std_id, ':dt' => $post_date, ':status' => $status]);
+        
+        // If marked Absent, check if it was already absent today so we don't spam emails
+        // Wait, to avoid spamming we can check if they were already absent in the session data, or just fetch the current state before updating.
+        $was_absent = false;
+        if (isset($existing) && $existing['status'] === 'Absent') {
+            $was_absent = true;
+        }
+
+        if ($status === 'Absent' && !$was_absent) {
                 $stmt = $conn->prepare("SELECT first_name, last_name, parent_name, email FROM students WHERE id = :id");
                 $stmt->execute([':id' => $std_id]);
                 $student = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -74,8 +76,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
                         $mail->isSMTP();
                         $mail->Host       = 'smtp.gmail.com'; 
                         $mail->SMTPAuth   = true;
-                        $mail->Username   = 'ssm07.tdec@gmail.com'; 
-                        $mail->Password   = 'lrnu cbzp ojfb mjfq'; 
+                        $mail->Username = 'ssm07.tdec@gmail.com'; 
+                        $mail->Password = 'wnkwpzzrukmcgoxw'; 
                         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
                         $mail->Port       = 587;
 

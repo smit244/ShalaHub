@@ -62,6 +62,18 @@ if ($conn && $teacher_id) {
         </div>
     </div>
 
+    <?php if (isset($_SESSION['success'])): ?>
+        <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm">
+            <?php echo $_SESSION['success']; unset($_SESSION['success']); ?>
+        </div>
+    <?php endif; ?>
+    
+    <?php if (isset($_SESSION['error'])): ?>
+        <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm">
+            <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
+        </div>
+    <?php endif; ?>
+
     <!-- Students Table -->
     <div class="panel overflow-hidden fade-up fade-up-1">
         <div class="overflow-x-auto">
@@ -111,9 +123,14 @@ if ($conn && $teacher_id) {
                             </div>
                         </td>
                         <td class="px-6 py-4 text-right">
-                            <button onclick='openModal(<?php echo json_encode($student); ?>)' class="px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors">
-                                View Profile
-                            </button>
+                            <div class="flex justify-end gap-2">
+                                <button onclick="confirmResendPassword(<?php echo $student['id']; ?>)" class="px-3 py-1.5 text-xs font-medium text-green-600 bg-green-50 rounded-lg hover:bg-green-100 transition-colors" title="Resend Password">
+                                    <i class="fa-solid fa-key"></i> Resend
+                                </button>
+                                <button onclick='openModal(<?php echo json_encode($student); ?>)' class="px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors">
+                                    View Profile
+                                </button>
+                            </div>
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -249,6 +266,12 @@ if ($conn && $teacher_id) {
         setTimeout(() => {
             document.getElementById('profileModal').classList.add('hidden');
         }, 300); // Wait for transition
+    }
+
+    function confirmResendPassword(id) {
+        if (confirm('Are you sure you want to generate a new password and email it to this student? The current password will be invalidated immediately.')) {
+            window.location.href = '../helpers/resend_password.php?id=' + id;
+        }
     }
 </script>
 

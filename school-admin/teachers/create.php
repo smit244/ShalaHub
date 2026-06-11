@@ -75,6 +75,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new Exception("You have reached your maximum teacher capacity ({$totalMaxTeachers}). Please upgrade your plan or buy extra capacity to add more teachers.");
             }
 
+            // Check if email already exists
+            if (!empty($email)) {
+                $checkEmail = $conn->prepare("SELECT id FROM users WHERE email = :email");
+                $checkEmail->execute([':email' => $email]);
+                if ($checkEmail->rowCount() > 0) {
+                    throw new Exception("The email address '{$email}' is already in use by another account. Please use a different email.");
+                }
+            }
+
             $query = "INSERT INTO teachers (school_id, employee_id, first_name, last_name, gender, dob, mobile, email, address, qualifications, status) 
                       VALUES (:sid, :emp_id, :fname, :lname, :gender, :dob, :mobile, :email, :address, :qualifications, :status)";
             

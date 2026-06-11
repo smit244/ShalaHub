@@ -1251,3 +1251,309 @@
 2026-06-10 14:14:21 [2] SERVER -> CLIENT: 250 2.0.0 OK  1781093670 98e67ed59e1d1-376245bb9f0sm3605751a91.9 - gsmtp
 2026-06-10 14:14:21 [1] CLIENT -> SERVER: QUIT
 2026-06-10 14:14:21 [2] SERVER -> CLIENT: 221 2.0.0 closing connection 98e67ed59e1d1-376245bb9f0sm3605751a91.9 - gsmtp
+2026-06-10 15:05:04 [2] SERVER -> CLIENT: 220 smtp.gmail.com ESMTP d9443c01a7336-2c164f8429fsm303628945ad.18 - gsmtp
+2026-06-10 15:05:04 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-10 15:05:04 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [49.36.116.15]
+250-SIZE 35882577
+250-8BITMIME
+250-STARTTLS
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-10 15:05:04 [1] CLIENT -> SERVER: STARTTLS
+2026-06-10 15:05:05 [2] SERVER -> CLIENT: 220 2.0.0 Ready to start TLS
+2026-06-10 15:05:05 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-10 15:05:06 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [49.36.116.15]
+250-SIZE 35882577
+250-8BITMIME
+250-AUTH LOGIN PLAIN XOAUTH2 PLAIN-CLIENTTOKEN OAUTHBEARER XOAUTH
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-10 15:05:06 [1] CLIENT -> SERVER: AUTH LOGIN
+2026-06-10 15:05:06 [2] SERVER -> CLIENT: 334 VXNlcm5hbWU6
+2026-06-10 15:05:06 [1] CLIENT -> SERVER: [credentials hidden]2026-06-10 15:05:07 [2] SERVER -> CLIENT: 334 UGFzc3dvcmQ6
+2026-06-10 15:05:07 [1] CLIENT -> SERVER: [credentials hidden]2026-06-10 15:05:07 [2] SERVER -> CLIENT: 235 2.7.0 Accepted
+2026-06-10 15:05:07 [1] CLIENT -> SERVER: MAIL FROM:<ssm07.tdec@gmail.com>
+2026-06-10 15:05:08 [2] SERVER -> CLIENT: 250 2.1.0 OK d9443c01a7336-2c164f8429fsm303628945ad.18 - gsmtp
+2026-06-10 15:05:08 [1] CLIENT -> SERVER: RCPT TO:<gunjanbhainathani775@gmail.com>
+2026-06-10 15:05:08 [2] SERVER -> CLIENT: 250 2.1.5 OK d9443c01a7336-2c164f8429fsm303628945ad.18 - gsmtp
+2026-06-10 15:05:08 [1] CLIENT -> SERVER: DATA
+2026-06-10 15:05:09 [2] SERVER -> CLIENT: 354 Go ahead d9443c01a7336-2c164f8429fsm303628945ad.18 - gsmtp
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: Date: Wed, 10 Jun 2026 15:05:02 +0200
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: To: gunjanbhainathani775@gmail.com
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: From: ShalaHub Admin <ssm07.tdec@gmail.com>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: Reply-To: ShalaHub Support <ssm07.tdec@gmail.com>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: Subject: Welcome to ShalaHub - Your Student Account Details
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: Message-ID: <Qz0xLtKB2gCYVGJEe82t9UUfATOv8G9HZ4HZNapbBw@localhost>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: X-Mailer: PHPMailer 7.1.1 (https://github.com/PHPMailer/PHPMailer)
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: MIME-Version: 1.0
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: Content-Type: multipart/alternative;
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:  boundary="b1=_Qz0xLtKB2gCYVGJEe82t9UUfATOv8G9HZ4HZNapbBw"
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: 
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: --b1=_Qz0xLtKB2gCYVGJEe82t9UUfATOv8G9HZ4HZNapbBw
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: Content-Type: text/plain; charset=UTF-8
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: 
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: 
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                 
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                         ShalaHub
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                         Student Portal
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     Welcome, Gunjan  Nathani!
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     Your student account has been successfully created. You can use the following credentials to access the student portal:
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                         📧 Login Email: gunjanbhainathani775@gmail.com
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                         🔑 Password: s0OzI6wfju
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     ⚠️ For security reasons, we strongly recommend changing your password after your first login.
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     This is an automated message from ShalaHub. Please do not reply to this email.
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                 
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: 
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: --b1=_Qz0xLtKB2gCYVGJEe82t9UUfATOv8G9HZ4HZNapbBw
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: Content-Type: text/html; charset=UTF-8
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: 
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: 
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                 <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;'>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     <div style='text-align: center; margin-bottom: 20px;'>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                         <h1 style='color: #2563eb; margin: 0;'>ShalaHub</h1>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                         <p style='color: #6b7280; margin: 5px 0 0 0;'>Student Portal</p>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     </div>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     <h2 style='color: #1f2937;'>Welcome, Gunjan  Nathani!</h2>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     <p style='color: #4b5563; line-height: 1.6;'>Your student account has been successfully created. You can use the following credentials to access the student portal:</p>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     <div style='background: linear-gradient(135deg, #eff6ff, #dbeafe); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2563eb;'>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                         <p style='margin: 0 0 12px 0; font-size: 15px;'><b>📧 Login Email:</b> gunjanbhainathani775@gmail.com</p>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                         <p style='margin: 0; font-size: 15px;'><b>🔑 Password:</b> s0OzI6wfju</p>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     </div>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     <p style='color: #dc2626; font-size: 13px; line-height: 1.5;'>⚠️ For security reasons, we strongly recommend changing your password after your first login.</p>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     <hr style='border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;'>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                     <p style='color: #9ca3af; font-size: 12px; text-align: center;'>This is an automated message from ShalaHub. Please do not reply to this email.</p>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER:                 </div>
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: 
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: 
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: --b1=_Qz0xLtKB2gCYVGJEe82t9UUfATOv8G9HZ4HZNapbBw--
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: 
+2026-06-10 15:05:09 [1] CLIENT -> SERVER: .
+2026-06-10 15:05:12 [2] SERVER -> CLIENT: 250 2.0.0 OK  1781096721 d9443c01a7336-2c164f8429fsm303628945ad.18 - gsmtp
+2026-06-10 15:05:12 [1] CLIENT -> SERVER: QUIT
+2026-06-10 15:05:12 [2] SERVER -> CLIENT: 221 2.0.0 closing connection d9443c01a7336-2c164f8429fsm303628945ad.18 - gsmtp
+2026-06-10 15:11:00 [2] SERVER -> CLIENT: 220 smtp.gmail.com ESMTP d9443c01a7336-2c164f6e86dsm252612875ad.8 - gsmtp
+2026-06-10 15:11:00 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-10 15:11:01 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [49.36.116.15]
+250-SIZE 35882577
+250-8BITMIME
+250-STARTTLS
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-10 15:11:01 [1] CLIENT -> SERVER: STARTTLS
+2026-06-10 15:11:01 [2] SERVER -> CLIENT: 220 2.0.0 Ready to start TLS
+2026-06-10 15:11:02 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-10 15:11:02 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [49.36.116.15]
+250-SIZE 35882577
+250-8BITMIME
+250-AUTH LOGIN PLAIN XOAUTH2 PLAIN-CLIENTTOKEN OAUTHBEARER XOAUTH
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-10 15:11:02 [1] CLIENT -> SERVER: AUTH LOGIN
+2026-06-10 15:11:02 [2] SERVER -> CLIENT: 334 VXNlcm5hbWU6
+2026-06-10 15:11:02 [1] CLIENT -> SERVER: [credentials hidden]2026-06-10 15:11:03 [2] SERVER -> CLIENT: 334 UGFzc3dvcmQ6
+2026-06-10 15:11:03 [1] CLIENT -> SERVER: [credentials hidden]2026-06-10 15:11:03 [2] SERVER -> CLIENT: 235 2.7.0 Accepted
+2026-06-10 15:11:03 [1] CLIENT -> SERVER: MAIL FROM:<ssm07.tdec@gmail.com>
+2026-06-10 15:11:04 [2] SERVER -> CLIENT: 250 2.1.0 OK d9443c01a7336-2c164f6e86dsm252612875ad.8 - gsmtp
+2026-06-10 15:11:04 [1] CLIENT -> SERVER: RCPT TO:<gunjanbhainathani775@gmail.com>
+2026-06-10 15:11:04 [2] SERVER -> CLIENT: 250 2.1.5 OK d9443c01a7336-2c164f6e86dsm252612875ad.8 - gsmtp
+2026-06-10 15:11:04 [1] CLIENT -> SERVER: DATA
+2026-06-10 15:11:05 [2] SERVER -> CLIENT: 354 Go ahead d9443c01a7336-2c164f6e86dsm252612875ad.8 - gsmtp
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: Date: Wed, 10 Jun 2026 15:10:59 +0200
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: To: gunjanbhainathani775@gmail.com
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: From: ShalaHub Admin <ssm07.tdec@gmail.com>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: Reply-To: ShalaHub Support <ssm07.tdec@gmail.com>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: Subject: Welcome to ShalaHub - Your Teacher Account Details
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: Message-ID: <OXMo1kBXImp2FjJbvDiDDypQ1BhSks7Bn7DL9oQ08@localhost>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: X-Mailer: PHPMailer 7.1.1 (https://github.com/PHPMailer/PHPMailer)
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: MIME-Version: 1.0
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: Content-Type: multipart/alternative;
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:  boundary="b1=_OXMo1kBXImp2FjJbvDiDDypQ1BhSks7Bn7DL9oQ08"
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: 
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: --b1=_OXMo1kBXImp2FjJbvDiDDypQ1BhSks7Bn7DL9oQ08
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: Content-Type: text/plain; charset=UTF-8
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: 
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: 
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                 
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                         ShalaHub
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                         Teacher Portal
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     Welcome, Gunjan  Nathani!
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     Your teacher account has been successfully created. You can use the following credentials to access the portal:
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                         📧 Login Email: gunjanbhainathani775@gmail.com
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                         🔑 Password: @m%dJO0VHv
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     ⚠️ For security reasons, we strongly recommend changing your password after your first login.
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     This is an automated message from ShalaHub. Please do not reply to this email.
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                 
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: 
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: --b1=_OXMo1kBXImp2FjJbvDiDDypQ1BhSks7Bn7DL9oQ08
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: Content-Type: text/html; charset=UTF-8
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: 
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: 
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                 <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;'>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     <div style='text-align: center; margin-bottom: 20px;'>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                         <h1 style='color: #2563eb; margin: 0;'>ShalaHub</h1>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                         <p style='color: #6b7280; margin: 5px 0 0 0;'>Teacher Portal</p>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     </div>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     <h2 style='color: #1f2937;'>Welcome, Gunjan  Nathani!</h2>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     <p style='color: #4b5563; line-height: 1.6;'>Your teacher account has been successfully created. You can use the following credentials to access the portal:</p>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     <div style='background: linear-gradient(135deg, #eff6ff, #dbeafe); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2563eb;'>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                         <p style='margin: 0 0 12px 0; font-size: 15px;'><b>📧 Login Email:</b> gunjanbhainathani775@gmail.com</p>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                         <p style='margin: 0; font-size: 15px;'><b>🔑 Password:</b> @m%dJO0VHv</p>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     </div>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     <p style='color: #dc2626; font-size: 13px; line-height: 1.5;'>⚠️ For security reasons, we strongly recommend changing your password after your first login.</p>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     <hr style='border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;'>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                     <p style='color: #9ca3af; font-size: 12px; text-align: center;'>This is an automated message from ShalaHub. Please do not reply to this email.</p>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER:                 </div>
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: 
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: 
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: --b1=_OXMo1kBXImp2FjJbvDiDDypQ1BhSks7Bn7DL9oQ08--
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: 
+2026-06-10 15:11:05 [1] CLIENT -> SERVER: .
+2026-06-10 15:11:06 [2] SERVER -> CLIENT: 250 2.0.0 OK  1781097075 d9443c01a7336-2c164f6e86dsm252612875ad.8 - gsmtp
+2026-06-10 15:11:06 [1] CLIENT -> SERVER: QUIT
+2026-06-10 15:11:06 [2] SERVER -> CLIENT: 221 2.0.0 closing connection d9443c01a7336-2c164f6e86dsm252612875ad.8 - gsmtp
+2026-06-11 09:58:01 [2] SERVER -> CLIENT: 220 smtp.gmail.com ESMTP 41be03b00d2f7-c86585b1f35sm992301a12.8 - gsmtp
+2026-06-11 09:58:01 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-11 09:58:01 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [49.36.117.78]
+250-SIZE 35882577
+250-8BITMIME
+250-STARTTLS
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-11 09:58:01 [1] CLIENT -> SERVER: STARTTLS
+2026-06-11 09:58:02 [2] SERVER -> CLIENT: 220 2.0.0 Ready to start TLS
+2026-06-11 09:58:02 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-11 09:58:03 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [49.36.117.78]
+250-SIZE 35882577
+250-8BITMIME
+250-AUTH LOGIN PLAIN XOAUTH2 PLAIN-CLIENTTOKEN OAUTHBEARER XOAUTH
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-11 09:58:03 [1] CLIENT -> SERVER: AUTH LOGIN
+2026-06-11 09:58:03 [2] SERVER -> CLIENT: 334 VXNlcm5hbWU6
+2026-06-11 09:58:03 [1] CLIENT -> SERVER: [credentials hidden]2026-06-11 09:58:05 [2] SERVER -> CLIENT: 334 UGFzc3dvcmQ6
+2026-06-11 09:58:05 [1] CLIENT -> SERVER: [credentials hidden]2026-06-11 09:58:07 [2] SERVER -> CLIENT: 535-5.7.8 Username and Password not accepted. For more information, go to
+535 5.7.8  https://support.google.com/mail/?p=BadCredentials 41be03b00d2f7-c86585b1f35sm992301a12.8 - gsmtp
+2026-06-11 09:58:07 [1] SMTP ERROR: Password command failed: 535-5.7.8 Username and Password not accepted. For more information, go to
+535 5.7.8  https://support.google.com/mail/?p=BadCredentials 41be03b00d2f7-c86585b1f35sm992301a12.8 - gsmtp
+2026-06-11 09:58:07 [2] SMTP Error: Could not authenticate.2026-06-11 09:58:07 [1] CLIENT -> SERVER: QUIT
+2026-06-11 09:58:09 [2] SERVER -> CLIENT: 221 2.0.0 closing connection 41be03b00d2f7-c86585b1f35sm992301a12.8 - gsmtp
+2026-06-11 09:58:09 [2] SMTP Error: Could not authenticate.2026-06-11 10:13:07 [2] SERVER -> CLIENT: 220 smtp.gmail.com ESMTP d9443c01a7336-2c16609df6esm293883775ad.48 - gsmtp
+2026-06-11 10:13:07 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-11 10:13:07 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [49.36.117.78]
+250-SIZE 35882577
+250-8BITMIME
+250-STARTTLS
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-11 10:13:07 [1] CLIENT -> SERVER: STARTTLS
+2026-06-11 10:13:08 [2] SERVER -> CLIENT: 220 2.0.0 Ready to start TLS
+2026-06-11 10:13:08 [1] CLIENT -> SERVER: EHLO localhost
+2026-06-11 10:13:09 [2] SERVER -> CLIENT: 250-smtp.gmail.com at your service, [49.36.117.78]
+250-SIZE 35882577
+250-8BITMIME
+250-AUTH LOGIN PLAIN XOAUTH2 PLAIN-CLIENTTOKEN OAUTHBEARER XOAUTH
+250-ENHANCEDSTATUSCODES
+250-PIPELINING
+250-CHUNKING
+250 SMTPUTF8
+2026-06-11 10:13:09 [1] CLIENT -> SERVER: AUTH LOGIN
+2026-06-11 10:13:09 [2] SERVER -> CLIENT: 334 VXNlcm5hbWU6
+2026-06-11 10:13:09 [1] CLIENT -> SERVER: [credentials hidden]2026-06-11 10:13:10 [2] SERVER -> CLIENT: 334 UGFzc3dvcmQ6
+2026-06-11 10:13:10 [1] CLIENT -> SERVER: [credentials hidden]2026-06-11 10:13:10 [2] SERVER -> CLIENT: 235 2.7.0 Accepted
+2026-06-11 10:13:10 [1] CLIENT -> SERVER: MAIL FROM:<ssm07.tdec@gmail.com>
+2026-06-11 10:13:11 [2] SERVER -> CLIENT: 250 2.1.0 OK d9443c01a7336-2c16609df6esm293883775ad.48 - gsmtp
+2026-06-11 10:13:11 [1] CLIENT -> SERVER: RCPT TO:<diptimahant3@gmail.com>
+2026-06-11 10:13:11 [2] SERVER -> CLIENT: 250 2.1.5 OK d9443c01a7336-2c16609df6esm293883775ad.48 - gsmtp
+2026-06-11 10:13:11 [1] CLIENT -> SERVER: DATA
+2026-06-11 10:13:13 [2] SERVER -> CLIENT: 354 Go ahead d9443c01a7336-2c16609df6esm293883775ad.48 - gsmtp
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: Date: Thu, 11 Jun 2026 10:13:06 +0200
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: To: diptimahant3@gmail.com
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: From: ShalaHub Admin <ssm07.tdec@gmail.com>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: Reply-To: ShalaHub Support <ssm07.tdec@gmail.com>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: Subject: Welcome to ShalaHub - Your Teacher Account Details
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: Message-ID: <3fRuZ26G8kHPQd5K9X39o11XXNzIlrvuGIHM3uuiVo@localhost>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: X-Mailer: PHPMailer 7.1.1 (https://github.com/PHPMailer/PHPMailer)
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: MIME-Version: 1.0
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: Content-Type: multipart/alternative;
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:  boundary="b1=_3fRuZ26G8kHPQd5K9X39o11XXNzIlrvuGIHM3uuiVo"
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: 
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: --b1=_3fRuZ26G8kHPQd5K9X39o11XXNzIlrvuGIHM3uuiVo
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: Content-Type: text/plain; charset=UTF-8
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: 
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: 
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                 
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                         ShalaHub
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                         Teacher Portal
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     Welcome, Manya  Mahant!
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     Your teacher account has been successfully created. You can use the following credentials to access the portal:
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                         📧 Login Email: diptimahant3@gmail.com
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                         🔑 Password: !owG2kClnM
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     ⚠️ For security reasons, we strongly recommend changing your password after your first login.
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     This is an automated message from ShalaHub. Please do not reply to this email.
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                 
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: 
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: --b1=_3fRuZ26G8kHPQd5K9X39o11XXNzIlrvuGIHM3uuiVo
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: Content-Type: text/html; charset=UTF-8
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: Content-Transfer-Encoding: 8bit
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: 
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: 
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                 <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;'>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     <div style='text-align: center; margin-bottom: 20px;'>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                         <h1 style='color: #2563eb; margin: 0;'>ShalaHub</h1>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                         <p style='color: #6b7280; margin: 5px 0 0 0;'>Teacher Portal</p>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     </div>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     <h2 style='color: #1f2937;'>Welcome, Manya  Mahant!</h2>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     <p style='color: #4b5563; line-height: 1.6;'>Your teacher account has been successfully created. You can use the following credentials to access the portal:</p>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     <div style='background: linear-gradient(135deg, #eff6ff, #dbeafe); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2563eb;'>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                         <p style='margin: 0 0 12px 0; font-size: 15px;'><b>📧 Login Email:</b> diptimahant3@gmail.com</p>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                         <p style='margin: 0; font-size: 15px;'><b>🔑 Password:</b> !owG2kClnM</p>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     </div>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     <p style='color: #dc2626; font-size: 13px; line-height: 1.5;'>⚠️ For security reasons, we strongly recommend changing your password after your first login.</p>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     <hr style='border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;'>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                     <p style='color: #9ca3af; font-size: 12px; text-align: center;'>This is an automated message from ShalaHub. Please do not reply to this email.</p>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER:                 </div>
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: 
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: 
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: --b1=_3fRuZ26G8kHPQd5K9X39o11XXNzIlrvuGIHM3uuiVo--
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: 
+2026-06-11 10:13:13 [1] CLIENT -> SERVER: .
+2026-06-11 10:13:15 [2] SERVER -> CLIENT: 250 2.0.0 OK  1781165604 d9443c01a7336-2c16609df6esm293883775ad.48 - gsmtp
+2026-06-11 10:13:15 [1] CLIENT -> SERVER: QUIT
+2026-06-11 10:13:15 [2] SERVER -> CLIENT: 221 2.0.0 closing connection d9443c01a7336-2c16609df6esm293883775ad.48 - gsmtp

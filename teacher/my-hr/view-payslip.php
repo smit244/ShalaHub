@@ -57,6 +57,11 @@ if (!$payslip) {
 $monthName = date('F', mktime(0, 0, 0, $payslip['month'], 10));
 $totalEarnings = $payslip['basic_salary'] + $payslip['allowances'] + $payslip['bonus'];
 $totalDeductions = $payslip['deductions'] + $payslip['pf_deduction'] + $payslip['esic_deduction'] + $payslip['tax_deduction'] + $payslip['unpaid_leave_deduction'];
+
+$verifyString = "payslip-" . $payslip['id'];
+$verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=payslip&payslip_id=" . $payslip['id'] . "&hash=" . $verifyHash;
+$qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" . urlencode($verifyUrl);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -102,9 +107,15 @@ $totalDeductions = $payslip['deductions'] + $payslip['pf_deduction'] + $payslip[
                         <p class="text-sm text-gray-500 mt-0.5"><i class="fa-solid fa-envelope mr-1"></i> <?php echo htmlspecialchars($school['email'] ?? ''); ?> | <i class="fa-solid fa-phone mr-1"></i> <?php echo htmlspecialchars($school['mobile'] ?? ''); ?></p>
                     </div>
                 </div>
-                <div class="text-right">
-                    <h2 class="text-3xl font-black text-gray-200 uppercase tracking-widest print:text-gray-400">Payslip</h2>
-                    <p class="text-sm font-bold text-indigo-600 mt-2"><?php echo $monthName . ' ' . $payslip['year']; ?></p>
+                <div class="text-right flex items-center gap-6 justify-end">
+                    <div class="text-center">
+                        <img src="<?php echo $qrCodeUrl; ?>" alt="Verify QR" class="w-16 h-16 border border-gray-200 rounded p-1 mx-auto bg-white">
+                        <p class="text-[8px] text-gray-400 mt-1 uppercase tracking-widest">Scan to Verify</p>
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-black text-gray-200 uppercase tracking-widest print:text-gray-400">Payslip</h2>
+                        <p class="text-sm font-bold text-indigo-600 mt-2"><?php echo $monthName . ' ' . $payslip['year']; ?></p>
+                    </div>
                 </div>
             </div>
 

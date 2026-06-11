@@ -25,6 +25,13 @@ if ($conn && !empty($receipt_no)) {
         $stmt = $conn->prepare($query);
         $stmt->execute([':receipt_no' => $receipt_no, ':sid' => $school_id]);
         $receipt = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if ($receipt) {
+            $verifyString = "feeslip-" . $receipt['id'];
+            $verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
+            $verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=feeslip&receipt_id=" . $receipt['id'] . "&hash=" . $verifyHash;
+            $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" . urlencode($verifyUrl);
+        }
     } catch (PDOException $e) {
         $error = "Error fetching receipt: " . $e->getMessage();
     }
@@ -49,12 +56,18 @@ if ($conn && !empty($receipt_no)) {
         <?php if ($receipt): ?>
             <div class="bg-white p-10 rounded-2xl shadow-sm border border-gray-100 print:shadow-none print:border-none print:p-0">
                 <!-- Receipt Header -->
-                <div class="text-center mb-10 pb-6 border-b border-gray-100">
-                    <div class="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center text-white mx-auto mb-4 print:bg-gray-800">
-                        <i class="fa-solid fa-graduation-cap text-2xl"></i>
+                <div class="flex justify-between items-start mb-10 pb-6 border-b border-gray-100">
+                    <div class="flex-1 text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center text-white mx-auto mb-4 print:bg-gray-800">
+                            <i class="fa-solid fa-graduation-cap text-2xl"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold text-gray-900 tracking-tight"><?php echo htmlspecialchars($_SESSION['school_name'] ?? 'ShalaHub School'); ?></h2>
+                        <p class="text-sm text-gray-500 mt-1">Fee Payment Receipt</p>
                     </div>
-                    <h2 class="text-3xl font-bold text-gray-900 tracking-tight"><?php echo htmlspecialchars($_SESSION['school_name'] ?? 'ShalaHub School'); ?></h2>
-                    <p class="text-sm text-gray-500 mt-1">Fee Payment Receipt</p>
+                    <div class="w-24 text-center">
+                        <img src="<?php echo $qrCodeUrl; ?>" alt="Verify QR" class="w-20 h-20 border border-gray-200 rounded p-1 mx-auto">
+                        <p class="text-[8px] text-gray-400 mt-1 tracking-wider uppercase">Scan to Verify</p>
+                    </div>
                 </div>
 
                 <!-- Receipt Details Grid -->

@@ -95,10 +95,10 @@ if ($conn) {
                                     <?php echo htmlspecialchars($sub['subject_code']); ?>
                                 </td>
                                 <td class="px-6 py-4 text-sm text-gray-600">
-                                    <?php echo htmlspecialchars($sub['subject_type']); ?>
+                                    <?php echo htmlspecialchars($sub['subject_type'] ?? 'Theory'); ?>
                                 </td>
                                 <td class="px-6 py-4 text-center">
-                                    <?php if ($sub['status'] === 'active'): ?>
+                                    <?php if (($sub['status'] ?? 'active') === 'active'): ?>
                                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 uppercase tracking-wider">Active</span>
                                     <?php else: ?>
                                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 uppercase tracking-wider">Inactive</span>

@@ -3,15 +3,22 @@
 
 // 1. Session Security Configuration
 // Enforce strong session cookie parameters BEFORE starting the session.
-$session_params = session_get_cookie_params();
+$sessionLifetime = 86400; // 1 day
+ini_set('session.gc_maxlifetime', $sessionLifetime);
+
 session_set_cookie_params([
-    'lifetime' => $session_params['lifetime'],
+    'lifetime' => $sessionLifetime,
     'path' => '/',
     'domain' => $_SERVER['HTTP_HOST'],
     'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on', // Only send over HTTPS if enabled
     'httponly' => true, // Prevent JavaScript access to session cookie
     'samesite' => 'Lax' // Mitigate CSRF attacks
 ]);
+
+// Define Application Secret for crypto/hashes
+if (!defined('APP_SECRET')) {
+    define('APP_SECRET', 'SHALAHUB_SECURE_QR_VERIFY_2026_KEY_998234');
+}
 
 // Start session if not already started
 if (session_status() === PHP_SESSION_NONE) {

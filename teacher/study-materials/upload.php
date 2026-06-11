@@ -99,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $mail->Host = 'smtp.gmail.com';
                 $mail->SMTPAuth = true;
                 $mail->Username = 'ssm07.tdec@gmail.com';
-                $mail->Password = 'lrnu cbzp ojfb mjfq';
+                $mail->Password = 'wnkwpzzrukmcgoxw';
                 $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
                 $mail->Port = 587;
 

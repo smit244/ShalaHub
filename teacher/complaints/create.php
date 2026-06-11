@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_complaint'])) 
                     // Usually we would configure SMTP here.
                     // For the sake of the demo, we will use standard mail() or minimal setup if SMTP isn't strictly enforced.
                     $mail->isHTML(true);
-                    $mail->setFrom('no-reply@shalahub.com', 'Shalahub School System');
+                    $mail->setFrom('ssm07.tdec@gmail.com', 'Shalahub School System');
                     $mail->addAddress($student_data['email'], $student_data['first_name'] . ' ' . $student_data['last_name']);
                     
                     $mail->Subject = "Disciplinary Notice: " . $subject;

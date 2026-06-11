@@ -6,6 +6,12 @@ class Database {
     private $password = "";        // ડેટાબેઝ પાસવર્ડ
     public $conn;
 
+    public function __construct() {
+        if (!defined('APP_SECRET')) {
+            define('APP_SECRET', 'SHALAHUB_SECURE_QR_VERIFY_2026_KEY_998234');
+        }
+    }
+
     public function getConnection() {
         $this->conn = null;
 

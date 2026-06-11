@@ -19,7 +19,7 @@ function sendResultEmail($student, $exam_name, $total_marks, $obtained_marks, $p
         $mail->SMTPAuth = true;
 
         $mail->Username = 'ssm07.tdec@gmail.com';
-        $mail->Password = 'lrnu cbzp ojfb mjfq';
+        $mail->Password = 'wnkwpzzrukmcgoxw';
 
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port = 587;

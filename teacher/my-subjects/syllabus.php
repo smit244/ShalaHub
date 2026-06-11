@@ -4,6 +4,7 @@ $pageTitle = 'Syllabus Tracker - ShalaHub';
 $topbarTitle = 'Syllabus Management';
 
 $subject_id = $_GET['id'] ?? 1;
+$school_id = $_SESSION['school_id'] ?? 0;
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 $database = new Database();
@@ -61,14 +62,14 @@ $completion_percentage = 0;
 $chapters = [];
 
 if ($conn) {
-    $stmt = $conn->prepare("SELECT * FROM chapters WHERE subject_id = :sid ORDER BY chapter_no ASC");
-    $stmt->execute(['sid' => $subject_id]);
+    $stmt = $conn->prepare("SELECT * FROM chapters WHERE subject_id = :sid AND school_id = :school_id ORDER BY chapter_no ASC");
+    $stmt->execute(['sid' => $subject_id, 'school_id' => $school_id]);
     $chaptersDb = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $total_progress = 0;
     foreach ($chaptersDb as $ch) {
-        $st = $conn->prepare("SELECT * FROM topics WHERE chapter_id = :cid ORDER BY id ASC");
-        $st->execute(['cid' => $ch['id']]);
+        $st = $conn->prepare("SELECT * FROM topics WHERE chapter_id = :cid AND school_id = :school_id ORDER BY id ASC");
+        $st->execute(['cid' => $ch['id'], 'school_id' => $school_id]);
         $topicsDb = $st->fetchAll(PDO::FETCH_ASSOC);
 
         $topics = [];

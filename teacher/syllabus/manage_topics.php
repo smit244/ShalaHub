@@ -12,6 +12,7 @@ $database = new Database();
 $conn = $database->getConnection();
 
 $subject_id = $_GET['subject_id'] ?? 0;
+$school_id = $_SESSION['school_id'] ?? 0;
 
 if (!$conn || !$subject_id) {
     echo "<script>window.location.href='index.php';</script>";
@@ -44,8 +45,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $chapter_no = $_POST['chapter_no'] ?? '';
         $title = $_POST['title'] ?? '';
         if ($chapter_no && $title) {
-            $stmt = $conn->prepare("INSERT INTO chapters (subject_id, chapter_no, title, status, progress) VALUES (:sid, :cno, :title, 'pending', 0)");
-            $stmt->execute(['sid' => $subject_id, 'cno' => $chapter_no, 'title' => $title]);
+            $stmt = $conn->prepare("INSERT INTO chapters (subject_id, school_id, chapter_no, title, status, progress) VALUES (:sid, :school_id, :cno, :title, 'pending', 0)");
+            $stmt->execute(['sid' => $subject_id, 'school_id' => $school_id, 'cno' => $chapter_no, 'title' => $title]);
             $_SESSION['success'] = "Chapter added successfully.";
         }
     } elseif ($action === 'delete_chapter') {
@@ -59,8 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $chapter_id = $_POST['chapter_id'] ?? 0;
         $title = $_POST['title'] ?? '';
         if ($chapter_id && $title) {
-            $stmt = $conn->prepare("INSERT INTO topics (chapter_id, title, status) VALUES (:cid, :title, 'pending')");
-            $stmt->execute(['cid' => $chapter_id, 'title' => $title]);
+            $stmt = $conn->prepare("INSERT INTO topics (chapter_id, school_id, title, status) VALUES (:cid, :school_id, :title, 'pending')");
+            $stmt->execute(['cid' => $chapter_id, 'school_id' => $school_id, 'title' => $title]);
             updateChapterProgress($conn, $chapter_id);
             $_SESSION['success'] = "Topic added successfully.";
         }
@@ -85,14 +86,14 @@ $stmt->execute(['sid' => $subject_id]);
 $subjectName = $stmt->fetchColumn() ?: 'Unknown Subject';
 
 // Fetch chapters and topics
-$stmt = $conn->prepare("SELECT * FROM chapters WHERE subject_id = :sid ORDER BY chapter_no ASC");
-$stmt->execute(['sid' => $subject_id]);
+$stmt = $conn->prepare("SELECT * FROM chapters WHERE subject_id = :sid AND school_id = :school_id ORDER BY chapter_no ASC");
+$stmt->execute(['sid' => $subject_id, 'school_id' => $school_id]);
 $chaptersDb = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $chapters = [];
 foreach ($chaptersDb as $ch) {
-    $st = $conn->prepare("SELECT * FROM topics WHERE chapter_id = :cid ORDER BY id ASC");
-    $st->execute(['cid' => $ch['id']]);
+    $st = $conn->prepare("SELECT * FROM topics WHERE chapter_id = :cid AND school_id = :school_id ORDER BY id ASC");
+    $st->execute(['cid' => $ch['id'], 'school_id' => $school_id]);
     $topicsDb = $st->fetchAll(PDO::FETCH_ASSOC);
 
     $chapters[] = [

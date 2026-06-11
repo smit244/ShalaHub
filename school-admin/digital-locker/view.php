@@ -121,6 +121,7 @@ try {
         if (!isset($grouped[$eid])) {
             $grouped[$eid] = [
                 'exam' => [
+                    'exam_id' => $eid,
                     'exam_name' => $row['exam_name'],
                     'start_date' => $row['start_date']
                 ],
@@ -332,9 +333,9 @@ try {
                                         </table>
                                     </div>
                                     <div class="bg-gray-50 px-6 py-3 border-t border-gray-100 flex justify-end">
-                                        <button onclick="alert('PDF Generation would happen here in production.')" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center">
-                                            <i class="fa-solid fa-print mr-1.5"></i> Print Report Card
-                                        </button>
+                                        <a href="../../student/digital-locker/print-marksheet.php?student_id=<?php echo $student_id; ?>&exam_id=<?php echo $rc['exam']['exam_id']; ?>" target="_blank" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center bg-indigo-50 px-4 py-2 rounded-lg border border-indigo-100 transition-colors">
+                                            <i class="fa-solid fa-print mr-1.5"></i> Print Official Marksheet
+                                        </a>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
