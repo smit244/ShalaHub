@@ -107,7 +107,8 @@ if (!$receipt) {
 
             <!-- Table -->
             <div class="mb-8 border border-gray-200 rounded-xl overflow-hidden">
-                <div class="overflow-x-auto">`r`n<table class="w-full text-left">
+                <div class="overflow-x-auto">
+<table class="w-full text-left">
                     <thead class="bg-gray-50 border-b border-gray-200">
                         <tr>
                             <th class="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Description</th>
@@ -131,7 +132,8 @@ if (!$receipt) {
                             <td class="p-4 text-right text-2xl font-black text-indigo-600">₹<?php echo number_format($receipt['amount'], 2); ?></td>
                         </tr>
                     </tfoot>
-                </table>`r`n</div>
+                </table>
+</div>
             </div>
 
             <!-- Footer -->
@@ -161,4 +163,5 @@ if (!$receipt) {
 
 </body>
 </html>
+
 

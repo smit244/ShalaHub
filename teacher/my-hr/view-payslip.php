@@ -158,7 +158,8 @@ $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" . 
                         <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Earnings</h3>
                     </div>
                     <div class="p-0">
-                        <table class="w-full text-sm">
+                        <div class="overflow-x-auto">
+<table class="w-full text-sm">
                             <tr class="border-b border-gray-50">
                                 <td class="py-4 px-6 text-gray-600 font-medium">Basic Salary</td>
                                 <td class="py-4 px-6 text-right font-bold text-gray-900">₹<?php echo number_format($payslip['basic_salary'], 2); ?></td>
@@ -172,6 +173,7 @@ $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" . 
                                 <td class="py-4 px-6 text-right font-bold text-gray-900">₹<?php echo number_format($payslip['bonus'], 2); ?></td>
                             </tr>
                         </table>
+</div>
                     </div>
                 </div>
                 
@@ -181,7 +183,8 @@ $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" . 
                         <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Deductions</h3>
                     </div>
                     <div class="p-0">
-                        <table class="w-full text-sm">
+                        <div class="overflow-x-auto">
+<table class="w-full text-sm">
                             <tr class="border-b border-gray-50">
                                 <td class="py-3 px-6 text-gray-600 font-medium">PF Deduction</td>
                                 <td class="py-3 px-6 text-right font-bold text-gray-900">₹<?php echo number_format($payslip['pf_deduction'], 2); ?></td>
@@ -203,6 +206,7 @@ $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" . 
                                 <td class="py-3 px-6 text-right font-bold text-gray-900">₹<?php echo number_format($payslip['deductions'], 2); ?></td>
                             </tr>
                         </table>
+</div>
                     </div>
                 </div>
                 
@@ -255,3 +259,4 @@ $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" . 
 
 </body>
 </html>
+

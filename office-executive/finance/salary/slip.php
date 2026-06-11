@@ -111,7 +111,8 @@ $totalDeductions = $slip['deductions'];
                         <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Earnings</h3>
                     </div>
                     <div class="p-0">
-                        <table class="w-full text-sm">
+                        <div class="overflow-x-auto">
+<table class="w-full text-sm">
                             <tr class="border-b border-gray-50">
                                 <td class="py-4 px-6 text-gray-600 font-medium">Basic Salary</td>
                                 <td class="py-4 px-6 text-right font-bold text-gray-900">₹<?php echo number_format($slip['basic_salary'], 2); ?></td>
@@ -125,6 +126,7 @@ $totalDeductions = $slip['deductions'];
                                 <td class="py-4 px-6 text-right font-bold text-gray-900">₹<?php echo number_format($slip['bonus'], 2); ?></td>
                             </tr>
                         </table>
+</div>
                     </div>
                 </div>
 
@@ -134,12 +136,14 @@ $totalDeductions = $slip['deductions'];
                         <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Deductions</h3>
                     </div>
                     <div class="p-0">
-                        <table class="w-full text-sm">
+                        <div class="overflow-x-auto">
+<table class="w-full text-sm">
                             <tr>
                                 <td class="py-4 px-6 text-gray-600 font-medium">Other Deductions</td>
                                 <td class="py-4 px-6 text-right font-bold text-gray-900">₹<?php echo number_format($slip['deductions'], 2); ?></td>
                             </tr>
                         </table>
+</div>
                     </div>
                 </div>
 
@@ -192,3 +196,4 @@ $totalDeductions = $slip['deductions'];
 
 </body>
 </html>
+

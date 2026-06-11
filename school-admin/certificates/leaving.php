@@ -103,7 +103,8 @@ $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . 
 
         <!-- Body content -->
         <div class="flex-1 px-8 text-[15px]">
-            <table class="w-full border-collapse">
+            <div class="overflow-x-auto">
+<table class="w-full border-collapse">
                 <tbody>
                     <tr class="mb-4 block">
                         <td class="w-8 align-top font-bold text-gray-700">1.</td>
@@ -174,6 +175,7 @@ $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . 
                     </tr>
                 </tbody>
             </table>
+</div>
             
             <p class="mt-8 text-sm text-gray-600 font-semibold italic text-center">Certified that the above information is in accordance with the School Register.</p>
         </div>
@@ -203,3 +205,4 @@ $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . 
     </div>
 </body>
 </html>
+

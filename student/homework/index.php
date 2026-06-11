@@ -125,7 +125,8 @@ if (!is_dir($uploadDir)) {
                 </div>
             <?php else: ?>
                 <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                    <div class="overflow-x-auto">`r`n<table class="w-full text-left text-sm">
+                    <div class="overflow-x-auto">
+<table class="w-full text-left text-sm">
                         <thead class="bg-gray-50 text-gray-600">
                             <tr>
                                 <th class="px-6 py-4 font-semibold">Subject & Title</th>
@@ -161,7 +162,8 @@ if (!is_dir($uploadDir)) {
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
-                    </table>`r`n</div>
+                    </table>
+</div>
                     <?php if(count($completedHomework) > 5): ?>
                     <div class="px-6 py-3 bg-gray-50 border-t border-gray-100 text-center">
                         <a href="history.php" class="text-sm text-gray-600 hover:text-gray-900 font-medium">View all <?php echo count($completedHomework); ?> submissions</a>
@@ -175,4 +177,5 @@ if (!is_dir($uploadDir)) {
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+
 

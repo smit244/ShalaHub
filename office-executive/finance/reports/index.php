@@ -148,7 +148,8 @@ elseif ($report_type == 'profit_loss') {
 
             <?php else: ?>
                 <!-- Transaction List View (Income, Expense, Salary) -->
-                <div class="overflow-x-auto">`r`n<table class="w-full text-left border-collapse">
+                <div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-gray-100 border-b-2 border-gray-300 text-sm font-bold text-gray-700">
                             <th class="px-4 py-3">Date</th>
@@ -193,7 +194,8 @@ elseif ($report_type == 'profit_loss') {
                             </td>
                         </tr>
                     </tfoot>
-                </table>`r`n</div>
+                </table>
+</div>
             <?php endif; ?>
             
             <!-- Report Footer -->
@@ -215,4 +217,5 @@ elseif ($report_type == 'profit_loss') {
 </style>
 
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>
+
 

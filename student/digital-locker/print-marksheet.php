@@ -115,7 +115,8 @@ $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" . 
         </div>
 
         <!-- Marks Table -->
-        <table class="w-full text-left border-collapse border border-gray-300 mb-8">
+        <div class="overflow-x-auto">
+<table class="w-full text-left border-collapse border border-gray-300 mb-8">
             <thead>
                 <tr class="bg-gray-100 border-b border-gray-300">
                     <th class="py-3 px-4 font-bold text-gray-800 border-r border-gray-300">Subject Name</th>
@@ -141,6 +142,7 @@ $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" . 
                 </tr>
             </tfoot>
         </table>
+</div>
 
         <!-- Footer -->
         <div class="flex justify-between items-end mt-16 pt-8">
@@ -155,3 +157,4 @@ $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" . 
     </div>
 </body>
 </html>
+

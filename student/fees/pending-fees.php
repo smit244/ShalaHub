@@ -284,7 +284,8 @@ if ($conn && $student_id && $class_id) {
                     <h3 class="font-bold text-gray-900 flex items-center"><i class="fa-solid fa-clock-rotate-left text-indigo-500 mr-2"></i> Payment History</h3>
                 </div>
                 <div class="overflow-y-auto flex-1 p-0">
-                    <div class="overflow-x-auto">`r`n<table class="w-full text-left border-collapse">
+                    <div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
                         <thead class="sticky top-0 bg-white shadow-sm z-10">
                             <tr class="border-b border-gray-100 text-[11px] uppercase tracking-wider text-gray-400 font-bold">
                                 <th class="p-4 pl-6">Fee Name</th>
@@ -322,7 +323,8 @@ if ($conn && $student_id && $class_id) {
                                 <?php endforeach; ?>
                             <?php endif; ?>
                         </tbody>
-                    </table>`r`n</div>
+                    </table>
+</div>
                 </div>
             </div>
         </div>
@@ -331,4 +333,5 @@ if ($conn && $student_id && $class_id) {
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+
 

@@ -265,7 +265,8 @@ try {
                                         </div>
                                     </div>
                                     <div class="p-0">
-                                        <table class="w-full text-left text-sm">
+                                        <div class="overflow-x-auto">
+<table class="w-full text-left text-sm">
                                             <thead class="bg-gray-50 text-gray-500">
                                                 <tr>
                                                     <th class="py-2 px-6 font-medium">Subject</th>
@@ -281,6 +282,7 @@ try {
                                                 <?php endforeach; ?>
                                             </tbody>
                                         </table>
+</div>
                                     </div>
                                     <div class="bg-gray-50 px-6 py-3 border-t border-gray-100 flex justify-end">
                                         <button onclick="alert('PDF Generation would happen here in production.')" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center">
@@ -319,3 +321,4 @@ function switchTab(tabId) {
 </script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+

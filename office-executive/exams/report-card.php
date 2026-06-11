@@ -136,7 +136,8 @@ if ($student_id && $report_data) {
             $custom_css = $row['css_content'];
             
             // Build Marks Table HTML
-            $marks_html = '<table style="width: 100%; text-align: center; border-collapse: collapse; border: 2px solid #333; margin-bottom: 20px;">
+            $marks_html = '<div class="overflow-x-auto">
+<table style="width: 100%; text-align: center; border-collapse: collapse; border: 2px solid #333; margin-bottom: 20px;">
                 <thead style="background: #f3f4f6;">
                     <tr>
                         <th style="padding: 12px; border: 1px solid #333; text-align: left; text-transform: uppercase; font-size: 14px; font-weight: bold; color: #374151;">Subject</th>
@@ -171,7 +172,8 @@ if ($student_id && $report_data) {
             } else {
                 $marks_html .= '<tr><td colspan="5" style="padding: 24px; color: #6b7280;">No subjects configured for this exam.</td></tr>';
             }
-            $marks_html .= '</tbody></table>';
+            $marks_html .= '</tbody></table>
+</div>';
 
             $photoPath = !empty($report_data['student']['doc_passport']) ? "/shalahub/" . htmlspecialchars($report_data['student']['doc_passport']) : "/shalahub/assets/images/default-avatar.png";
             $photoHtml = '<img src="' . $photoPath . '" alt="Student Photo" style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;">';
@@ -285,7 +287,8 @@ if ($student_id && $report_data) {
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden print-hidden">
                     <?php if (count($students) > 0): ?>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
+                            <div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-gray-50 border-b border-gray-100 text-xs uppercase tracking-wider text-gray-500 font-semibold">
                                         <th class="p-4 w-24">Roll No</th>
@@ -307,6 +310,7 @@ if ($student_id && $report_data) {
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
+</div>
                         </div>
                     <?php else: ?>
                         <div class="p-6">
@@ -335,3 +339,4 @@ if ($student_id && $report_data) {
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+

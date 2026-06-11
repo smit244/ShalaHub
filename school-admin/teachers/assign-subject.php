@@ -190,7 +190,8 @@ $fullName = htmlspecialchars($teacher['first_name'] . ' ' . $teacher['last_name'
                         </div>
                     <?php else: ?>
                         <div class="p-0">
-                            <div class="overflow-x-auto">`r`n<table class="w-full text-left">
+                            <div class="overflow-x-auto">
+<table class="w-full text-left">
                                 <thead>
                                     <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider border-b border-gray-100">
                                         <th class="p-4 font-semibold">Subject</th>
@@ -211,7 +212,8 @@ $fullName = htmlspecialchars($teacher['first_name'] . ' ' . $teacher['last_name'
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
-                            </table>`r`n</div>
+                            </table>
+</div>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -222,4 +224,5 @@ $fullName = htmlspecialchars($teacher['first_name'] . ' ' . $teacher['last_name'
 </main>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+
 
