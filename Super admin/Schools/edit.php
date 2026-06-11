@@ -119,7 +119,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                         <!-- School Code -->
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">School Code <span class="text-red-500">*</span></label>
-                            <input type="text" name="school_code" value="<?php echo htmlspecialchars($school['school_code']); ?>" required class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                            <input type="text" name="school_code" id="school_code" value="<?php echo htmlspecialchars($school['school_code']); ?>" required class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                         </div>
 
                         <!-- Status -->
@@ -157,7 +157,8 @@ require_once __DIR__ . '/../includes/topbar.php';
                                 <!-- Custom Domain -->
                                 <div>
                                     <label class="block text-sm font-semibold text-gray-700 mb-2">Custom Domain</label>
-                                    <input type="text" name="custom_domain" value="<?php echo htmlspecialchars($school['custom_domain'] ?? ''); ?>" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="e.g. school.com">
+                                    <input type="text" name="custom_domain" id="custom_domain" value="<?php echo htmlspecialchars($school['custom_domain'] ?? ''); ?>" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="e.g. school.com">
+                                    <div id="domain_feedback" class="mt-1 text-sm font-medium"></div>
                                 </div>
                                 
                                 <!-- Theme Color -->
@@ -189,4 +190,45 @@ require_once __DIR__ . '/../includes/topbar.php';
             </div>
 
         </main>
+<script>
+    let domainTimer;
+    const domainInput = document.getElementById('custom_domain');
+    const codeInput = document.getElementById('school_code');
+    const feedback = document.getElementById('domain_feedback');
+    const currentSchoolId = <?php echo $school['id']; ?>;
+
+    domainInput.addEventListener('input', function() {
+        clearTimeout(domainTimer);
+        const domain = this.value.trim();
+        
+        if (domain === '') {
+            feedback.innerHTML = '';
+            return;
+        }
+
+        feedback.innerHTML = '<span class="text-gray-500"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking availability...</span>';
+
+        domainTimer = setTimeout(() => {
+            fetch(`check-domain.php?domain=${encodeURIComponent(domain)}&exclude_id=${currentSchoolId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'available') {
+                        feedback.innerHTML = '<span class="text-green-600"><i class="fa-solid fa-check-circle mr-1"></i> Available</span>';
+                    } else if (data.status === 'taken') {
+                        const code = codeInput.value.trim().toLowerCase() || 'school';
+                        const suggested = `${code}.shalahub.com`;
+                        feedback.innerHTML = `<span class="text-red-600"><i class="fa-solid fa-times-circle mr-1"></i> Not Available.</span> <button type="button" onclick="useSubdomain('${suggested}')" class="text-indigo-600 hover:underline ml-1 font-semibold">Use ${suggested} instead?</button>`;
+                    }
+                })
+                .catch(err => {
+                    feedback.innerHTML = '<span class="text-red-500">Error checking domain.</span>';
+                });
+        }, 500);
+    });
+
+    function useSubdomain(domain) {
+        domainInput.value = domain;
+        domainInput.dispatchEvent(new Event('input'));
+    }
+</script>
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
