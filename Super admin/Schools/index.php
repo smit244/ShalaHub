@@ -69,6 +69,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                                 <th class="px-6 py-4">School Details</th>
                                 <th class="px-6 py-4">Contact</th>
                                 <th class="px-6 py-4">Status</th>
+                                <th class="px-6 py-4">Features</th>
                                 <th class="px-6 py-4">Joined Date</th>
                                 <th class="px-6 py-4 text-right">Actions</th>
                             </tr>
@@ -102,6 +103,38 @@ require_once __DIR__ . '/../includes/topbar.php';
                                                     <i class="fa-solid fa-circle text-[8px] mr-1.5"></i> Inactive
                                                 </span>
                                             <?php endif; ?>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex flex-wrap gap-1">
+                                                <?php
+                                                $feature_labels = [
+                                                    'student_management' => 'Students',
+                                                    'hr_payroll' => 'HR',
+                                                    'exams' => 'Exams',
+                                                    'fees' => 'Fees',
+                                                    'digital_locker' => 'Locker',
+                                                    'homework' => 'Homework',
+                                                    'study_materials' => 'Study',
+                                                    'attendance' => 'Attendance'
+                                                ];
+                                                $active_features = [];
+                                                if (!empty($school['features'])) {
+                                                    $active_features = json_decode($school['features'], true) ?: [];
+                                                } else {
+                                                    $active_features = array_keys($feature_labels); // Default all
+                                                }
+                                                $count = 0;
+                                                foreach ($active_features as $f) {
+                                                    if ($count < 3 && isset($feature_labels[$f])) {
+                                                        echo '<span class="px-2 py-0.5 text-[10px] bg-blue-50 text-blue-600 border border-blue-100 rounded-full font-medium whitespace-nowrap">' . $feature_labels[$f] . '</span>';
+                                                    }
+                                                    $count++;
+                                                }
+                                                if ($count > 3) {
+                                                    echo '<span class="px-2 py-0.5 text-[10px] bg-gray-100 text-gray-600 border border-gray-200 rounded-full font-medium">+' . ($count - 3) . ' more</span>';
+                                                }
+                                                ?>
+                                            </div>
                                         </td>
                                         <td class="px-6 py-4 text-sm text-gray-600 font-medium">
                                             <?php echo date('M d, Y', strtotime($school['created_at'])); ?>

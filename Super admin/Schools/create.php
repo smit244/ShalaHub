@@ -140,6 +140,31 @@ require_once __DIR__ . '/../includes/topbar.php';
 
                     </div>
 
+                    <!-- Features Selection -->
+                    <div class="mt-8 border-t border-gray-100 pt-6">
+                        <h4 class="text-md font-bold text-gray-800 mb-4"><i class="fa-solid fa-layer-group mr-2"></i>Module Features (Enable/Disable)</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            <?php
+                            $modules = [
+                                'student_management' => 'Student Management',
+                                'hr_payroll' => 'HR & Payroll',
+                                'exams' => 'Exams & Results',
+                                'fees' => 'Fee Management',
+                                'digital_locker' => 'Digital Locker',
+                                'homework' => 'Homework',
+                                'study_materials' => 'Study Materials',
+                                'attendance' => 'Attendance'
+                            ];
+                            foreach ($modules as $key => $label):
+                            ?>
+                            <div class="flex items-center">
+                                <input type="checkbox" name="features[]" id="feature_<?php echo $key; ?>" value="<?php echo $key; ?>" checked class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500">
+                                <label for="feature_<?php echo $key; ?>" class="ml-2 text-sm font-medium text-gray-700"><?php echo $label; ?></label>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
                     <div class="mt-8 flex justify-end space-x-4 border-t border-gray-100 pt-6">
                         <a href="index.php" class="px-6 py-2 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors">Cancel</a>
                         <button type="submit" class="px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 shadow-md transition-colors flex items-center">

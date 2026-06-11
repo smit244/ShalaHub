@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $custom_domain = !empty($_POST['custom_domain']) ? $_POST['custom_domain'] : null;
     $theme_color = !empty($_POST['theme_color']) ? $_POST['theme_color'] : null;
     $trial_ends_at = !empty($_POST['trial_ends_at']) ? $_POST['trial_ends_at'] : null;
+    $features = isset($_POST['features']) ? json_encode($_POST['features']) : json_encode([]);
 
     if (empty($school_name) || empty($school_code) || empty($email)) {
         $_SESSION['error'] = "School Name, Code, and Email are required fields.";
@@ -34,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $conn->beginTransaction();
 
         // 1. Insert into schools table
-        $schoolQuery = "INSERT INTO schools (school_name, school_code, email, phone, address, status, custom_domain, theme_color, trial_ends_at) VALUES (:name, :code, :email, :phone, :address, :status, :cdomain, :tcolor, :trialends)";
+        $schoolQuery = "INSERT INTO schools (school_name, school_code, email, phone, address, status, custom_domain, theme_color, trial_ends_at, features) VALUES (:name, :code, :email, :phone, :address, :status, :cdomain, :tcolor, :trialends, :features)";
         $schoolStmt = $conn->prepare($schoolQuery);
         $schoolStmt->bindParam(':name', $school_name);
         $schoolStmt->bindParam(':code', $school_code);
@@ -45,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $schoolStmt->bindParam(':cdomain', $custom_domain);
         $schoolStmt->bindParam(':tcolor', $theme_color);
         $schoolStmt->bindParam(':trialends', $trial_ends_at);
+        $schoolStmt->bindParam(':features', $features);
         $schoolStmt->execute();
 
         $school_id = $conn->lastInsertId();

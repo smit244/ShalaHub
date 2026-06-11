@@ -26,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $custom_domain = !empty($_POST['custom_domain']) ? $_POST['custom_domain'] : null;
     $theme_color = !empty($_POST['theme_color']) ? $_POST['theme_color'] : null;
     $trial_ends_at = !empty($_POST['trial_ends_at']) ? $_POST['trial_ends_at'] : null;
+    $features = isset($_POST['features']) ? json_encode($_POST['features']) : json_encode([]);
 
     if (empty($school_name) || empty($school_code)) {
         $_SESSION['error'] = "School Name and Code are required.";
@@ -34,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        $updateQuery = "UPDATE schools SET school_name = :name, school_code = :code, phone = :phone, address = :address, status = :status, custom_domain = :cdomain, theme_color = :tcolor, trial_ends_at = :trialends WHERE id = :id";
+        $updateQuery = "UPDATE schools SET school_name = :name, school_code = :code, phone = :phone, address = :address, status = :status, custom_domain = :cdomain, theme_color = :tcolor, trial_ends_at = :trialends, features = :features WHERE id = :id";
         $stmt = $conn->prepare($updateQuery);
         $stmt->bindParam(':name', $school_name);
         $stmt->bindParam(':code', $school_code);
@@ -44,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bindParam(':cdomain', $custom_domain);
         $stmt->bindParam(':tcolor', $theme_color);
         $stmt->bindParam(':trialends', $trial_ends_at);
+        $stmt->bindParam(':features', $features);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
         
@@ -178,6 +180,43 @@ require_once __DIR__ . '/../includes/topbar.php';
                             </div>
                         </div>
 
+                    </div>
+
+                    <!-- Features Selection -->
+                    <div class="mt-8 border-t border-gray-100 pt-6">
+                        <h4 class="text-md font-bold text-gray-800 mb-4"><i class="fa-solid fa-layer-group mr-2"></i>Module Features (Enable/Disable)</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            <?php
+                            $modules = [
+                                'student_management' => 'Student Management',
+                                'hr_payroll' => 'HR & Payroll',
+                                'exams' => 'Exams & Results',
+                                'fees' => 'Fee Management',
+                                'digital_locker' => 'Digital Locker',
+                                'homework' => 'Homework',
+                                'study_materials' => 'Study Materials',
+                                'attendance' => 'Attendance'
+                            ];
+                            $active_features = [];
+                            if (!empty($school['features'])) {
+                                $decoded = json_decode($school['features'], true);
+                                if (is_array($decoded)) {
+                                    $active_features = $decoded;
+                                }
+                            } else {
+                                // Default all if empty for backward compatibility
+                                $active_features = array_keys($modules);
+                            }
+                            
+                            foreach ($modules as $key => $label):
+                                $isChecked = in_array($key, $active_features) ? 'checked' : '';
+                            ?>
+                            <div class="flex items-center">
+                                <input type="checkbox" name="features[]" id="feature_<?php echo $key; ?>" value="<?php echo $key; ?>" <?php echo $isChecked; ?> class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500">
+                                <label for="feature_<?php echo $key; ?>" class="ml-2 text-sm font-medium text-gray-700"><?php echo $label; ?></label>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
 
                     <div class="mt-8 flex justify-end space-x-4 border-t border-gray-100 pt-6">
