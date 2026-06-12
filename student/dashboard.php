@@ -27,9 +27,26 @@ if ($conn) {
         // Attendance logic mockup (usually calculated from attendance table)
         // $stmt = $conn->prepare("...");
 
-        // Pending Fees (Mockup)
-        // $stmt = $conn->prepare("...");
-        $pendingFeesAmount = 2500;
+        // Calculate Real Pending Fees
+        $pendingFeesAmount = 0;
+        try {
+            $totalRequired = 0;
+            $totalPaid = 0;
+
+            // 1. Get total required fees for student's class
+            $stmtReq = $conn->prepare("SELECT SUM(amount) FROM fee_structure WHERE class_id = :cid AND school_id = :sid AND status = 'active'");
+            $stmtReq->execute([':cid' => $class_id, ':sid' => $school_id]);
+            $totalRequired = (float)$stmtReq->fetchColumn();
+
+            // 2. Get total paid fees by student
+            $stmtPaid = $conn->prepare("SELECT SUM(amount) FROM fee_payments WHERE student_id = :stid");
+            $stmtPaid->execute([':stid' => $student_id]);
+            $totalPaid = (float)$stmtPaid->fetchColumn();
+
+            $pendingFeesAmount = max(0, $totalRequired - $totalPaid);
+        } catch (Exception $e) {
+            $pendingFeesAmount = 0;
+        }
 
         // Upcoming Exams (Mockup)
         try {

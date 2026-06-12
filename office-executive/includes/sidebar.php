@@ -45,14 +45,18 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
 
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Operations</p>
 
-        <a href="<?php echo $basePath; ?>students/index.php" class="nav-item <?php echo ($currentPage == 'students') ? 'active' : ''; ?>">
+        <?php $l_stu = !has_feature('student_management'); ?>
+        <a href="<?php echo $l_stu ? '/shalahub/locked_feature.php?feature=student_management' : $basePath . 'students/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'students') ? 'active' : ''; ?> <?php echo $l_stu ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-users"></i>
-            <span>Students</span>
+            <span class="flex-1">Students</span>
+            <?php if($l_stu): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
 
-        <a href="<?php echo $basePath; ?>digital-locker/index.php" class="nav-item <?php echo ($currentPage == 'digital-locker') ? 'active' : ''; ?>">
+        <?php $l_dig = !has_feature('digital_locker'); ?>
+        <a href="<?php echo $l_dig ? '/shalahub/locked_feature.php?feature=digital_locker' : $basePath . 'digital-locker/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'digital-locker') ? 'active' : ''; ?> <?php echo $l_dig ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-box-archive text-indigo-400"></i>
-            <span>Digital Locker</span>
+            <span class="flex-1">Digital Locker</span>
+            <?php if($l_dig): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
 
          <a href="<?php echo $basePath; ?>teachers/index.php" class="nav-item <?php echo ($currentPage == 'teachers') ? 'active' : ''; ?>">
@@ -60,9 +64,11 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Teachers</span>
         </a>
 
-        <a href="<?php echo $basePath; ?>attendance/student-attendance.php" class="nav-item <?php echo ($currentPage == 'attendance') ? 'active' : ''; ?>">
+        <?php $l_att = !has_feature('attendance'); ?>
+        <a href="<?php echo $l_att ? '/shalahub/locked_feature.php?feature=attendance' : $basePath . 'attendance/student-attendance.php'; ?>" class="nav-item <?php echo ($currentPage == 'attendance') ? 'active' : ''; ?> <?php echo $l_att ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-clipboard-check"></i>
-            <span>Attendance</span>
+            <span class="flex-1">Attendance</span>
+            <?php if($l_att): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
 
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Academic Support</p>
@@ -84,68 +90,85 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Academic Calendar</span>
         </a>
 
+        <?php $l_doc = !has_feature('digital_locker'); ?>
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Document Management</p>
 
-        <a href="<?php echo $basePath; ?>document-templates/index.php" class="nav-item <?php echo ($currentPage == 'document-templates') ? 'active' : ''; ?>">
+        <a href="<?php echo $l_doc ? '/shalahub/locked_feature.php?feature=digital_locker' : $basePath . 'document-templates/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'document-templates') ? 'active' : ''; ?> <?php echo $l_doc ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-layer-group"></i>
-            <span>Template Designer</span>
+            <span class="flex-1">Template Designer</span>
+            <?php if($l_doc): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
-        <a href="<?php echo $basePath; ?>documents/students.php" class="nav-item <?php echo ($currentPage == 'student_documents') ? 'active' : ''; ?>">
+        <a href="<?php echo $l_doc ? '/shalahub/locked_feature.php?feature=digital_locker' : $basePath . 'documents/students.php'; ?>" class="nav-item <?php echo ($currentPage == 'student_documents') ? 'active' : ''; ?> <?php echo $l_doc ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-file-invoice"></i>
-            <span>Student Documents</span>
+            <span class="flex-1">Student Documents</span>
+            <?php if($l_doc): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
-        <a href="<?php echo $basePath; ?>documents/staff.php" class="nav-item <?php echo ($currentPage == 'staff_documents') ? 'active' : ''; ?>">
+        <a href="<?php echo $l_doc ? '/shalahub/locked_feature.php?feature=digital_locker' : $basePath . 'documents/staff.php'; ?>" class="nav-item <?php echo ($currentPage == 'staff_documents') ? 'active' : ''; ?> <?php echo $l_doc ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-file-signature"></i>
-            <span>Staff Documents</span>
+            <span class="flex-1">Staff Documents</span>
+            <?php if($l_doc): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
-        <a href="<?php echo $basePath; ?>documents/expiring.php" class="nav-item <?php echo ($currentPage == 'expiring_documents') ? 'active' : ''; ?>">
+        <a href="<?php echo $l_doc ? '/shalahub/locked_feature.php?feature=digital_locker' : $basePath . 'documents/expiring.php'; ?>" class="nav-item <?php echo ($currentPage == 'expiring_documents') ? 'active' : ''; ?> <?php echo $l_doc ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-regular fa-clock"></i>
-            <span>Expiry Tracking</span>
+            <span class="flex-1">Expiry Tracking</span>
+            <?php if($l_doc): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
-        <a href="<?php echo $basePath; ?>documents/bulk-upload.php" class="nav-item <?php echo ($currentPage == 'bulk_upload') ? 'active' : ''; ?>">
+        <a href="<?php echo $l_doc ? '/shalahub/locked_feature.php?feature=digital_locker' : $basePath . 'documents/bulk-upload.php'; ?>" class="nav-item <?php echo ($currentPage == 'bulk_upload') ? 'active' : ''; ?> <?php echo $l_doc ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-cloud-arrow-up"></i>
-            <span>Bulk Upload</span>
+            <span class="flex-1">Bulk Upload</span>
+            <?php if($l_doc): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
 
+        <?php $l_exm = !has_feature('exams'); ?>
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Exams & Results</p>
 
-        <a href="<?php echo $basePath; ?>exams/exam-list.php" class="nav-item <?php echo ($currentPage == 'exams') ? 'active' : ''; ?>">
+        <a href="<?php echo $l_exm ? '/shalahub/locked_feature.php?feature=exams' : $basePath . 'exams/exam-list.php'; ?>" class="nav-item <?php echo ($currentPage == 'exams') ? 'active' : ''; ?> <?php echo $l_exm ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-file-pen"></i>
-            <span>Exams List</span>
+            <span class="flex-1">Exams List</span>
+            <?php if($l_exm): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
 
+        <?php $l_hr = !has_feature('hr_payroll'); ?>
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Payroll</p>
 
-        <a href="<?php echo $basePath; ?>hr-payroll/payroll-setup.php" class="nav-item <?php echo ($currentPage == 'payroll-setup') ? 'active' : ''; ?>">
+        <a href="<?php echo $l_hr ? '/shalahub/locked_feature.php?feature=hr_payroll' : $basePath . 'hr-payroll/payroll-setup.php'; ?>" class="nav-item <?php echo ($currentPage == 'payroll-setup') ? 'active' : ''; ?> <?php echo $l_hr ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-money-check-dollar"></i>
-            <span>Add Salary</span>
+            <span class="flex-1">Add Salary</span>
+            <?php if($l_hr): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
 
-        <a href="<?php echo $basePath; ?>hr-payroll/generate-salary.php" class="nav-item <?php echo ($currentPage == 'generate-salary') ? 'active' : ''; ?>">
+        <a href="<?php echo $l_hr ? '/shalahub/locked_feature.php?feature=hr_payroll' : $basePath . 'hr-payroll/generate-salary.php'; ?>" class="nav-item <?php echo ($currentPage == 'generate-salary') ? 'active' : ''; ?> <?php echo $l_hr ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-file-invoice-dollar"></i>
-            <span>Pay Salary</span>
+            <span class="flex-1">Pay Salary</span>
+            <?php if($l_hr): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
         
-        <a href="<?php echo $basePath; ?>hr-payroll/salary-history.php" class="nav-item <?php echo ($currentPage == 'salary-history') ? 'active' : ''; ?>">
+        <a href="<?php echo $l_hr ? '/shalahub/locked_feature.php?feature=hr_payroll' : $basePath . 'hr-payroll/salary-history.php'; ?>" class="nav-item <?php echo ($currentPage == 'salary-history') ? 'active' : ''; ?> <?php echo $l_hr ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-clock-rotate-left"></i>
-            <span>Salary History</span>
+            <span class="flex-1">Salary History</span>
+            <?php if($l_hr): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
 
         <p class="px-4 pt-5 pb-2 text-[10px] font-semibold text-white/15 uppercase tracking-[0.12em]">Administration</p>
 
-        <a href="<?php echo $basePath; ?>fees/index.php" class="nav-item <?php echo ($currentPage == 'fees') ? 'active' : ''; ?>">
+        <?php $l_fee = !has_feature('fees'); ?>
+        <a href="<?php echo $l_fee ? '/shalahub/locked_feature.php?feature=fees' : $basePath . 'fees/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'fees') ? 'active' : ''; ?> <?php echo $l_fee ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-indian-rupee-sign"></i>
-            <span>Manage Fees</span>
+            <span class="flex-1">Manage Fees</span>
+            <?php if($l_fee): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
 
-        <a href="<?php echo $basePath; ?>finance/dashboard.php" class="nav-item <?php echo (strpos($currentPage, 'finance') !== false) ? 'active' : ''; ?>">
+        <a href="<?php echo $l_fee ? '/shalahub/locked_feature.php?feature=fees' : $basePath . 'finance/dashboard.php'; ?>" class="nav-item <?php echo (strpos($currentPage, 'finance') !== false) ? 'active' : ''; ?> <?php echo $l_fee ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-wallet"></i>
-            <span>Finance & Expenses</span>
+            <span class="flex-1">Finance & Expenses</span>
+            <?php if($l_fee): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
 
-        <a href="<?php echo $basePath; ?>certificates/index.php" class="nav-item <?php echo ($currentPage == 'certificates') ? 'active' : ''; ?>">
+        <?php $l_cer = !has_feature('digital_locker'); ?>
+        <a href="<?php echo $l_cer ? '/shalahub/locked_feature.php?feature=digital_locker' : $basePath . 'certificates/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'certificates') ? 'active' : ''; ?> <?php echo $l_cer ? 'opacity-60' : ''; ?>">
             <i class="nav-icon fa-solid fa-certificate"></i>
-            <span>Certificates</span>
+            <span class="flex-1">Certificates</span>
+            <?php if($l_cer): ?><i class="fa-solid fa-lock text-[10px] text-yellow-500/80 ml-auto"></i><?php endif; ?>
         </a>
 
         <a href="<?php echo $basePath; ?>reports/index.php" class="nav-item <?php echo ($currentPage == 'reports') ? 'active' : ''; ?>">

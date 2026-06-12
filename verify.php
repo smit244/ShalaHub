@@ -301,9 +301,9 @@ if ($isValid) {
             </div>
 
             <div class="text-center">
-                <p class="text-[10px] text-slate-400 font-medium flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-lock"></i> Secured digitally via ShalaHub
-                </p>
+                <div class="mt-8 text-center text-sm font-medium text-slate-400 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-lock"></i> Secured by Veyndex Infosolutions
+                </div>
             </div>
 
         <?php else: ?>

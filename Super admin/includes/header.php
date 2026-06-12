@@ -8,6 +8,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <?php if(isset($extraScripts)) echo $extraScripts; ?>
+    <!-- PWA Setup -->
+    <link rel="manifest" href="/shalahub/manifest.php?start=super-admin">
+    <meta name="theme-color" content="<?php echo $_SESSION['theme_color'] ?? '#4f46e5'; ?>">
+    <link rel="stylesheet" href="/shalahub/assets/css/pwa-mobile.css">
+    <script src="/shalahub/assets/js/pwa-app.js" defer></script>
     <style>
         body { font-family: 'Inter', sans-serif; background: #f4f6fb; }
         .dark-sidebar { background: linear-gradient(180deg, #111833 0%, #0f1629 100%); }

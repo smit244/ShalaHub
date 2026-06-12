@@ -16,7 +16,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $status = $_POST['status'] ?? 'active';
     
     // SaaS Fields
-    $custom_domain = !empty($_POST['custom_domain']) ? $_POST['custom_domain'] : null;
+    $domain_type = $_POST['domain_type'] ?? 'custom';
+    $custom_domain = null;
+    $subdomain = null;
+    if ($domain_type === 'subdomain') {
+        $subdomain = !empty($_POST['subdomain_prefix']) ? trim($_POST['subdomain_prefix']) : null;
+    } else {
+        $custom_domain = !empty($_POST['custom_domain']) ? trim($_POST['custom_domain']) : null;
+    }
+
     $theme_color = !empty($_POST['theme_color']) ? $_POST['theme_color'] : null;
     $trial_ends_at = !empty($_POST['trial_ends_at']) ? $_POST['trial_ends_at'] : null;
     $features = isset($_POST['features']) ? json_encode($_POST['features']) : json_encode([]);
@@ -35,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $conn->beginTransaction();
 
         // 1. Insert into schools table
-        $schoolQuery = "INSERT INTO schools (school_name, school_code, email, phone, address, status, custom_domain, theme_color, trial_ends_at, features) VALUES (:name, :code, :email, :phone, :address, :status, :cdomain, :tcolor, :trialends, :features)";
+        $schoolQuery = "INSERT INTO schools (school_name, school_code, email, phone, address, status, custom_domain, subdomain, theme_color, trial_ends_at, features) VALUES (:name, :code, :email, :phone, :address, :status, :cdomain, :subdomain, :tcolor, :trialends, :features)";
         $schoolStmt = $conn->prepare($schoolQuery);
         $schoolStmt->bindParam(':name', $school_name);
         $schoolStmt->bindParam(':code', $school_code);
@@ -44,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $schoolStmt->bindParam(':address', $address);
         $schoolStmt->bindParam(':status', $status);
         $schoolStmt->bindParam(':cdomain', $custom_domain);
+        $schoolStmt->bindParam(':subdomain', $subdomain);
         $schoolStmt->bindParam(':tcolor', $theme_color);
         $schoolStmt->bindParam(':trialends', $trial_ends_at);
         $schoolStmt->bindParam(':features', $features);

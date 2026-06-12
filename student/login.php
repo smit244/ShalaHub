@@ -11,6 +11,10 @@ if (isset($_SESSION['student_id'])) {
     header("Location: dashboard.php");
     exit;
 }
+
+$school_email = !empty($_SESSION['school_email']) ? $_SESSION['school_email'] : 'Not Provided';
+$school_phone = !empty($_SESSION['school_phone']) ? $_SESSION['school_phone'] : 'Not Provided';
+$theme_color = $_SESSION['theme_color'] ?? '#4f46e5';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -22,61 +26,64 @@ if (isset($_SESSION['student_id'])) {
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --theme-color: <?php echo $theme_color; ?>;
+        }
         body { 
             font-family: 'Inter', sans-serif; 
-            background: linear-gradient(135deg, #fff1f3 0%, #fef2f2 30%, #f0fdf4 70%, #ecfdf5 100%);
+            background: #f8fafc;
         }
-        .wm-card {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 193, 209, 0.3);
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0,0,0,0.02);
         }
-        .wm-btn {
-            background: linear-gradient(135deg, #ff3b5c, #e11d48);
+        .dynamic-bg {
+            background-color: var(--theme-color);
+        }
+        .dynamic-btn {
+            background-color: var(--theme-color);
             transition: all 0.3s ease;
         }
-        .wm-btn:hover {
-            background: linear-gradient(135deg, #e11d48, #be123c);
+        .dynamic-btn:hover {
+            filter: brightness(0.9);
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.4);
+            box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--theme-color) 40%, transparent);
         }
-        .wm-input:focus {
-            border-color: #ff3b5c !important;
-            box-shadow: 0 0 0 3px rgba(255, 59, 92, 0.1);
+        .dynamic-text {
+            color: var(--theme-color);
+        }
+        .dynamic-input:focus {
+            border-color: var(--theme-color) !important;
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-color) 15%, transparent);
             outline: none;
         }
-        .seed {
+        .floating-orb {
             position: fixed;
-            width: 8px;
-            height: 12px;
-            background: #1e1e1e;
-            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-            opacity: 0.06;
-            animation: floatSeed 15s ease-in-out infinite;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            z-index: 0;
+            animation: float 20s infinite ease-in-out;
         }
-        @keyframes floatSeed {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            33% { transform: translateY(-30px) rotate(120deg); }
-            66% { transform: translateY(15px) rotate(240deg); }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(50px, -50px) scale(1.1); }
+            66% { transform: translate(-30px, 30px) scale(0.9); }
         }
     </style>
 </head>
-<body class="flex items-center justify-center min-h-screen relative overflow-hidden">
+<body class="flex items-center justify-center min-h-screen relative overflow-hidden bg-slate-50">
 
-    <!-- Decorative seeds -->
-    <div class="seed" style="top: 20%; left: 15%; animation-delay: 0s;"></div>
-    <div class="seed" style="top: 65%; left: 80%; animation-delay: 4s;"></div>
-    <div class="seed" style="top: 35%; left: 70%; animation-delay: 8s;"></div>
-    <div class="seed" style="top: 75%; left: 25%; animation-delay: 11s;"></div>
+    <!-- Decorative Orbs -->
+    <div class="floating-orb" style="top: -10%; left: -10%; width: 50vw; height: 50vw; background-color: var(--theme-color);"></div>
+    <div class="floating-orb" style="bottom: -10%; right: -10%; width: 40vw; height: 40vw; background-color: var(--theme-color); animation-delay: -5s;"></div>
 
-    <!-- Decorative blurs -->
-    <div class="fixed top-[-80px] right-[-80px] w-64 h-64 bg-gradient-to-br from-red-200/30 to-pink-200/20 rounded-full blur-3xl"></div>
-    <div class="fixed bottom-[-60px] left-[-60px] w-48 h-48 bg-gradient-to-br from-green-200/30 to-emerald-200/20 rounded-full blur-3xl"></div>
-
-    <div class="wm-card p-8 rounded-2xl shadow-xl w-full max-w-md relative z-10">
+    <div class="glass-card p-8 rounded-3xl w-full max-w-md relative z-10 mx-4">
         <div class="text-center mb-8">
-            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-red-200" style="background: linear-gradient(135deg, #ff3b5c, #e11d48);">
-                <i class="fa-solid fa-user-graduate text-3xl text-white"></i>
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 dynamic-bg text-white shadow-lg" style="box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--theme-color) 40%, transparent);">
+                <i class="fa-solid fa-user-graduate text-3xl"></i>
             </div>
             <h1 class="text-2xl font-bold text-gray-900">Student Portal</h1>
             <p class="text-gray-500 mt-1">Sign in to view your classes and grades</p>
@@ -101,7 +108,7 @@ if (isset($_SESSION['student_id'])) {
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class="fa-regular fa-envelope text-gray-400"></i>
                     </div>
-                    <input type="email" id="email" name="email" class="wm-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="student@example.com" required>
+                    <input type="email" id="email" name="email" class="dynamic-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="student@example.com" required>
                 </div>
             </div>
 
@@ -111,31 +118,77 @@ if (isset($_SESSION['student_id'])) {
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class="fa-solid fa-lock text-gray-400"></i>
                     </div>
-                    <input type="password" id="password" name="password" class="wm-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="••••••••" required>
+                    <input type="password" id="password" name="password" class="dynamic-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="••••••••" required>
                 </div>
             </div>
             <div class="mb-6 flex items-center justify-between">
                 <div class="flex items-center">
-                    <input type="checkbox" id="remember" name="remember" class="w-4 h-4 text-[#ff3b5c] bg-gray-100 border-gray-300 rounded focus:ring-[#ff3b5c]">
+                    <input type="checkbox" id="remember" name="remember" class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded" style="accent-color: var(--theme-color);">
                     <label for="remember" class="ml-2 text-sm font-medium text-gray-700">Remember me</label>
                 </div>
             </div>
 
-            <button type="submit" class="wm-btn w-full text-white font-semibold py-2.5 rounded-xl shadow-lg">
+            <button type="submit" class="dynamic-btn w-full text-white font-semibold py-2.5 rounded-xl shadow-lg">
                 <i class="fa-solid fa-right-to-bracket mr-2"></i>Sign In
             </button>
         </form>
 
         <div class="mt-6 text-center text-sm text-gray-500">
-            Forgot your Admission Number? <a href="#" style="color: #e11d48;" class="hover:underline font-medium">Contact your Teacher</a><br>
-            <a href="../forgot-password.php" style="color: #e11d48;" class="hover:underline font-medium mt-2 inline-block">Forgot Password?</a>
+            Forgot your Admission Number? <a href="#" onclick="openContactModal(); return false;" class="dynamic-text hover:underline font-medium">Contact School</a><br>
+            <a href="../forgot-password.php" class="dynamic-text hover:underline font-medium mt-2 inline-block">Forgot Password?</a>
         </div>
         
-        <!-- Watermelon stripe accent -->
-        <div class="absolute bottom-0 left-0 right-0 h-1 rounded-b-2xl overflow-hidden">
-            <div class="h-full" style="background: linear-gradient(90deg, #ff3b5c 0%, #ff3b5c 40%, #ffffff 40%, #ffffff 45%, #22c55e 45%, #22c55e 100%);"></div>
+        <!-- Theme Accent Line -->
+        <div class="absolute bottom-0 left-0 right-0 h-1.5 rounded-b-3xl dynamic-bg opacity-80"></div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contactModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center backdrop-blur-sm transition-opacity duration-300 opacity-0">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-sm w-full transform scale-95 transition-transform duration-300 mx-4">
+            <div class="text-center">
+                <div class="w-16 h-16 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-4 border border-red-100">
+                    <i class="fa-solid fa-headset text-2xl text-[#e11d48]"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">Need Help?</h3>
+                <p class="text-gray-500 text-sm mb-6">If you forgot your admission number or need support, please contact the school administration.</p>
+                
+                <div class="space-y-3 text-left">
+                    <div class="flex items-center p-3.5 bg-gray-50 rounded-xl border border-gray-100">
+                        <div class="w-8 flex justify-center"><i class="fa-solid fa-envelope text-gray-400"></i></div>
+                        <span class="text-sm font-semibold text-gray-700 break-all"><?php echo htmlspecialchars($school_email); ?></span>
+                    </div>
+                    <div class="flex items-center p-3.5 bg-gray-50 rounded-xl border border-gray-100">
+                        <div class="w-8 flex justify-center"><i class="fa-solid fa-phone text-gray-400"></i></div>
+                        <span class="text-sm font-semibold text-gray-700"><?php echo htmlspecialchars($school_phone); ?></span>
+                    </div>
+                </div>
+                
+                <button onclick="closeContactModal()" class="mt-8 w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 rounded-xl transition-colors">
+                    Close
+                </button>
+            </div>
         </div>
     </div>
 
+    <script>
+        const modal = document.getElementById('contactModal');
+        const modalContent = modal.querySelector('div.bg-white');
+
+        function openContactModal() {
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeContactModal() {
+            modal.classList.add('opacity-0');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+    </script>
 </body>
 </html>

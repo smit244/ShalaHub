@@ -25,6 +25,10 @@ $teacherName = $_SESSION['teacher_name'] ?? 'Teacher';
         </div>
 
         <div class="flex items-center gap-1">
+            <button id="pwa-install-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-1.5 px-3 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm mr-2">
+                <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Install App</span>
+            </button>
+
             <!-- Quick Actions -->
             <a href="<?php echo $basePath; ?>timetable/index.php" class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-50 hover:text-gray-600 transition-colors" title="My Timetable">
                 <i class="fa-regular fa-calendar text-sm"></i>

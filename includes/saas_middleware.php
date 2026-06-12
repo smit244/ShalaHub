@@ -8,42 +8,90 @@ $conn = $database->getConnection();
 $http_host = $_SERVER['HTTP_HOST'];
 $is_super_admin_route = strpos(urldecode($_SERVER['REQUEST_URI']), '/Super admin/') !== false;
 
-// Cache the SaaS check for 60 seconds to improve performance
-if (!isset($_SESSION['saas_check_time']) || time() - $_SESSION['saas_check_time'] > 60) {
+// Cache the SaaS check for 2 seconds to improve performance
+$cache_key = 'saas_check_time';
+if (!isset($_SESSION[$cache_key]) || time() - $_SESSION[$cache_key] > 2) {
     
-    // 1. Detect Custom Domain (if not localhost or main domain)
+    $host_no_port = explode(':', $http_host)[0];
+    $is_main_domain = ($host_no_port === 'localhost' || $host_no_port === 'shalahub.com' || $host_no_port === 'www.shalahub.com' || filter_var($host_no_port, FILTER_VALIDATE_IP));
+
+    // 1. Detect Custom Domain (if not main domain)
     $school = null;
-    try {
-        $stmt = $conn->prepare("SELECT * FROM schools WHERE custom_domain = :domain AND status = 'active' LIMIT 1");
-        $stmt->bindParam(':domain', $http_host);
-        $stmt->execute();
-        $school = $stmt->fetch(PDO::FETCH_ASSOC);
-    } catch (PDOException $e) {}
+    if (!$is_main_domain) {
+        try {
+            $stmt = $conn->prepare("SELECT id, school_name, logo, theme_color, trial_ends_at, status, features, email, phone FROM schools WHERE custom_domain = :domain AND status = 'active' LIMIT 1");
+            $stmt->bindParam(':domain', $host_no_port);
+            $stmt->execute();
+            $school = $stmt->fetch(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {}
+
+        // 1.5 Detect Subdomain if custom domain not found
+        if (!$school) {
+            $is_subdomain_format = false;
+            $parsed_subdomain = null;
+            
+            if (preg_match('/^([a-zA-Z0-9\-]+)\.localhost$/i', $host_no_port, $matches)) {
+                $is_subdomain_format = true;
+                $parsed_subdomain = $matches[1];
+            } elseif (preg_match('/^([a-zA-Z0-9\-]+)\.shalahub\.com$/i', $host_no_port, $matches)) {
+                $is_subdomain_format = true;
+                $parsed_subdomain = $matches[1];
+            }
+
+            if ($is_subdomain_format && $parsed_subdomain !== 'www') {
+                try {
+                    $stmt = $conn->prepare("SELECT id, school_name, logo, theme_color, trial_ends_at, status, features, email, phone FROM schools WHERE subdomain = :subdomain AND status = 'active' LIMIT 1");
+                    $stmt->bindParam(':subdomain', $parsed_subdomain);
+                    $stmt->execute();
+                    $school = $stmt->fetch(PDO::FETCH_ASSOC);
+                } catch (PDOException $e) {}
+                
+                if (!$school) {
+                    http_response_code(404);
+                    die("<!DOCTYPE html><html><head><title>School Not Found</title><style>body{font-family:sans-serif;text-align:center;padding:50px;background:#f8fafc;} .box{background:#fff;padding:40px;border-radius:10px;box-shadow:0 4px 6px rgba(0,0,0,0.1);max-width:500px;margin:auto;} h1{color:#e11d48;}</style></head><body><div class='box'><h1>404 - School Not Found</h1><p>The school domain <b>{$host_no_port}</b> does not exist or has been deactivated.</p></div></body></html>");
+                }
+            } else {
+                // It's a custom domain that wasn't found in DB
+                http_response_code(404);
+                die("<!DOCTYPE html><html><head><title>Domain Not Found</title><style>body{font-family:sans-serif;text-align:center;padding:50px;background:#f8fafc;} .box{background:#fff;padding:40px;border-radius:10px;box-shadow:0 4px 6px rgba(0,0,0,0.1);max-width:500px;margin:auto;} h1{color:#e11d48;}</style></head><body><div class='box'><h1>404 - Domain Not Found</h1><p>This domain is not linked to any active school in ShalaHub.</p></div></body></html>");
+            }
+        }
+    }
 
     // If custom domain matches, force school context in session (if not already set or different)
     if ($school) {
         $_SESSION['school_id'] = $school['id'];
+        $_SESSION['school_name'] = $school['school_name'] ?? 'ShalaHub';
         $_SESSION['school_logo'] = $school['logo'];
         $_SESSION['theme_color'] = $school['theme_color'] ?? '#4f46e5';
         $_SESSION['trial_ends_at'] = $school['trial_ends_at'];
         $_SESSION['school_status'] = $school['status'];
+        $_SESSION['school_features'] = !empty($school['features']) ? json_decode($school['features'], true) : [];
+        $_SESSION['school_email'] = $school['email'] ?? '';
+        $_SESSION['school_phone'] = $school['phone'] ?? '';
     } else {
         // If no custom domain, check if we have a school_id in session and fetch theme
         if (isset($_SESSION['school_id'])) {
             try {
-                $stmt = $conn->prepare("SELECT theme_color, trial_ends_at, status FROM schools WHERE id = :id LIMIT 1");
+                $stmt = $conn->prepare("SELECT school_name, logo, theme_color, trial_ends_at, status, features, email, phone FROM schools WHERE id = :id LIMIT 1");
                 $stmt->bindParam(':id', $_SESSION['school_id']);
                 $stmt->execute();
                 $s = $stmt->fetch(PDO::FETCH_ASSOC);
                 if ($s) {
+                    $_SESSION['school_name'] = $s['school_name'] ?? 'ShalaHub';
+                    $_SESSION['school_logo'] = $s['logo'];
                     $_SESSION['theme_color'] = $s['theme_color'] ?? '#4f46e5';
                     $_SESSION['trial_ends_at'] = $s['trial_ends_at'];
                     $_SESSION['school_status'] = $s['status'];
+                    $_SESSION['school_features'] = !empty($s['features']) ? json_decode($s['features'], true) : [];
+                    $_SESSION['school_email'] = $s['email'] ?? '';
+                    $_SESSION['school_phone'] = $s['phone'] ?? '';
                 }
             } catch (PDOException $e) {}
         } else {
             $_SESSION['theme_color'] = '#4f46e5';
             $_SESSION['school_status'] = 'active'; // Default
+            $_SESSION['school_features'] = [];
         }
     }
     
@@ -88,6 +136,57 @@ if (!$is_super_admin_route && isset($_SESSION['school_id'])) {
         if ($is_trial_expired && empty($_SESSION['has_active_sub'])) {
             header("Location: /shalahub/account_suspended.php?reason=expired");
             exit;
+        }
+    }
+}
+
+// 3. Feature Enforcement Middleware
+if (!function_exists('has_feature')) {
+    function has_feature($feature_name) {
+        // If not logged into a school context yet, allow UI to load
+        if (!isset($_SESSION['school_id'])) {
+            return true;
+        }
+        
+        // If it's a completely un-fetched session, fallback to true. 
+        // But if it IS set as an empty array from the DB, return false.
+        if (!isset($_SESSION['school_features'])) {
+            return true;
+        }
+
+        return in_array($feature_name, (array)$_SESSION['school_features']);
+    }
+}
+
+// Intercept URLs for Disabled Features
+if (!$is_super_admin_route && isset($_SESSION['school_id'])) {
+    $uri = $_SERVER['REQUEST_URI'];
+    
+    // Map URL segments to Feature Keys
+    $feature_routes = [
+        '/students/' => 'student_management',
+        '/student-complaints/' => 'student_management',
+        '/hr-payroll/' => 'hr_payroll',
+        '/my-hr/' => 'hr_payroll',
+        '/staff-attendance/' => 'hr_payroll',
+        '/exams/' => 'exams',
+        '/fees/' => 'fees',
+        '/digital-locker/' => 'digital_locker',
+        '/certificates/' => 'digital_locker',
+        '/documents/' => 'digital_locker',
+        '/homework/' => 'homework',
+        '/study-materials/' => 'study_materials',
+        '/attendance/' => 'attendance'
+    ];
+
+    foreach ($feature_routes as $route => $feature_key) {
+        if (strpos($uri, $route) !== false) {
+            if (!has_feature($feature_key)) {
+                // Feature is disabled, block access
+                header("Location: /shalahub/locked_feature.php?feature=" . urlencode($feature_key));
+                exit;
+            }
+            break; // Stop checking once we match a route
         }
     }
 }

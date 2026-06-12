@@ -104,19 +104,46 @@ require_once __DIR__ . '/../includes/topbar.php';
                         <!-- SaaS Specific Settings -->
                         <div class="col-span-1 md:col-span-2 mt-4">
                             <h4 class="text-md font-bold text-gray-800 border-b pb-2 mb-4"><i class="fa-solid fa-cloud mr-2"></i>SaaS & Trial Configuration</h4>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 
-                                <!-- Custom Domain -->
-                                <div>
-                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Custom Domain</label>
-                                    <div class="relative">
-                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                            <i class="fa-solid fa-globe text-gray-400"></i>
-                                        </div>
-                                        <input type="text" name="custom_domain" id="custom_domain" class="form-input w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="e.g. school.com">
+                                <!-- Custom Domain / Subdomain -->
+                                <div class="md:col-span-2 bg-indigo-50/50 p-4 rounded-xl border border-indigo-100/50">
+                                    <label class="block text-sm font-bold text-gray-800 mb-3">School Web Address</label>
+                                    
+                                    <div class="flex items-center space-x-6 mb-4">
+                                        <label class="inline-flex items-center cursor-pointer">
+                                            <input type="radio" name="domain_type" value="custom" class="form-radio h-4 w-4 text-indigo-600 focus:ring-indigo-500" checked onchange="toggleDomainType()">
+                                            <span class="ml-2 text-sm text-gray-700 font-medium">Custom Domain</span>
+                                        </label>
+                                        <label class="inline-flex items-center cursor-pointer">
+                                            <input type="radio" name="domain_type" value="subdomain" class="form-radio h-4 w-4 text-indigo-600 focus:ring-indigo-500" onchange="toggleDomainType()">
+                                            <span class="ml-2 text-sm text-gray-700 font-medium">ShalaHub Subdomain</span>
+                                        </label>
                                     </div>
-                                    <div id="domain_feedback" class="mt-1 text-sm font-medium"></div>
-                                    <p class="text-[10px] text-gray-500 mt-1">Leave blank if using sub-directory.</p>
+
+                                    <!-- Custom Domain Input -->
+                                    <div id="custom_domain_container">
+                                        <div class="relative max-w-md">
+                                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <i class="fa-solid fa-globe text-gray-400"></i>
+                                            </div>
+                                            <input type="text" name="custom_domain" id="custom_domain" class="form-input w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="e.g. www.myschool.com">
+                                        </div>
+                                        <div id="domain_feedback" class="mt-1 text-sm font-medium"></div>
+                                        <p class="text-[10px] text-gray-500 mt-1">Enter your own existing domain.</p>
+                                    </div>
+
+                                    <!-- Subdomain Input -->
+                                    <div id="subdomain_container" class="hidden">
+                                        <div class="flex shadow-sm rounded-lg max-w-md">
+                                            <input type="text" name="subdomain_prefix" id="subdomain_prefix" class="form-input flex-1 block w-full px-4 py-2 border border-gray-300 rounded-none rounded-l-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="e.g. myschool">
+                                            <span class="inline-flex items-center px-4 rounded-r-lg border border-l-0 border-gray-300 bg-gray-200 text-gray-600 font-bold text-sm">
+                                                .shalahub.com
+                                            </span>
+                                        </div>
+                                        <div id="subdomain_feedback" class="mt-1 text-sm font-medium"></div>
+                                        <p class="text-[10px] text-gray-500 mt-1">We will provide this subdomain for free.</p>
+                                    </div>
                                 </div>
                                 
                                 <!-- Theme Color -->
@@ -178,41 +205,65 @@ require_once __DIR__ . '/../includes/topbar.php';
 <script>
     let domainTimer;
     const domainInput = document.getElementById('custom_domain');
-    const codeInput = document.getElementById('school_code');
-    const feedback = document.getElementById('domain_feedback');
+    const subdomainInput = document.getElementById('subdomain_prefix');
+    const domainFeedback = document.getElementById('domain_feedback');
+    const subdomainFeedback = document.getElementById('subdomain_feedback');
 
-    domainInput.addEventListener('input', function() {
+    function toggleDomainType() {
+        const type = document.querySelector('input[name="domain_type"]:checked').value;
+        if (type === 'custom') {
+            document.getElementById('custom_domain_container').classList.remove('hidden');
+            document.getElementById('subdomain_container').classList.add('hidden');
+        } else {
+            document.getElementById('custom_domain_container').classList.add('hidden');
+            document.getElementById('subdomain_container').classList.remove('hidden');
+            
+            // Auto-fill subdomain based on school code if empty
+            if (subdomainInput.value === '') {
+                const code = document.getElementById('school_code').value.trim().toLowerCase();
+                if (code) {
+                    subdomainInput.value = code;
+                    subdomainInput.dispatchEvent(new Event('input'));
+                }
+            }
+        }
+    }
+
+    function checkAvailability(value, type, feedbackEl) {
         clearTimeout(domainTimer);
-        const domain = this.value.trim();
+        const domain = value.trim();
         
         if (domain === '') {
-            feedback.innerHTML = '';
+            feedbackEl.innerHTML = '';
             return;
         }
 
-        feedback.innerHTML = '<span class="text-gray-500"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking availability...</span>';
+        const fullDomain = type === 'subdomain' ? `${domain}.shalahub.com` : domain;
+
+        feedbackEl.innerHTML = '<span class="text-gray-500"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking...</span>';
 
         domainTimer = setTimeout(() => {
-            fetch(`check-domain.php?domain=${encodeURIComponent(domain)}`)
+            fetch(`check-domain.php?domain=${encodeURIComponent(fullDomain)}`)
                 .then(res => res.json())
                 .then(data => {
                     if (data.status === 'available') {
-                        feedback.innerHTML = '<span class="text-green-600"><i class="fa-solid fa-check-circle mr-1"></i> Available</span>';
+                        feedbackEl.innerHTML = '<span class="text-green-600"><i class="fa-solid fa-check-circle mr-1"></i> Available</span>';
                     } else if (data.status === 'taken') {
-                        const code = codeInput.value.trim().toLowerCase() || 'school';
-                        const suggested = `${code}.shalahub.com`;
-                        feedback.innerHTML = `<span class="text-red-600"><i class="fa-solid fa-times-circle mr-1"></i> Not Available.</span> <button type="button" onclick="useSubdomain('${suggested}')" class="text-indigo-600 hover:underline ml-1 font-semibold">Use ${suggested} instead?</button>`;
+                        feedbackEl.innerHTML = `<span class="text-red-600"><i class="fa-solid fa-times-circle mr-1"></i> Not Available</span>`;
                     }
                 })
                 .catch(err => {
-                    feedback.innerHTML = '<span class="text-red-500">Error checking domain.</span>';
+                    feedbackEl.innerHTML = '<span class="text-red-500">Error checking availability.</span>';
                 });
         }, 500);
+    }
+
+    domainInput.addEventListener('input', function() {
+        checkAvailability(this.value, 'custom', domainFeedback);
     });
 
-    function useSubdomain(domain) {
-        domainInput.value = domain;
-        domainInput.dispatchEvent(new Event('input'));
-    }
+    subdomainInput.addEventListener('input', function() {
+        checkAvailability(this.value, 'subdomain', subdomainFeedback);
+    });
 </script>
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

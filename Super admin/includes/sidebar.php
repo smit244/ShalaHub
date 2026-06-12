@@ -27,6 +27,9 @@
         <a href="<?php echo $basePath; ?>Schools/index.php" class="nav-item <?php echo ($currentPage=='schools')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-school"></i><span>Schools</span>
         </a>
+        <a href="<?php echo $basePath; ?>Schools/manage-features.php" class="nav-item <?php echo ($currentPage=='manage_features')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-sliders"></i><span>Feature Access</span>
+        </a>
         <a href="<?php echo $basePath; ?>subscriptions/index.php" class="nav-item <?php echo ($currentPage=='subscriptions')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-file-invoice-dollar"></i><span>Subscriptions</span>
         </a>

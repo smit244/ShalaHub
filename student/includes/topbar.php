@@ -13,6 +13,9 @@ $studentName = $_SESSION['student_name'] ?? 'Student';
             </h2>
         </div>
         <div class="flex items-center gap-1">
+            <button id="pwa-install-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-1.5 px-3 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm mr-2">
+                <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Install App</span>
+            </button>
             <button class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-50 hover:text-gray-600 transition-colors relative">
                 <i class="fa-regular fa-bell text-sm"></i>
                 <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white"></span>

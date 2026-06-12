@@ -52,6 +52,11 @@ $basePath = isset($basePath) ? $basePath : '/shalahub/teacher/';
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- PWA Setup -->
+    <link rel="manifest" href="/shalahub/manifest.php?start=teacher">
+    <meta name="theme-color" content="<?php echo $_SESSION['theme_color'] ?? '#4f46e5'; ?>">
+    <link rel="stylesheet" href="/shalahub/assets/css/pwa-mobile.css">
+    <script src="/shalahub/assets/js/pwa-app.js" defer></script>
 
     <style>
         body { font-family: 'Inter', sans-serif; background: #f4f6fb; }
