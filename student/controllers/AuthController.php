@@ -62,14 +62,17 @@ class AuthController {
                     exit;
                 }
 
-                // Fetch student profile details using user email or we need to link user_id in students table.
-                // Since students table might not have user_id yet, we use email to link it.
-                $studentQuery = "SELECT id, class_id, section_id FROM students WHERE email = :email LIMIT 1";
+                // Fetch student profile details joining classes and sections
+                $studentQuery = "SELECT s.id, s.class_id, s.section_id, s.photo, s.doc_passport, c.class_name, sec.section_name 
+                                 FROM students s 
+                                 LEFT JOIN classes c ON s.class_id = c.id
+                                 LEFT JOIN sections sec ON s.section_id = sec.id
+                                 WHERE s.email = :email LIMIT 1";
                 $studentStmt = $this->conn->prepare($studentQuery);
                 $studentStmt->bindParam(':email', $email);
                 $studentStmt->execute();
                 $studentProfile = $studentStmt->fetch(PDO::FETCH_ASSOC);
-
+ 
                 // Login successful
                 $_SESSION['student_id'] = $user['id']; // Or $studentProfile['id'] depending on app design. Let's use profile id for student_id and user_id for auth.
                 $_SESSION['student_profile_id'] = $studentProfile ? $studentProfile['id'] : null;
@@ -78,6 +81,9 @@ class AuthController {
                 $_SESSION['school_name'] = $school['school_name'];
                 $_SESSION['class_id'] = $studentProfile ? $studentProfile['class_id'] : null;
                 $_SESSION['section_id'] = $studentProfile ? $studentProfile['section_id'] : null;
+                $_SESSION['class_name'] = $studentProfile ? $studentProfile['class_name'] : null;
+                $_SESSION['section_name'] = $studentProfile ? $studentProfile['section_name'] : null;
+                $_SESSION['student_photo'] = ($studentProfile && !empty($studentProfile['photo'])) ? $studentProfile['photo'] : (($studentProfile && !empty($studentProfile['doc_passport'])) ? $studentProfile['doc_passport'] : '');
                 
                 if (isset($_POST['remember'])) {
                     set_remember_token($user['id']);
@@ -105,6 +111,7 @@ class AuthController {
         unset($_SESSION['student_name']);
         unset($_SESSION['class_id']);
         unset($_SESSION['section_id']);
+        unset($_SESSION['student_photo']);
         header("Location: ../login.php");
         exit;
     }

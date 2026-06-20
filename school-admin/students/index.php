@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once __DIR__ . '/../../includes/helpers/fetch_classes_sections.php';
 
 $database = new Database();
 $conn = $database->getConnection();
@@ -46,6 +47,14 @@ if ($conn) {
     <?php if (isset($_SESSION['success'])): ?>
         <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm">
             <?php echo $_SESSION['success']; unset($_SESSION['success']); ?>
+            <?php if (isset($_SESSION['new_student_id'])): ?>
+                <div class="mt-3">
+                    <a href="print-admission-form.php?id=<?php echo $_SESSION['new_student_id']; ?>" target="_blank" class="inline-flex items-center bg-white border border-green-500 text-green-700 hover:bg-green-100 px-4 py-2 rounded-lg text-sm font-semibold transition-colors shadow-sm">
+                        <i class="fa-solid fa-print mr-2"></i> Print Admission Form
+                    </a>
+                </div>
+                <?php unset($_SESSION['new_student_id']); ?>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
     
@@ -66,15 +75,16 @@ if ($conn) {
         <div class="flex gap-3 w-full md:w-auto">
             <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-700">
                 <option value="">All Classes</option>
-                <!-- Populate dynamically if class table exists -->
-                <option value="1">Class 1</option>
-                <option value="2">Class 2</option>
-            </select>
+                <?php foreach($filterClasses as $fc): ?>
+                    <option value="<?php echo $fc['id']; ?>"><?php echo htmlspecialchars($fc['class_name'] . ($fc['stream'] ? ' - '.$fc['stream'] : '')); ?></option>
+                <?php endforeach; ?>
+</select>
             <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-700">
                 <option value="">All Sections</option>
-                <option value="A">Section A</option>
-                <option value="B">Section B</option>
-            </select>
+                <?php foreach($filterSections as $fs): ?>
+                    <option value="<?php echo htmlspecialchars($fs['section_name']); ?>"><?php echo htmlspecialchars($fs['section_name']); ?></option>
+                <?php endforeach; ?>
+</select>
             <button class="bg-gray-100 text-gray-600 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors">
                 <i class="fa-solid fa-filter"></i> Filter
             </button>

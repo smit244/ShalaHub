@@ -2,7 +2,7 @@
 require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
-if (!isset($_SESSION['school_admin_id'])) {
+if (!isset($_SESSION['office_executive_id'])) {
     header("Location: ../login.php");
     exit;
 }

@@ -16,19 +16,60 @@ if ($teacher_id) {
 
     if ($conn) {
         try {
-            $query = "DELETE FROM teachers WHERE id = :id AND school_id = :sid";
-            $stmt = $conn->prepare($query);
-            $stmt->bindParam(':id', $teacher_id);
-            $stmt->bindParam(':sid', $school_id);
-            $stmt->execute();
-            
-            if ($stmt->rowCount() > 0) {
-                $_SESSION['success'] = "Teacher deleted successfully.";
+            $conn->beginTransaction();
+
+            // 1. Fetch teacher details
+            $stmtGet = $conn->prepare("SELECT * FROM teachers WHERE id = :id AND school_id = :sid LIMIT 1");
+            $stmtGet->execute([':id' => $teacher_id, ':sid' => $school_id]);
+            $teacher = $stmtGet->fetch(PDO::FETCH_ASSOC);
+
+            if ($teacher) {
+                $email = $teacher['email'];
+                $name = trim($teacher['first_name'] . ' ' . $teacher['last_name']);
+                $phone = $teacher['mobile'];
+
+                // 2. Fetch active user record
+                $stmtUser = $conn->prepare("SELECT * FROM users WHERE email = :email AND role = 'teacher' AND school_id = :sid LIMIT 1");
+                $stmtUser->execute([':email' => $email, ':sid' => $school_id]);
+                $userData = $stmtUser->fetch(PDO::FETCH_ASSOC);
+
+                $archiveDetails = [
+                    'teacher' => $teacher,
+                    'user' => $userData
+                ];
+
+                // 3. Archive to removed_accounts
+                $stmtArchive = $conn->prepare("INSERT INTO removed_accounts (school_id, original_id, name, email, phone, role, details) VALUES (:sid, :orig_id, :name, :email, :phone, 'teacher', :details)");
+                $stmtArchive->execute([
+                    ':sid' => $school_id,
+                    ':orig_id' => $teacher_id,
+                    ':name' => $name,
+                    ':email' => $email,
+                    ':phone' => $phone,
+                    ':details' => json_encode($archiveDetails, JSON_UNESCAPED_UNICODE)
+                ]);
+
+                // 4. Delete teacher record
+                $stmtDelTch = $conn->prepare("DELETE FROM teachers WHERE id = :id AND school_id = :sid");
+                $stmtDelTch->execute([':id' => $teacher_id, ':sid' => $school_id]);
+
+                // 5. Delete user record
+                if ($email) {
+                    $stmtDelUser = $conn->prepare("DELETE FROM users WHERE email = :email AND role = 'teacher' AND school_id = :sid");
+                    $stmtDelUser->execute([':email' => $email, ':sid' => $school_id]);
+                }
+
+                $conn->commit();
+                $_SESSION['success'] = "Teacher deleted and archived successfully. Email address is now freed.";
             } else {
-                $_SESSION['error'] = "Teacher not found or you don't have permission to delete.";
+                $conn->rollBack();
+                $_SESSION['error'] = "Teacher not found or you don't have permission.";
             }
-        } catch (PDOException $e) {
-            $_SESSION['error'] = "Error deleting teacher. They might have dependent records.";
+        } catch (Exception $e) {
+            if ($conn->inTransaction()) {
+                $conn->rollBack();
+            }
+            $_SESSION['error'] = "Error deleting teacher: " . $e->getMessage();
         }
     }
 }

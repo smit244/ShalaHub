@@ -66,7 +66,12 @@ if (!isset($_SESSION[$cache_key]) || time() - $_SESSION[$cache_key] > 2) {
         $_SESSION['theme_color'] = $school['theme_color'] ?? '#4f46e5';
         $_SESSION['trial_ends_at'] = $school['trial_ends_at'];
         $_SESSION['school_status'] = $school['status'];
-        $_SESSION['school_features'] = !empty($school['features']) ? json_decode($school['features'], true) : [];
+        $all_possible_features = ['student_management', 'hr_payroll', 'exams', 'fees', 'digital_locker', 'homework', 'study_materials', 'attendance'];
+        if ($school['features'] === null || $school['features'] === '') {
+            $_SESSION['school_features'] = $all_possible_features;
+        } else {
+            $_SESSION['school_features'] = json_decode($school['features'], true) ?: [];
+        }
         $_SESSION['school_email'] = $school['email'] ?? '';
         $_SESSION['school_phone'] = $school['phone'] ?? '';
     } else {
@@ -83,7 +88,12 @@ if (!isset($_SESSION[$cache_key]) || time() - $_SESSION[$cache_key] > 2) {
                     $_SESSION['theme_color'] = $s['theme_color'] ?? '#4f46e5';
                     $_SESSION['trial_ends_at'] = $s['trial_ends_at'];
                     $_SESSION['school_status'] = $s['status'];
-                    $_SESSION['school_features'] = !empty($s['features']) ? json_decode($s['features'], true) : [];
+                    $all_possible_features = ['student_management', 'hr_payroll', 'exams', 'fees', 'digital_locker', 'homework', 'study_materials', 'attendance'];
+                    if ($s['features'] === null || $s['features'] === '') {
+                        $_SESSION['school_features'] = $all_possible_features;
+                    } else {
+                        $_SESSION['school_features'] = json_decode($s['features'], true) ?: [];
+                    }
                     $_SESSION['school_email'] = $s['email'] ?? '';
                     $_SESSION['school_phone'] = $s['phone'] ?? '';
                 }
@@ -149,7 +159,6 @@ if (!function_exists('has_feature')) {
         }
         
         // If it's a completely un-fetched session, fallback to true. 
-        // But if it IS set as an empty array from the DB, return false.
         if (!isset($_SESSION['school_features'])) {
             return true;
         }

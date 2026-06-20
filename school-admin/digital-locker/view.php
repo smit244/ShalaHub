@@ -212,7 +212,12 @@ try {
                             ['title' => 'Passport Photo', 'path' => $student['doc_passport']],
                             ['title' => 'Aadhar Card', 'path' => $student['doc_aadhar']],
                             ['title' => 'Leaving Certificate', 'path' => $student['doc_lc']],
-                            ['title' => 'Birth Certificate', 'path' => $student['doc_birth']]
+                            ['title' => 'Birth Certificate', 'path' => $student['doc_birth']],
+                            ['title' => 'Previous School LC', 'path' => $student['doc_prev_lc']],
+                            ['title' => 'Previous Marksheet', 'path' => $student['doc_marksheet']],
+                            ['title' => 'Father Aadhar', 'path' => $student['doc_father_aadhar']],
+                            ['title' => 'Mother Aadhar', 'path' => $student['doc_mother_aadhar']],
+                            ['title' => 'Parents Photo', 'path' => $student['doc_parent_photo']]
                         ];
                         foreach ($stdDocs as $doc): 
                         ?>

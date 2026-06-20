@@ -26,9 +26,10 @@ require_once __DIR__ . '/../includes/topbar.php';
         <div class="flex gap-3 w-full md:w-auto">
             <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-700">
                 <option value="">All Classes</option>
-                <option value="1">Class 1</option>
-                <option value="2">Class 2</option>
-            </select>
+                <?php foreach($filterClasses as $fc): ?>
+                    <option value="<?php echo $fc['id']; ?>"><?php echo htmlspecialchars($fc['class_name'] . ($fc['stream'] ? ' - '.$fc['stream'] : '')); ?></option>
+                <?php endforeach; ?>
+</select>
         </div>
     </div>
 

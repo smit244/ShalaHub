@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once __DIR__ . '/../../includes/helpers/fetch_classes_sections.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
 $fee_id = $_GET['id'] ?? 0;

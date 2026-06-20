@@ -105,6 +105,9 @@ $fullName = htmlspecialchars($student['first_name'] . ' ' . $student['last_name'
                         <a href="transfer.php?id=<?php echo $student['id']; ?>" class="block p-4 text-sm text-gray-600 hover:bg-gray-50 hover:text-orange-600 transition-colors flex items-center">
                             <i class="fa-solid fa-file-export w-6"></i> Issue Transfer Certificate
                         </a>
+                        <a href="print-admission-form.php?id=<?php echo $student['id']; ?>" target="_blank" class="block p-4 text-sm text-gray-600 hover:bg-gray-50 hover:text-indigo-600 transition-colors flex items-center">
+                            <i class="fa-solid fa-print w-6"></i> Print Admission Form
+                        </a>
                         <a href="#" class="block p-4 text-sm text-gray-600 hover:bg-gray-50 hover:text-green-600 transition-colors flex items-center">
                             <i class="fa-solid fa-indian-rupee-sign w-6"></i> Fee History
                         </a>

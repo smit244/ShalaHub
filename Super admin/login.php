@@ -59,10 +59,8 @@ $theme_color = '#4f46e5'; // Default indigo for Super Admin
         .floating-orb {
             position: fixed;
             border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.15;
+            opacity: 0.1;
             z-index: 0;
-            animation: float 20s infinite ease-in-out;
         }
         @keyframes float {
             0%, 100% { transform: translate(0, 0) scale(1); }

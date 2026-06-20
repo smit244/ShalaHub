@@ -4,7 +4,8 @@ session_start();
 
 $school_id = $_SESSION['school_id'] ?? 0;
 
-if (!$school_id) {
+if (!isset($_SESSION['office_executive_id']) || !$school_id) {
+    header('Content-Type: application/json');
     echo json_encode(['error' => 'Unauthorized']);
     exit;
 }
@@ -30,15 +31,41 @@ if (isset($_FILES['files'])) {
         
         if ($error === UPLOAD_ERR_OK) {
             $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-            if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp'])) {
-                $new_name = 'template_' . $school_id . '_' . time() . '_' . rand(1000, 9999) . '.' . $ext;
-                $dest = $upload_dir . $new_name;
+            $allowed_mimes = [
+                'jpg' => 'image/jpeg',
+                'jpeg' => 'image/jpeg',
+                'png' => 'image/png',
+                'gif' => 'image/gif',
+                'webp' => 'image/webp',
+                'svg' => 'image/svg+xml'
+            ];
+            
+            if (isset($allowed_mimes[$ext])) {
+                $finfo = finfo_open(FILEINFO_MIME_TYPE);
+                $mime = finfo_file($finfo, $tmp_name);
+                finfo_close($finfo);
                 
-                if (move_uploaded_file($tmp_name, $dest)) {
-                    $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http";
-                    $host = $_SERVER['HTTP_HOST'];
-                    $url = $protocol . '://' . $host . '/shalahub/uploads/templates/' . $new_name;
-                    $response['data'][] = ['src' => $url];
+                if ($mime === $allowed_mimes[$ext]) {
+                    $valid = true;
+                    // Prevent Stored XSS inside SVG uploads
+                    if ($ext === 'svg') {
+                        $content = file_get_contents($tmp_name);
+                        if (preg_match('/<script[\s>]/i', $content) || preg_match('/on[a-z]+\s*=/i', $content)) {
+                            $valid = false;
+                        }
+                    }
+                    
+                    if ($valid) {
+                        $new_name = 'template_' . $school_id . '_' . time() . '_' . rand(1000, 9999) . '.' . $ext;
+                        $dest = $upload_dir . $new_name;
+                        
+                        if (move_uploaded_file($tmp_name, $dest)) {
+                            $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http";
+                            $host = $_SERVER['HTTP_HOST'];
+                            $url = $protocol . '://' . $host . '/shalahub/uploads/templates/' . $new_name;
+                            $response['data'][] = ['src' => $url];
+                        }
+                    }
                 }
             }
         }
@@ -47,3 +74,4 @@ if (isset($_FILES['files'])) {
 
 header('Content-Type: application/json');
 echo json_encode($response);
+?>

@@ -95,4 +95,7 @@ function sanitize_input($data) {
 
 // 5. Global SaaS Middleware
 require_once __DIR__ . '/saas_middleware.php';
+
+// Include Centralized SMTP Configuration globally
+require_once __DIR__ . '/../Super admin/config/smtp.php';
 ?>

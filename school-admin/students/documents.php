@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['document'])) {
     if ($docName === 'custom' && !empty($_POST['custom_doc_name'])) {
         $docName = $_POST['custom_doc_name'];
     }
-    $is_mandatory = in_array($docName, ['doc_passport', 'doc_aadhar', 'doc_lc', 'doc_birth']);
+    $is_mandatory = in_array($docName, ['doc_passport', 'doc_aadhar', 'doc_lc', 'doc_birth', 'doc_prev_lc', 'doc_marksheet', 'doc_father_aadhar', 'doc_mother_aadhar', 'doc_parent_photo']);
     
     $targetDir = $is_mandatory ? $mandatoryUploadDir : $uploadDir;
     if (!is_dir($targetDir)) {
@@ -112,6 +112,11 @@ if ($student['doc_passport_delayed'] == 1 && empty($student['doc_passport'])) $p
 if ($student['doc_aadhar_delayed'] == 1 && empty($student['doc_aadhar'])) $pending_docs['doc_aadhar'] = 'Aadhar Card';
 if ($student['doc_lc_delayed'] == 1 && empty($student['doc_lc'])) $pending_docs['doc_lc'] = 'Leaving Certificate (LC)';
 if ($student['doc_birth_delayed'] == 1 && empty($student['doc_birth'])) $pending_docs['doc_birth'] = 'Birth Certificate';
+if ($student['doc_prev_lc_delayed'] == 1 && empty($student['doc_prev_lc'])) $pending_docs['doc_prev_lc'] = 'Previous School LC';
+if ($student['doc_marksheet_delayed'] == 1 && empty($student['doc_marksheet'])) $pending_docs['doc_marksheet'] = 'Previous Year Marksheet';
+if ($student['doc_father_aadhar_delayed'] == 1 && empty($student['doc_father_aadhar'])) $pending_docs['doc_father_aadhar'] = 'Father Aadhar Card';
+if ($student['doc_mother_aadhar_delayed'] == 1 && empty($student['doc_mother_aadhar'])) $pending_docs['doc_mother_aadhar'] = 'Mother Aadhar Card';
+if ($student['doc_parent_photo_delayed'] == 1 && empty($student['doc_parent_photo'])) $pending_docs['doc_parent_photo'] = 'Parents Photo';
 ?>
 
 <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">

@@ -11,7 +11,7 @@ require_once __DIR__ . '/../../PHPMailer-master/src/PHPMailer.php';
 require_once __DIR__ . '/../../PHPMailer-master/src/SMTP.php';
 
 // Check if user is logged in
-if (!isset($_SESSION['school_id'])) {
+if (!isset($_SESSION['office_executive_id']) || !isset($_SESSION['school_id'])) {
     header("Location: ../../index.php");
     exit();
 }
@@ -110,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $contentHtml = "<div class=\"info-box\"><p>We have successfully received your fee payment.</p></div>";
                     $contentHtml .= "<p style='font-size: 15px; color: #4b5563;'>Below are your receipt details:</p>";
                     
-                    $contentHtml .= "<div class="overflow-x-auto">
+                    $contentHtml .= "<div class='overflow-x-auto'>
 <table style='width: 100%; border-collapse: collapse; margin-top: 20px;'>
                                 <tr>
                                     <td style='padding: 10px; border-bottom: 1px solid #e5e7eb; color: #6b7280; font-weight: bold;'>Receipt No:</td>
@@ -139,15 +139,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     try {
                         // SMTP Configuration
                         $mail->isSMTP();
-                        $mail->Host       = 'smtp.gmail.com'; 
-                        $mail->SMTPAuth   = true;
-                        $mail->Username = 'ssm07.tdec@gmail.com'; 
-                        $mail->Password = 'wnkwpzzrukmcgoxw'; 
-                        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-                        $mail->Port       = 587;
+                        $mail->Host       = SMTP_HOST; 
+                        $mail->SMTPAuth   = SMTP_AUTH;
+                        $mail->Username   = SMTP_USERNAME; 
+                        $mail->Password   = SMTP_PASSWORD; 
+                        $mail->SMTPSecure = SMTP_SECURE;
+                        $mail->Port       = SMTP_PORT;
+                        $mail->CharSet    = 'UTF-8';
+                        
+                        // Anti-Spam Headers
+                        $mail->addCustomHeader('X-Mailer', 'PHP/' . phpversion());
+                        $mail->addCustomHeader('X-Auto-Response-Suppress', 'All');
+                        $mail->addCustomHeader('Auto-Submitted', 'auto-generated');
                         
                         $schoolName = isset($_SESSION['school_name']) ? $_SESSION['school_name'] : 'School Administration';
-                        $mail->setFrom('ssm07.tdec@gmail.com', $schoolName);
+                        $mail->setFrom(SMTP_FROM_EMAIL, $schoolName);
                         $mail->addAddress($student_email, $student_name);
                         
                         $mail->isHTML(true);

@@ -79,92 +79,100 @@ $teacherName = $_SESSION['teacher_name'] ?? 'Teacher';
 $todayFormatted = date('l, F j, Y');
 ?>
 
-<!-- ═══ Dashboard Content ═══ -->
-<main class="flex-1 overflow-x-hidden overflow-y-auto p-6 lg:p-8">
+<!-- ═══ Premium Dashboard Content ═══ -->
+<main class="flex-1 overflow-x-hidden overflow-y-auto bg-[var(--bg-app)] p-6 lg:p-8 md:pt-4">
 
-    <!-- ── Greeting ── -->
-    <div class="mb-7 fade-up">
-        <h1 class="text-2xl font-bold text-gray-900"><?php echo $greeting; ?>, <?php echo htmlspecialchars($teacherName); ?></h1>
-        <p class="text-sm text-gray-400 mt-1">Here's your schedule for <?php echo $todayFormatted; ?></p>
+    <!-- Premium Greeting Banner -->
+    <div class="relative overflow-hidden rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-color)] p-8 mb-8 shadow-sm fade-up isolate group">
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-primary-500/10 rounded-full blur-3xl pointer-events-none transition-transform group-hover:scale-110 duration-700"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-accent-500/10 rounded-full blur-3xl pointer-events-none transition-transform group-hover:scale-110 duration-700"></div>
+        
+        <div class="relative z-10 flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-[var(--text-main)] tracking-tight"><?php echo $greeting; ?>, <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-600"><?php echo htmlspecialchars($teacherName); ?></span></h1>
+                <p class="text-sm text-[var(--text-muted)] mt-2 max-w-xl">Welcome back. Here is your timetable, active assignments, and recent announcements for <span class="font-semibold text-[var(--text-main)]"><?php echo $todayFormatted; ?></span>.</p>
+            </div>
+            <div>
+                <button class="bg-[var(--bg-app)] hover:bg-slate-100 dark:hover:bg-slate-800 text-[var(--text-main)] font-semibold py-2 px-4 rounded-xl text-sm transition-all border border-[var(--border-color)] flex items-center shadow-sm">
+                    <i class="fa-solid fa-calendar-day mr-2 text-primary-500"></i> View Full Timetable
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- ── KPI Cards ── -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-7">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
 
         <!-- My Students -->
-        <a href="students/index.php" class="kpi-card p-5 flex items-center gap-4 fade-up fade-up-1">
-            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center flex-shrink-0">
-                <i class="fa-solid fa-users text-lg text-indigo-500"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-                <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">My Students</p>
-                <div class="flex items-baseline gap-2 mt-1">
-                    <h3 class="text-2xl font-bold text-gray-900"><?php echo number_format($totalStudents); ?></h3>
-                    <span class="inline-flex items-center text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">
-                        Enrolled
-                    </span>
+        <a href="students/index.php" class="kpi-card p-6 fade-up stagger-1 block group">
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-10 h-10 rounded-xl bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center text-primary-600 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-users"></i>
                 </div>
+                <span class="badge badge-success flex items-center gap-1">
+                    Enrolled
+                </span>
             </div>
+            <h3 class="text-3xl font-bold text-[var(--text-main)]"><?php echo number_format($totalStudents); ?></h3>
+            <p class="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mt-1">My Students</p>
         </a>
 
         <!-- My Subjects -->
-        <a href="my-subjects/index.php" class="kpi-card p-5 flex items-center gap-4 fade-up fade-up-2">
-            <div class="w-12 h-12 rounded-xl bg-cyan-50 flex items-center justify-center flex-shrink-0">
-                <i class="fa-solid fa-book text-lg text-cyan-500"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-                <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Subjects</p>
-                <div class="flex items-baseline gap-2 mt-1">
-                    <h3 class="text-2xl font-bold text-gray-900"><?php echo number_format($totalSubjects); ?></h3>
+        <a href="my-subjects/index.php" class="kpi-card p-6 fade-up stagger-2 block group">
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-10 h-10 rounded-xl bg-secondary-50 dark:bg-secondary-900/20 flex items-center justify-center text-secondary-600 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-book"></i>
                 </div>
             </div>
+            <h3 class="text-3xl font-bold text-[var(--text-main)]"><?php echo number_format($totalSubjects); ?></h3>
+            <p class="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mt-1">Subjects Taught</p>
         </a>
 
         <!-- Active Homework -->
-        <a href="homework/index.php" class="kpi-card p-5 flex items-center gap-4 fade-up fade-up-3">
-            <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0">
-                <i class="fa-solid fa-book-open-reader text-lg text-amber-500"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-                <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Active Homework</p>
-                <div class="flex items-baseline gap-2 mt-1">
-                    <h3 class="text-2xl font-bold text-gray-900"><?php echo number_format($pendingHomeworks); ?></h3>
-                    <span class="text-[11px] font-medium text-gray-400">due soon</span>
+        <a href="homework/index.php" class="kpi-card p-6 fade-up stagger-3 block group">
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center text-amber-600 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-book-open-reader"></i>
                 </div>
+                <span class="badge badge-warning flex items-center gap-1">
+                    Due Soon
+                </span>
             </div>
+            <h3 class="text-3xl font-bold text-[var(--text-main)]"><?php echo number_format($pendingHomeworks); ?></h3>
+            <p class="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mt-1">Active Homework</p>
         </a>
     </div>
 
-    <!-- ── Main Grid: 2 columns ── -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 fade-up fade-up-4">
+    <!-- ── Main Grid ── -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 fade-up stagger-4">
 
         <!-- ════ LEFT COLUMN (2/3) ════ -->
         <div class="lg:col-span-2 space-y-6">
 
             <!-- Today's Classes -->
             <div class="panel overflow-hidden">
-                <div class="px-5 py-4 border-b border-gray-50 flex items-center justify-between">
-                    <h3 class="text-sm font-bold text-gray-800">Today's Timetable</h3>
-                    <a href="timetable/index.php" class="text-xs font-medium text-indigo-500 hover:text-indigo-700 transition-colors">Full Schedule →</a>
+                <div class="px-6 py-5 border-b border-[var(--border-color)] flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-[var(--text-main)]">Today's Timetable</h3>
+                    <a href="timetable/index.php" class="text-xs font-bold text-primary-500 hover:text-primary-600 transition-colors">Full Schedule →</a>
                 </div>
-                <div class="p-5 space-y-4">
+                <div class="p-6 space-y-4">
                     <?php if (!empty($todayClasses)): ?>
                         <?php foreach($todayClasses as $idx => $cls): 
-                            $bgColors = ['bg-indigo-50', 'bg-emerald-50', 'bg-amber-50', 'bg-rose-50', 'bg-cyan-50'];
-                            $textColors = ['text-indigo-500', 'text-emerald-500', 'text-amber-500', 'text-rose-500', 'text-cyan-500'];
+                            $bgColors = ['bg-primary-50 dark:bg-primary-900/20', 'bg-emerald-50 dark:bg-emerald-900/20', 'bg-amber-50 dark:bg-amber-900/20', 'bg-rose-50 dark:bg-rose-900/20', 'bg-cyan-50 dark:bg-cyan-900/20'];
+                            $textColors = ['text-primary-600', 'text-emerald-600', 'text-amber-600', 'text-rose-600', 'text-cyan-600'];
                             $colorIdx = $idx % count($bgColors);
                         ?>
-                        <div class="flex items-center gap-4 p-3 rounded-xl border border-gray-100 hover:shadow-md transition-shadow">
-                            <div class="w-14 h-14 rounded-lg <?php echo $bgColors[$colorIdx]; ?> flex flex-col items-center justify-center flex-shrink-0">
-                                <span class="text-xs font-bold <?php echo $textColors[$colorIdx]; ?>"><?php echo date('H:i', strtotime($cls['start_time'])); ?></span>
+                        <div class="flex items-center gap-4 p-4 rounded-2xl border border-[var(--border-color)] hover:shadow-sm hover:border-slate-300 dark:hover:border-slate-700 bg-[var(--bg-app)] transition-all duration-300">
+                            <div class="w-16 h-16 rounded-xl <?php echo $bgColors[$colorIdx]; ?> flex flex-col items-center justify-center flex-shrink-0">
+                                <span class="text-xs font-bold <?php echo $textColors[$colorIdx]; ?>"><?php echo date('h:i A', strtotime($cls['start_time'])); ?></span>
                             </div>
-                            <div class="flex-1">
-                                <p class="text-sm font-bold text-gray-800"><?php echo htmlspecialchars($cls['subject_name']); ?></p>
-                                <p class="text-xs text-gray-500 mt-0.5">Class <?php echo htmlspecialchars($cls['class_name'] . ($cls['section_name'] ? ' - '.$cls['section_name'] : '')); ?></p>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-bold text-[var(--text-main)]"><?php echo htmlspecialchars($cls['subject_name']); ?></p>
+                                <p class="text-xs text-[var(--text-muted)] mt-1 font-semibold">Class <?php echo htmlspecialchars($cls['class_name'] . ($cls['section_name'] ? ' - '.$cls['section_name'] : '')); ?></p>
                             </div>
                             <div class="text-right hidden sm:block">
-                                <p class="text-[11px] text-gray-400">Duration</p>
-                                <p class="text-xs font-medium text-gray-600">
+                                <p class="text-[10px] font-bold text-[var(--text-muted)] uppercase">Duration</p>
+                                <p class="text-xs font-semibold text-[var(--text-main)] mt-0.5">
                                     <?php 
                                         $t1 = strtotime($cls['start_time']);
                                         $t2 = strtotime($cls['end_time']);
@@ -175,12 +183,12 @@ $todayFormatted = date('l, F j, Y');
                         </div>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <div class="text-center py-6">
-                            <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                                <i class="fa-solid fa-mug-hot text-2xl text-gray-300"></i>
+                        <div class="text-center py-10">
+                            <div class="w-16 h-16 bg-[var(--bg-app)] border border-[var(--border-color)] rounded-full flex items-center justify-center mx-auto mb-3">
+                                <i class="fa-solid fa-mug-hot text-2xl text-[var(--text-muted)]"></i>
                             </div>
-                            <p class="text-sm font-medium text-gray-600">No classes scheduled for today.</p>
-                            <p class="text-xs text-gray-400 mt-1">Enjoy your free time or prepare for upcoming lectures.</p>
+                            <p class="text-sm font-bold text-[var(--text-main)]">No classes scheduled for today.</p>
+                            <p class="text-xs text-[var(--text-muted)] mt-1">Enjoy your free time or prepare for upcoming lectures.</p>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -188,29 +196,29 @@ $todayFormatted = date('l, F j, Y');
 
             <!-- Quick Access / Actions -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <a href="attendance/index.php" class="panel p-4 flex flex-col items-center text-center hover:-translate-y-1 transition-transform cursor-pointer">
-                    <div class="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center mb-2">
-                        <i class="fa-solid fa-clipboard-user text-emerald-500"></i>
+                <a href="attendance/index.php" class="panel p-5 flex flex-col items-center text-center hover:-translate-y-1 hover:shadow-md transition-all duration-300 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center mb-3 text-emerald-600 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-clipboard-user text-lg"></i>
                     </div>
-                    <span class="text-xs font-semibold text-gray-700">Take Attendance</span>
+                    <span class="text-xs font-bold text-[var(--text-main)]">Take Attendance</span>
                 </a>
-                <a href="homework/create.php" class="panel p-4 flex flex-col items-center text-center hover:-translate-y-1 transition-transform cursor-pointer">
-                    <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center mb-2">
-                        <i class="fa-solid fa-plus text-indigo-500"></i>
+                <a href="homework/create.php" class="panel p-5 flex flex-col items-center text-center hover:-translate-y-1 hover:shadow-md transition-all duration-300 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center mb-3 text-primary-600 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-plus text-lg"></i>
                     </div>
-                    <span class="text-xs font-semibold text-gray-700">Assign Homework</span>
+                    <span class="text-xs font-bold text-[var(--text-main)]">Assign Homework</span>
                 </a>
-                <a href="exams/index.php" class="panel p-4 flex flex-col items-center text-center hover:-translate-y-1 transition-transform cursor-pointer">
-                    <div class="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center mb-2">
-                        <i class="fa-solid fa-pen-nib text-amber-500"></i>
+                <a href="exams/index.php" class="panel p-5 flex flex-col items-center text-center hover:-translate-y-1 hover:shadow-md transition-all duration-300 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center mb-3 text-amber-600 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-pen-nib text-lg"></i>
                     </div>
-                    <span class="text-xs font-semibold text-gray-700">Update Marks</span>
+                    <span class="text-xs font-bold text-[var(--text-main)]">Update Marks</span>
                 </a>
-                <a href="communication/index.php" class="panel p-4 flex flex-col items-center text-center hover:-translate-y-1 transition-transform cursor-pointer">
-                    <div class="w-10 h-10 rounded-full bg-cyan-50 flex items-center justify-center mb-2">
-                        <i class="fa-solid fa-envelope text-cyan-500"></i>
+                <a href="communication/index.php" class="panel p-5 flex flex-col items-center text-center hover:-translate-y-1 hover:shadow-md transition-all duration-300 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-cyan-50 dark:bg-cyan-900/20 flex items-center justify-center mb-3 text-cyan-600 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-envelope text-lg"></i>
                     </div>
-                    <span class="text-xs font-semibold text-gray-700">Message Parents</span>
+                    <span class="text-xs font-bold text-[var(--text-main)]">Message Parents</span>
                 </a>
             </div>
             
@@ -220,58 +228,56 @@ $todayFormatted = date('l, F j, Y');
         <div class="space-y-6">
             
             <!-- Campus News / Notices -->
-            <div class="panel">
-                <div class="px-5 py-4 border-b border-gray-50 flex items-center justify-between">
-                    <h3 class="text-sm font-bold text-gray-800">Campus News</h3>
-                    <a href="notifications/index.php" class="text-xs font-medium text-indigo-500 hover:text-indigo-700 transition-colors">All →</a>
+            <div class="panel p-6">
+                <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-4 mb-4">
+                    <h3 class="text-sm font-bold text-[var(--text-main)]">Campus Notices</h3>
+                    <a href="notifications/index.php" class="text-xs font-bold text-primary-500 hover:text-primary-600 transition-colors">All →</a>
                 </div>
-                <div class="p-4">
-                    <!-- Featured image card -->
-                    <div class="rounded-xl overflow-hidden mb-4 relative group">
-                        <div class="w-full h-32 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center">
-                            <i class="fa-solid fa-bullhorn text-4xl text-white/30"></i>
+                <div>
+                    <!-- Featured Notice Card -->
+                    <div class="rounded-xl overflow-hidden mb-4 relative group cursor-pointer shadow-sm">
+                        <div class="w-full h-24 bg-gradient-to-br from-primary-500 via-accent-500 to-secondary-500 flex items-center justify-center relative">
+                            <i class="fa-solid fa-bullhorn text-3xl text-white/20"></i>
+                            <div class="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors"></div>
                         </div>
-                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3">
-                            <p class="text-xs font-bold text-white">Important Announcements</p>
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-slate-900/80 to-transparent p-3">
+                            <p class="text-xs font-bold text-white leading-tight">Important Announcements</p>
                         </div>
                     </div>
 
                     <!-- Notice list -->
-                    <div class="space-y-3">
+                    <div class="space-y-4">
                         <?php if (!empty($latestNotices)): ?>
                             <?php foreach($latestNotices as $notice): ?>
-                            <div class="flex gap-3 items-start">
-                                <div class="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-2 flex-shrink-0"></div>
-                                <div>
-                                    <p class="text-sm font-medium text-gray-700"><?php echo htmlspecialchars($notice['title']); ?></p>
-                                    <p class="text-[11px] text-gray-400 mt-0.5"><?php echo date('M d, Y', strtotime($notice['date'])); ?></p>
-                                </div>
+                            <div class="group cursor-pointer">
+                                <p class="text-xs font-semibold text-[var(--text-main)] group-hover:text-primary-500 transition-colors leading-tight"><?php echo htmlspecialchars($notice['title']); ?></p>
+                                <p class="text-[10px] text-[var(--text-muted)] mt-1"><i class="fa-regular fa-calendar mr-1"></i> <?php echo date('M d, Y', strtotime($notice['date'])); ?></p>
                             </div>
                             <?php endforeach; ?>
                         <?php else: ?>
-                            <p class="text-xs text-gray-400 text-center py-2">No notices yet</p>
+                            <p class="text-xs text-[var(--text-muted)] text-center py-4">No recent notices.</p>
                         <?php endif; ?>
                     </div>
                 </div>
             </div>
 
             <!-- Helpful Links -->
-            <div class="panel">
-                <div class="px-5 py-4 border-b border-gray-50">
-                    <h3 class="text-sm font-bold text-gray-800">Resources</h3>
+            <div class="panel p-6">
+                <div class="border-b border-[var(--border-color)] pb-4 mb-4">
+                    <h3 class="text-sm font-bold text-[var(--text-main)]">Resources</h3>
                 </div>
-                <div class="p-4 space-y-2">
-                    <a href="study-materials/index.php" class="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg transition-colors">
-                        <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500">
+                <div class="space-y-2">
+                    <a href="study-materials/index.php" class="flex items-center gap-3 p-2 hover:bg-[var(--bg-app)] rounded-xl transition-colors">
+                        <div class="w-8 h-8 rounded-lg bg-[var(--bg-app)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-muted)]">
                             <i class="fa-solid fa-file-pdf text-xs"></i>
                         </div>
-                        <span class="text-sm text-gray-700 font-medium">Study Materials</span>
+                        <span class="text-xs font-bold text-[var(--text-main)]">Study Materials</span>
                     </a>
-                    <a href="my-profile/index.php" class="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg transition-colors">
-                        <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500">
+                    <a href="my-profile/index.php" class="flex items-center gap-3 p-2 hover:bg-[var(--bg-app)] rounded-xl transition-colors">
+                        <div class="w-8 h-8 rounded-lg bg-[var(--bg-app)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-muted)]">
                             <i class="fa-solid fa-id-card text-xs"></i>
                         </div>
-                        <span class="text-sm text-gray-700 font-medium">My Profile & Settings</span>
+                        <span class="text-xs font-bold text-[var(--text-main)]">My Profile & Settings</span>
                     </a>
                 </div>
             </div>

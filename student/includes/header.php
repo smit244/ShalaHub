@@ -7,6 +7,85 @@ if (!isset($_SESSION['student_id'])) {
     exit;
 }
 $base_url = (isset($base_url)) ? $base_url : '';
+
+$student_status = 'active';
+if (isset($_SESSION['student_profile_id'])) {
+    try {
+        require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/Super admin/config/database.php';
+        $database_check = new Database();
+        $conn_check = $database_check->getConnection();
+        if ($conn_check) {
+            // Check if the user record still exists in users table first!
+            $stmt_user_check = $conn_check->prepare("SELECT id FROM users WHERE id = :uid LIMIT 1");
+            $stmt_user_check->execute([':uid' => $_SESSION['student_id']]);
+            if ($stmt_user_check->rowCount() == 0) {
+                // The user has been deleted from the database!
+                require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/auth_helper.php';
+                clear_remember_token($_SESSION['student_id']);
+                
+                $_SESSION = array();
+                if (ini_get("session.use_cookies")) {
+                    $params = session_get_cookie_params();
+                    setcookie(session_name(), '', time() - 42000,
+                        $params["path"], $params["domain"],
+                        $params["secure"], $params["httponly"]
+                    );
+                }
+                session_destroy();
+                header("Location: /shalahub/student/login.php");
+                exit;
+            }
+
+            $stmt_status = $conn_check->prepare("SELECT status FROM students WHERE id = :id LIMIT 1");
+            $stmt_status->execute([':id' => $_SESSION['student_profile_id']]);
+            $db_status = $stmt_status->fetchColumn();
+            if ($db_status) {
+                $student_status = $db_status;
+            } else {
+                $student_status = 'inactive';
+            }
+        }
+    } catch (Exception $e) {
+        // Fallback
+    }
+}
+$_SESSION['student_status'] = $student_status;
+
+if ($student_status === 'inactive') {
+    $allowed_pages = ['digital-locker/index.php', 'logout', 'AuthController.php', 'download', 'print-marksheet.php', 'verify.php', 'certificates/view.php'];
+    $is_allowed = false;
+    foreach ($allowed_pages as $page_item) {
+        if (strpos($_SERVER['PHP_SELF'], $page_item) !== false) {
+            $is_allowed = true;
+            break;
+        }
+    }
+    if (!$is_allowed) {
+        header("Location: /shalahub/student/digital-locker/index.php");
+        exit;
+    }
+}
+
+if (!isset($_SESSION['student_photo'])) {
+    $_SESSION['student_photo'] = '';
+    if (isset($_SESSION['student_profile_id'])) {
+        try {
+            require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/Super admin/config/database.php';
+            $database = new Database();
+            $conn = $database->getConnection();
+            if ($conn) {
+                $stmt = $conn->prepare("SELECT photo, doc_passport FROM students WHERE id = :id LIMIT 1");
+                $stmt->execute([':id' => $_SESSION['student_profile_id']]);
+                $studentProfile = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($studentProfile) {
+                    $_SESSION['student_photo'] = !empty($studentProfile['photo']) ? $studentProfile['photo'] : (!empty($studentProfile['doc_passport']) ? $studentProfile['doc_passport'] : '');
+                }
+            }
+        } catch (Exception $e) {
+            // Ignore error
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -15,15 +94,24 @@ $base_url = (isset($base_url)) ? $base_url : '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo isset($pageTitle) ? htmlspecialchars($pageTitle) : 'Student Portal - ShalaHub'; ?></title>
     
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
-                        navy: { 700:'#1e2a4a', 800:'#172040', 900:'#111833', 950:'#0c1029' }
+                        primary: {
+                            50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a', 950: '#172554',
+                        },
+                        secondary: {
+                            50: '#ecfeff', 100: '#cffafe', 200: '#a5f3fc', 300: '#67e8f9', 400: '#22d3ee', 500: '#06b6d4', 600: '#0891b2', 700: '#0e7490', 800: '#155e75', 900: '#164e63', 950: '#083344',
+                        },
+                        accent: {
+                            50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9', 800: '#5b21b6', 900: '#4c1d95', 950: '#2e1065',
+                        }
                     }
                 }
             }
@@ -34,33 +122,12 @@ $base_url = (isset($base_url)) ? $base_url : '';
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- PWA Setup -->
     <link rel="manifest" href="/shalahub/manifest.php?start=student">
-    <meta name="theme-color" content="<?php echo $_SESSION['theme_color'] ?? '#4f46e5'; ?>">
+    <meta name="theme-color" content="<?php echo $_SESSION['theme_color'] ?? '#2563eb'; ?>">
     <link rel="stylesheet" href="/shalahub/assets/css/pwa-mobile.css">
     <script src="/shalahub/assets/js/pwa-app.js" defer></script>
 
-    <style>
-        body { font-family: 'Inter', sans-serif; background: #f4f6fb; }
-        .dark-sidebar { background: linear-gradient(180deg, #111833 0%, #0f1629 100%); }
-        .nav-item {
-            display: flex; align-items: center; padding: 9px 16px;
-            border-radius: 10px; font-size: 13px; font-weight: 500;
-            color: rgba(255,255,255,0.45); transition: all 0.2s ease;
-        }
-        .nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
-        .nav-item.active { background: rgba(99,102,241,0.15); color: #a5b4fc; font-weight: 600; }
-        .nav-item.active .nav-icon { color: #818cf8; }
-        .nav-item .nav-icon { width: 32px; font-size: 15px; color: rgba(255,255,255,0.25); transition: color 0.2s; }
-        .nav-item:hover .nav-icon { color: rgba(255,255,255,0.6); }
-        .kpi-card { background:#fff; border:1px solid #eef0f6; border-radius:14px; transition:all 0.3s ease; }
-        .kpi-card:hover { transform:translateY(-3px); box-shadow:0 8px 25px -8px rgba(0,0,0,0.08); }
-        .panel { background:#fff; border:1px solid #eef0f6; border-radius:14px; }
-        .search-box { background:#f4f6fb; border:1px solid #eef0f6; border-radius:10px; transition:all 0.2s; }
-        .search-box:focus-within { border-color:#818cf8; background:#fff; box-shadow:0 0 0 3px rgba(99,102,241,0.08); }
-        ::-webkit-scrollbar { width: 5px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #d5d9e6; border-radius: 10px; }
-        .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); }
-        input:focus, select:focus, textarea:focus { --tw-ring-color:#c7d4fe !important; border-color:#818cf8 !important; outline:none; }
-    </style>
+    <!-- Global Premium SaaS Design System -->
+    <link rel="stylesheet" href="/shalahub/assets/css/saas-theme.css">
+    <script src="/shalahub/assets/js/saas-ui.js" defer></script>
 </head>
 <body class="flex h-screen overflow-hidden text-gray-800">

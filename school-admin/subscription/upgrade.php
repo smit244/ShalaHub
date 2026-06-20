@@ -81,11 +81,11 @@ require_once __DIR__ . '/../includes/topbar.php';
                         </li>
                         <li class="flex items-start">
                             <i class="fa-solid fa-plus text-indigo-500 mt-1 mr-3"></i>
-                            <span class="text-gray-600 text-sm">Extra Student: ₹<?php echo number_format($plan['extra_student_price']); ?>/mo</span>
+                            <span class="text-gray-600 text-sm">Extra Student: ₹<?php echo number_format($plan['extra_student_price'] ?? 0); ?>/mo</span>
                         </li>
                         <li class="flex items-start">
                             <i class="fa-solid fa-plus text-indigo-500 mt-1 mr-3"></i>
-                            <span class="text-gray-600 text-sm">Extra Teacher: ₹<?php echo number_format($plan['extra_teacher_price']); ?>/mo</span>
+                            <span class="text-gray-600 text-sm">Extra Teacher: ₹<?php echo number_format($plan['extra_teacher_price'] ?? 0); ?>/mo</span>
                         </li>
                         <li class="flex items-start">
                             <i class="fa-solid fa-check text-green-500 mt-1 mr-3"></i>

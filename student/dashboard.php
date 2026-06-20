@@ -10,12 +10,15 @@ require_once __DIR__ . '/../Super admin/config/database.php';
 
 $database = new Database();
 $conn = $database->getConnection();
+
 $student_id = $_SESSION['student_id'] ?? 0;
+$student_profile_id = $_SESSION['student_profile_id'] ?? 0;
 $school_id = $_SESSION['school_id'] ?? 0;
 $class_id = $_SESSION['class_id'] ?? 0;
+$section_id = $_SESSION['section_id'] ?? 0;
 
 // Initialize Student KPIs
-$attendancePercentage = 88; // Placeholder for logic
+$attendancePercentage = 0; 
 $activeAssignmentsCount = 0;
 $upcomingExamsCount = 0;
 $pendingFeesAmount = 0;
@@ -24,11 +27,23 @@ $recentGrades = [];
 
 if ($conn) {
     try {
-        // Attendance logic mockup (usually calculated from attendance table)
-        // $stmt = $conn->prepare("...");
+        // Calculate Real Attendance
+        try {
+            $stmtAtt = $conn->prepare("
+                SELECT 
+                    COUNT(CASE WHEN status = 'Present' THEN 1 END) as present,
+                    COUNT(*) as total 
+                FROM attendance_students 
+                WHERE student_id = :stid
+            ");
+            $stmtAtt->execute([':stid' => $student_profile_id]);
+            $attData = $stmtAtt->fetch(PDO::FETCH_ASSOC);
+            if ($attData && $attData['total'] > 0) {
+                $attendancePercentage = round(($attData['present'] / $attData['total']) * 100);
+            }
+        } catch (Exception $e) {}
 
         // Calculate Real Pending Fees
-        $pendingFeesAmount = 0;
         try {
             $totalRequired = 0;
             $totalPaid = 0;
@@ -40,23 +55,46 @@ if ($conn) {
 
             // 2. Get total paid fees by student
             $stmtPaid = $conn->prepare("SELECT SUM(amount) FROM fee_payments WHERE student_id = :stid");
-            $stmtPaid->execute([':stid' => $student_id]);
+            $stmtPaid->execute([':stid' => $student_profile_id]);
             $totalPaid = (float)$stmtPaid->fetchColumn();
 
             $pendingFeesAmount = max(0, $totalRequired - $totalPaid);
-        } catch (Exception $e) {
-            $pendingFeesAmount = 0;
-        }
+        } catch (Exception $e) {}
 
-        // Upcoming Exams (Mockup)
+        // Active Assignments Count (Only non-submitted published assignments)
+        try {
+            $stmtAss = $conn->prepare("
+                SELECT COUNT(DISTINCT a.id) 
+                FROM assignments a
+                LEFT JOIN assignment_submissions s ON a.id = s.assignment_id AND s.student_id = :stid
+                WHERE a.class_id = :cid AND a.section_id = :secid AND a.school_id = :sid AND a.status = 'Published' AND s.id IS NULL
+            ");
+            $stmtAss->execute([
+                ':stid' => $student_profile_id,
+                ':cid' => $class_id,
+                ':secid' => $section_id,
+                ':sid' => $school_id
+            ]);
+            $activeAssignmentsCount = (int)$stmtAss->fetchColumn();
+        } catch (Exception $e) {}
+
+        // Upcoming Exams
         try {
             $today = date('Y-m-d');
-            $stmt = $conn->prepare("SELECT COUNT(*) FROM exams WHERE school_id = :sid AND class_id = :cid AND exam_date >= :today");
-            $stmt->bindParam(':sid', $school_id);
-            $stmt->bindParam(':cid', $class_id);
-            $stmt->bindParam(':today', $today);
-            $stmt->execute();
-            $upcomingExamsCount = $stmt->fetchColumn();
+            $stmtEx = $conn->prepare("
+                SELECT COUNT(DISTINCT e.id) 
+                FROM exams e
+                JOIN exam_subjects es ON e.id = es.exam_id
+                WHERE e.school_id = :sid 
+                  AND es.class_id = :cid 
+                  AND e.end_date >= :today
+            ");
+            $stmtEx->execute([
+                ':sid' => $school_id,
+                ':cid' => $class_id,
+                ':today' => $today
+            ]);
+            $upcomingExamsCount = (int)$stmtEx->fetchColumn();
         } catch (Exception $e) {}
 
         // Latest Notices
@@ -67,75 +105,123 @@ if ($conn) {
             $latestNotices = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch(Exception $e) {}
 
+        // Get last 6 months labels and calculate attendance per month
+        $chartMonths = [];
+        $chartData = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $monthStart = date('Y-m-d', strtotime("-$i months first day of this month"));
+            $monthEnd = date('Y-m-t', strtotime("-$i months"));
+            $monthLabel = date('M', strtotime("-$i months"));
+            $chartMonths[] = $monthLabel;
+            
+            $monthAttendance = 0; // Default fallback if no records
+            try {
+                $stmtMonth = $conn->prepare("
+                    SELECT 
+                        COUNT(CASE WHEN status = 'Present' THEN 1 END) as present,
+                        COUNT(*) as total 
+                    FROM attendance_students 
+                    WHERE student_id = :stid AND attendance_date BETWEEN :start AND :end
+                ");
+                $stmtMonth->execute([
+                    ':stid' => $student_profile_id,
+                    ':start' => $monthStart,
+                    ':end' => $monthEnd
+                ]);
+                $monthData = $stmtMonth->fetch(PDO::FETCH_ASSOC);
+                if ($monthData && $monthData['total'] > 0) {
+                    $monthAttendance = round(($monthData['present'] / $monthData['total']) * 100);
+                } else {
+                    if ($i === 0) {
+                        $monthAttendance = $attendancePercentage;
+                    } else {
+                        $monthAttendance = 0;
+                    }
+                }
+            } catch (Exception $e) {}
+            $chartData[] = $monthAttendance;
+        }
+
     } catch (PDOException $e) {}
 }
 ?>
 
-<!-- Main Dashboard Content -->
-<main class="flex-1 overflow-x-hidden overflow-y-auto p-6 md:p-8">
-    <div class="mb-8">
-        <h1 class="text-2xl font-bold text-gray-900">Hello, <?php echo htmlspecialchars($_SESSION['student_name'] ?? 'Student'); ?>! 👋</h1>
-        <p class="text-gray-500 mt-1">Welcome to your student portal. Here's your overview for today.</p>
+<!-- Premium Dashboard Content -->
+<main class="flex-1 overflow-x-hidden overflow-y-auto bg-[var(--bg-app)] p-6 md:p-8 md:pt-4">
+    <!-- Premium Greeting Banner -->
+    <div class="relative overflow-hidden rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-color)] p-8 mb-8 shadow-sm fade-up isolate group">
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-primary-500/10 rounded-full blur-3xl pointer-events-none transition-transform group-hover:scale-110 duration-700"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-accent-500/10 rounded-full blur-3xl pointer-events-none transition-transform group-hover:scale-110 duration-700"></div>
+        
+        <div class="relative z-10">
+            <h1 class="text-2xl md:text-3xl font-bold text-[var(--text-main)] tracking-tight">Hello, <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-600"><?php echo htmlspecialchars($_SESSION['student_name'] ?? 'Student'); ?></span>! 👋</h1>
+            <p class="text-sm text-[var(--text-muted)] mt-2 max-w-xl">Welcome back. Here is your dashboard overview. Track your attendance, upcoming exams, and check recent notices below.</p>
+        </div>
     </div>
 
     <!-- Top KPI Row -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg: grid-cols-1 md:grid-cols-4  gap-6 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         
         <!-- Attendance -->
-        <div class="glass-card rounded-2xl p-6 flex items-center">
-            <div class="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center text-green-600 text-2xl mr-4 flex-shrink-0">
-                <i class="fa-solid fa-clipboard-check"></i>
+        <div class="kpi-card p-6 fade-up stagger-1 block group">
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-10 h-10 rounded-xl bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center text-primary-600 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                </div>
             </div>
-            <div>
-                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Attendance</p>
-                <h3 class="text-2xl font-bold text-gray-900 mt-1"><?php echo $attendancePercentage; ?>%</h3>
-            </div>
+            <h3 class="text-3xl font-bold text-[var(--text-main)]"><?php echo $attendancePercentage; ?>%</h3>
+            <p class="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mt-1">Attendance</p>
         </div>
 
         <!-- Assignments -->
-        <div class="glass-card rounded-2xl p-6 flex items-center">
-            <div class="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-2xl mr-4 flex-shrink-0">
-                <i class="fa-solid fa-book"></i>
+        <a href="assignments/index.php" class="kpi-card p-6 fade-up stagger-2 block group">
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-book"></i>
+                </div>
+                <span class="badge badge-warning flex items-center gap-1">Due</span>
             </div>
-            <div>
-                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Assignments</p>
-                <h3 class="text-2xl font-bold text-gray-900 mt-1"><?php echo $activeAssignmentsCount; ?> <span class="text-sm font-normal text-gray-400">Due soon</span></h3>
-            </div>
-        </div>
+            <h3 class="text-3xl font-bold text-[var(--text-main)]"><?php echo $activeAssignmentsCount; ?></h3>
+            <p class="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mt-1">Assignments</p>
+        </a>
 
         <!-- Upcoming Exams -->
-        <div class="glass-card rounded-2xl p-6 flex items-center">
-            <div class="w-14 h-14 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-2xl mr-4 flex-shrink-0">
-                <i class="fa-solid fa-file-pen"></i>
+        <a href="exams/exam-list.php" class="kpi-card p-6 fade-up stagger-3 block group">
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center text-purple-600 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-file-pen"></i>
+                </div>
             </div>
-            <div>
-                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Upcoming Exams</p>
-                <h3 class="text-2xl font-bold text-gray-900 mt-1"><?php echo $upcomingExamsCount; ?></h3>
-            </div>
-        </div>
+            <h3 class="text-3xl font-bold text-[var(--text-main)]"><?php echo $upcomingExamsCount; ?></h3>
+            <p class="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mt-1">Upcoming Exams</p>
+        </a>
 
         <!-- Pending Fees -->
-        <div class="glass-card rounded-2xl p-6 flex items-center">
-            <div class="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center text-red-600 text-2xl mr-4 flex-shrink-0">
-                <i class="fa-solid fa-indian-rupee-sign"></i>
+        <a href="fees/pending-fees.php" class="kpi-card p-6 fade-up stagger-4 block group">
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-900/20 flex items-center justify-center text-rose-600 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                </div>
+                <?php if($pendingFeesAmount > 0): ?>
+                    <span class="badge badge-danger flex items-center gap-1">Pending</span>
+                <?php endif; ?>
             </div>
-            <div>
-                <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Pending Fees</p>
-                <h3 class="text-2xl font-bold text-gray-900 mt-1">₹<?php echo number_format($pendingFeesAmount); ?></h3>
-            </div>
-        </div>
+            <h3 class="text-3xl font-bold text-[var(--text-main)]">₹<?php echo number_format($pendingFeesAmount); ?></h3>
+            <p class="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mt-1">Pending Fees</p>
+        </a>
 
     </div>
 
     <!-- Content Sections -->
-    <div class="grid grid-cols-1 lg: grid-cols-1 md:grid-cols-3  gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 fade-up stagger-4">
         
         <!-- Attendance Chart Area -->
-        <div class="glass-card rounded-2xl lg:col-span-2 overflow-hidden">
-            <div class="px-6 py-5 border-b border-gray-100 flex justify-between items-center">
-                <h3 class="text-lg font-semibold text-gray-800">My Attendance Overview</h3>
+        <div class="panel lg:col-span-2 p-6 flex flex-col justify-between">
+            <div class="mb-4">
+                <h3 class="text-base font-bold text-[var(--text-main)]">My Attendance Overview</h3>
+                <p class="text-xs text-[var(--text-muted)] mt-0.5">Monthly summary of your attendance records.</p>
             </div>
-            <div class="p-6 flex items-center justify-center min-h-[300px]">
+            <div class="h-64 relative w-full">
                 <canvas id="attendanceChart"></canvas>
             </div>
         </div>
@@ -144,22 +230,19 @@ if ($conn) {
         <div class="space-y-6">
             
             <!-- Latest Notices -->
-            <div class="glass-card rounded-2xl">
-                <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
-                    <h3 class="text-base font-semibold text-gray-800">Latest Notices</h3>
-                    <a href="notices/index.php" class="text-xs text-blue-600 hover:underline">View All</a>
+            <div class="panel p-6">
+                <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-4 mb-4">
+                    <h3 class="text-sm font-bold text-[var(--text-main)]">Latest Notices</h3>
+                    <a href="notices/index.php" class="text-xs font-bold text-primary-500 hover:text-primary-600 transition-colors">View All →</a>
                 </div>
-                <div class="p-4 space-y-4">
+                <div class="space-y-4">
                     <?php if (empty($latestNotices)): ?>
-                        <p class="text-sm text-gray-500 text-center py-2">No active notices.</p>
+                        <p class="text-xs text-[var(--text-muted)] text-center py-4">No active notices.</p>
                     <?php else: ?>
                         <?php foreach($latestNotices as $notice): ?>
-                        <div class="flex gap-3">
-                            <div class="w-2 h-2 mt-1.5 rounded-full bg-blue-500 flex-shrink-0"></div>
-                            <div>
-                                <p class="text-sm font-medium text-gray-800"><?php echo htmlspecialchars($notice['title']); ?></p>
-                                <p class="text-xs text-gray-400 mt-0.5"><?php echo date('M d, Y', strtotime($notice['date'])); ?></p>
-                            </div>
+                        <div class="group cursor-pointer">
+                            <p class="text-xs font-semibold text-[var(--text-main)] group-hover:text-primary-500 transition-colors leading-tight"><?php echo htmlspecialchars($notice['title']); ?></p>
+                            <p class="text-[10px] text-[var(--text-muted)] mt-1"><i class="fa-regular fa-calendar mr-1"></i> <?php echo date('M d, Y', strtotime($notice['date'])); ?></p>
                         </div>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -167,26 +250,34 @@ if ($conn) {
             </div>
 
             <!-- Quick Links -->
-            <div class="glass-card rounded-2xl">
-                <div class="px-5 py-4 border-b border-gray-100">
-                    <h3 class="text-base font-semibold text-gray-800">Quick Links</h3>
+            <div class="panel p-6">
+                <div class="border-b border-[var(--border-color)] pb-4 mb-4">
+                    <h3 class="text-sm font-bold text-[var(--text-main)]">Quick Links</h3>
                 </div>
-                <div class="p-2 grid  grid-cols-1 md:grid-cols-2  gap-2">
-                    <a href="study-materials/index.php" class="p-3 text-center rounded-lg hover:bg-gray-50 transition-colors">
-                        <i class="fa-solid fa-download text-blue-500 text-xl mb-2"></i>
-                        <p class="text-xs font-medium text-gray-700">Study Material</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <a href="study-materials/index.php" class="p-3 text-center rounded-xl bg-[var(--bg-app)] border border-[var(--border-color)] hover:border-primary-500 hover:shadow-sm transition-all duration-200 group">
+                        <div class="w-9 h-9 rounded-lg bg-primary-50 dark:bg-primary-900/20 text-primary-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-download text-sm"></i>
+                        </div>
+                        <p class="text-[11px] font-bold text-[var(--text-main)]">Study Material</p>
                     </a>
-                    <a href="assignments/index.php" class="p-3 text-center rounded-lg hover:bg-gray-50 transition-colors">
-                        <i class="fa-solid fa-cloud-arrow-up text-green-500 text-xl mb-2"></i>
-                        <p class="text-xs font-medium text-gray-700">Submit Work</p>
+                    <a href="assignments/index.php" class="p-3 text-center rounded-xl bg-[var(--bg-app)] border border-[var(--border-color)] hover:border-emerald-500 hover:shadow-sm transition-all duration-200 group">
+                        <div class="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+                        </div>
+                        <p class="text-[11px] font-bold text-[var(--text-main)]">Submit Work</p>
                     </a>
-                    <a href="fees/pending-fees.php" class="p-3 text-center rounded-lg hover:bg-gray-50 transition-colors">
-                        <i class="fa-regular fa-credit-card text-purple-500 text-xl mb-2"></i>
-                        <p class="text-xs font-medium text-gray-700">Pay Fees</p>
+                    <a href="fees/pending-fees.php" class="p-3 text-center rounded-xl bg-[var(--bg-app)] border border-[var(--border-color)] hover:border-purple-500 hover:shadow-sm transition-all duration-200 group">
+                        <div class="w-9 h-9 rounded-lg bg-purple-50 dark:bg-purple-900/20 text-purple-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fa-regular fa-credit-card text-sm"></i>
+                        </div>
+                        <p class="text-[11px] font-bold text-[var(--text-main)]">Pay Fees</p>
                     </a>
-                    <a href="timetable/weekly.php" class="p-3 text-center rounded-lg hover:bg-gray-50 transition-colors">
-                        <i class="fa-solid fa-calendar-day text-orange-500 text-xl mb-2"></i>
-                        <p class="text-xs font-medium text-gray-700">Timetable</p>
+                    <a href="timetable/weekly.php" class="p-3 text-center rounded-xl bg-[var(--bg-app)] border border-[var(--border-color)] hover:border-amber-500 hover:shadow-sm transition-all duration-200 group">
+                        <div class="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-calendar-day text-sm"></i>
+                        </div>
+                        <p class="text-[11px] font-bold text-[var(--text-main)]">Timetable</p>
                     </a>
                 </div>
             </div>
@@ -196,43 +287,71 @@ if ($conn) {
 </main>
 
 <script>
-// Setup Attendance Chart
-const ctx = document.getElementById('attendanceChart').getContext('2d');
-new Chart(ctx, {
-    type: 'bar',
-    data: {
-        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-        datasets: [{
-            label: 'Attendance %',
-            data: [92, 88, 95, 80, 90, <?php echo $attendancePercentage; ?>],
-            backgroundColor: '#3b82f6', // blue-500
-            borderRadius: 4,
-            barPercentage: 0.5
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: { display: false }
+document.addEventListener("DOMContentLoaded", function () {
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+    
+    // Nice gradient for area chart
+    const gradient = ctx.createLinearGradient(0, 0, 0, 220);
+    gradient.addColorStop(0, 'rgba(79, 70, 229, 0.25)');
+    gradient.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: <?php echo json_encode($chartMonths); ?>,
+            datasets: [{
+                label: 'Attendance %',
+                data: <?php echo json_encode($chartData); ?>,
+                borderColor: '#4f46e5',
+                borderWidth: 3,
+                backgroundColor: gradient,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#4f46e5',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
         },
-        scales: {
-            y: {
-                beginAtZero: true,
-                max: 100,
-                grid: {
-                    color: 'rgba(0, 0, 0, 0.05)',
-                    drawBorder: false
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    titleFont: { size: 12, weight: 'bold' },
+                    bodyFont: { size: 12 },
+                    padding: 10,
+                    displayColors: false,
+                    callbacks: {
+                        label: function(context) {
+                            return 'Attendance: ' + context.parsed.y + '%';
+                        }
+                    }
                 }
             },
-            x: {
-                grid: {
-                    display: false,
-                    drawBorder: false
+            scales: {
+                y: {
+                    min: 0,
+                    max: 100,
+                    grid: { color: 'rgba(241, 245, 249, 0.8)' },
+                    ticks: {
+                        color: '#94a3b8',
+                        font: { size: 10 },
+                        callback: function(value) { return value + '%'; }
+                    },
+                    border: { display: false }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8', font: { size: 10 } },
+                    border: { display: false }
                 }
             }
         }
-    }
+    });
 });
 </script>
 

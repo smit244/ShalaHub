@@ -67,12 +67,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_complaint'])) 
             
             // Send Email
             if (!empty($student_data['email'])) {
+                // Load SMTP config if not defined
+                if (!defined('SMTP_HOST')) {
+                    require_once __DIR__ . '/../../Super admin/config/smtp.php';
+                }
+                
                 $mail = new PHPMailer(true);
                 try {
-                    // Usually we would configure SMTP here.
-                    // For the sake of the demo, we will use standard mail() or minimal setup if SMTP isn't strictly enforced.
+                    $mail->isSMTP();
+                    $mail->Host       = SMTP_HOST;
+                    $mail->SMTPAuth   = SMTP_AUTH;
+                    $mail->Username   = SMTP_USERNAME;
+                    $mail->Password   = SMTP_PASSWORD;
+                    $mail->SMTPSecure = SMTP_SECURE;
+                    $mail->Port       = SMTP_PORT;
+                    $mail->CharSet    = 'UTF-8';
+                    
+                    // Anti-Spam Headers
+                    $mail->addCustomHeader('X-Mailer', 'PHP/' . phpversion());
+                    $mail->addCustomHeader('X-Auto-Response-Suppress', 'All');
+                    $mail->addCustomHeader('Auto-Submitted', 'auto-generated');
+                    
                     $mail->isHTML(true);
-                    $mail->setFrom('ssm07.tdec@gmail.com', 'Shalahub School System');
+                    $mail->setFrom(SMTP_FROM_EMAIL, 'Shalahub School System');
                     $mail->addAddress($student_data['email'], $student_data['first_name'] . ' ' . $student_data['last_name']);
                     
                     $mail->Subject = "Disciplinary Notice: " . $subject;

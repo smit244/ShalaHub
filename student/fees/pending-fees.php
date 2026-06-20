@@ -93,15 +93,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['pay_fee'])) {
             // Send Email Confirmation
             if (!empty($student_email)) {
                 try {
+                    // Load SMTP config if not defined
+                    if (!defined('SMTP_HOST')) {
+                        require_once __DIR__ . '/../../Super admin/config/smtp.php';
+                    }
+
                     $mail = new PHPMailer(true);
                     $mail->isSMTP();
-                    $mail->Host       = 'smtp.gmail.com';
-                    $mail->SMTPAuth   = true;
-                    $mail->Username = 'ssm07.tdec@gmail.com';
-                    $mail->Password = 'wnkwpzzrukmcgoxw';
-                    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-                    $mail->Port       = 587;
-                    $mail->setFrom('ssm07.tdec@gmail.com', 'ShalaHub Payments');
+                    $mail->Host       = SMTP_HOST;
+                    $mail->SMTPAuth   = SMTP_AUTH;
+                    $mail->Username   = SMTP_USERNAME;
+                    $mail->Password   = SMTP_PASSWORD;
+                    $mail->SMTPSecure = SMTP_SECURE;
+                    $mail->Port       = SMTP_PORT;
+                    $mail->CharSet    = 'UTF-8';
+
+                    // Anti-Spam Headers
+                    $mail->addCustomHeader('X-Mailer', 'PHP/' . phpversion());
+                    $mail->addCustomHeader('X-Auto-Response-Suppress', 'All');
+                    $mail->addCustomHeader('Auto-Submitted', 'auto-generated');
+
+                    $mail->setFrom(SMTP_FROM_EMAIL, 'ShalaHub Payments');
                     $mail->addAddress($student_email, $student_name);
                     $mail->isHTML(true);
                     $mail->Subject = 'Payment Receipt - ' . $receipt_no;

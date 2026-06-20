@@ -1,14 +1,6 @@
-    </div> <!-- End Main Content -->
+</div> <!-- End Main Content Wrapper from topbar -->
 <script>
-    function toggleSidebar() {
-        const sidebar = document.getElementById('mobile-sidebar');
-        const overlay = document.getElementById('sidebar-overlay');
-        
-        if (sidebar && overlay) {
-            sidebar.classList.toggle('-translate-x-full');
-            overlay.classList.toggle('hidden');
-        }
-    }
+    // saas-ui.js handles toggleMobileSidebar and theme switching
 </script>
 </body>
 </html>

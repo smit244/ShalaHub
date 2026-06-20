@@ -28,9 +28,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $employee_id = trim($_POST['employee_id'] ?? '');
     $designation = trim($_POST['designation'] ?? '');
     $address = trim($_POST['address'] ?? '');
+    $documents_delayed = isset($_POST['documents_delayed']) ? 1 : 0;
 
     if (empty($name) || empty($email) || empty($password)) {
         $error = "Name, Email, and Password are required fields.";
+    } elseif (!$documents_delayed && (empty($_FILES['photo']['name']) || empty($_FILES['aadhaar_card']['name']))) {
+        $error = "Aadhaar Card and Passport Size Photo are required unless Delayed Submission is checked.";
     } else {
         try {
             // Check if email already exists
@@ -41,18 +44,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 
                 $photo_name = null;
+                $aadhaar_card = null;
+                
+                $upload_dir = __DIR__ . '/../../uploads/profiles/';
+                if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true);
+
                 if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
-                    $upload_dir = __DIR__ . '/../../uploads/profiles/';
-                    if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true);
-                    
                     $file_ext = strtolower(pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION));
                     $photo_name = 'exec_' . uniqid() . '.' . $file_ext;
                     move_uploaded_file($_FILES['photo']['tmp_name'], $upload_dir . $photo_name);
                 }
+                if (isset($_FILES['aadhaar_card']) && $_FILES['aadhaar_card']['error'] === UPLOAD_ERR_OK) {
+                    $ext = strtolower(pathinfo($_FILES['aadhaar_card']['name'], PATHINFO_EXTENSION));
+                    $aadhaar_card = 'aadhaar_' . uniqid() . '.' . $ext;
+                    move_uploaded_file($_FILES['aadhaar_card']['tmp_name'], $upload_dir . $aadhaar_card);
+                }
 
                 $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-                $query = "INSERT INTO users (name, email, password, role, school_id, status, mobile, employee_id, designation, photo, address) 
-                          VALUES (:name, :email, :password, 'office_executive', :school_id, 'active', :mobile, :employee_id, :designation, :photo, :address)";
+                $query = "INSERT INTO users (name, email, password, role, school_id, status, mobile, employee_id, designation, photo, address, aadhaar_card, documents_delayed) 
+                          VALUES (:name, :email, :password, 'office_executive', :school_id, 'active', :mobile, :employee_id, :designation, :photo, :address, :aadhaar, :delayed)";
                 $stmt = $conn->prepare($query);
                 $stmt->execute([
                     ':name' => $name,
@@ -63,7 +73,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':employee_id' => $employee_id,
                     ':designation' => $designation,
                     ':photo' => $photo_name,
-                    ':address' => $address
+                    ':address' => $address,
+                    ':aadhaar' => $aadhaar_card,
+                    ':delayed' => $documents_delayed
                 ]);
                 
                 // Send Email
@@ -151,8 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Profile Photo</label>
-                        <input type="file" name="photo" accept="image/*" class="w-full px-4 py-1.5 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <!-- Empty placeholder to keep grid aligned -->
                     </div>
                 </div>
 
@@ -176,10 +187,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 gap-6 mb-2 mt-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Full Address</label>
                         <textarea name="address" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"><?php echo htmlspecialchars($_POST['address'] ?? ''); ?></textarea>
+                    </div>
+                </div>
+
+                <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-file-shield text-blue-500 mr-2"></i> Documents & Compliance</h3>
+                <div class="flex items-center justify-end mb-4">
+                    <label class="flex items-center text-sm text-gray-700 cursor-pointer">
+                        <input type="checkbox" name="documents_delayed" id="documents_delayed" value="1" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 mr-2">
+                        Delayed Submission (Submit Later)
+                    </label>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Aadhaar Card <span id="aadhaar_req_star" class="text-red-500">*</span></label>
+                        <input type="file" name="aadhaar_card" id="aadhaar_card" accept=".jpg,.jpeg,.png,.pdf" required class="w-full px-4 py-1.5 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                        <p class="text-xs text-gray-500 mt-1">Upload scanned copy or PDF.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Passport Size Photo <span id="photo_req_star" class="text-red-500">*</span></label>
+                        <input type="file" name="photo" id="photo" accept="image/*" required class="w-full px-4 py-1.5 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                        <p class="text-xs text-gray-500 mt-1">Recent passport size color photograph.</p>
                     </div>
                 </div>
 
@@ -194,5 +224,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
     </div>
 </main>
+
+<script>
+document.getElementById('documents_delayed').addEventListener('change', function() {
+    const isDelayed = this.checked;
+    document.getElementById('aadhaar_card').required = !isDelayed;
+    document.getElementById('photo').required = !isDelayed;
+    
+    document.getElementById('aadhaar_req_star').style.display = isDelayed ? 'none' : 'inline';
+    document.getElementById('photo_req_star').style.display = isDelayed ? 'none' : 'inline';
+});
+</script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

@@ -49,9 +49,8 @@ if (!$is_main_domain) {
         }
         .blob {
             position: absolute;
-            filter: blur(80px);
             z-index: -1;
-            opacity: 0.6;
+            opacity: 0.1;
         }
     </style>
 </head>

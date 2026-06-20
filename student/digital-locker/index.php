@@ -19,6 +19,31 @@ if (!$student_id) {
 $database = new Database();
 $conn = $database->getConnection();
 
+// Handle deactivation finish & logout
+if (isset($_GET['action']) && $_GET['action'] === 'finish') {
+    if ($student_id && $conn) {
+        try {
+            // Fetch the email to link and deactivate in users table
+            $stmtEmail = $conn->prepare("SELECT email FROM students WHERE id = :id");
+            $stmtEmail->execute([':id' => $student_id]);
+            $email = $stmtEmail->fetchColumn();
+            if ($email) {
+                $stmtUpdate = $conn->prepare("UPDATE users SET status = 'inactive' WHERE email = :email AND role = 'student'");
+                $stmtUpdate->execute([':email' => $email]);
+            }
+            // Ensure students table status is inactive too
+            $stmtUpdateStu = $conn->prepare("UPDATE students SET status = 'inactive' WHERE id = :id");
+            $stmtUpdateStu->execute([':id' => $student_id]);
+        } catch (Exception $e) {}
+    }
+    // Logout and redirect
+    if (session_status() === PHP_SESSION_ACTIVE || session_id() !== "") {
+        session_destroy();
+    }
+    header("Location: ../login.php");
+    exit;
+}
+
 $error = '';
 $success = '';
 
@@ -115,6 +140,25 @@ try {
                 <p class="text-sm text-gray-500 mt-1">View your official documents, certificates, and report cards.</p>
             </div>
         </div>
+
+        <?php if ($student['status'] === 'inactive'): ?>
+            <div class="bg-amber-50 border-l-4 border-amber-500 p-6 rounded-2xl shadow-sm border border-amber-100 mb-8 fade-up">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-amber-900">Account Deactivated (Temporary Document Access)</h3>
+                            <p class="text-sm text-amber-700 mt-1">Your student portal access has been deactivated by the administrator. Please download all your documents, certificates, and report cards below. Once you have saved everything, click **Finish & Logout** to close your session. You will not be able to log in again.</p>
+                        </div>
+                    </div>
+                    <a href="?action=finish" class="bg-amber-600 text-white font-semibold py-2.5 px-5 rounded-xl hover:bg-amber-700 hover:scale-105 transition-all shadow-md flex items-center gap-2 text-sm justify-center flex-shrink-0">
+                        <i class="fa-solid fa-right-from-bracket"></i> Finish & Logout
+                    </a>
+                </div>
+            </div>
+        <?php endif; ?>
 
         <?php if ($error): ?>
             <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded shadow-sm">
@@ -234,9 +278,15 @@ try {
                                         <h4 class="text-base font-bold text-gray-900 mb-1"><?php echo htmlspecialchars($cert['certificate_type']); ?> Certificate</h4>
                                         <p class="text-xs text-gray-500 mb-4">Issued: <?php echo date('d M Y', strtotime($cert['issue_date'])); ?></p>
                                         
-                                        <a href="#" class="inline-flex items-center justify-center w-full bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-sm font-medium py-2 px-4 rounded-lg transition-colors shadow-sm">
-                                            <i class="fa-solid fa-download mr-2"></i> Download
-                                        </a>
+                                        <?php if (!empty($cert['file_path'])): ?>
+                                            <a href="<?php echo htmlspecialchars($cert['file_path']); ?>&download=1" target="_blank" class="inline-flex items-center justify-center w-full bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-sm font-medium py-2 px-4 rounded-lg transition-colors shadow-sm">
+                                                <i class="fa-solid fa-download mr-2"></i> Download
+                                            </a>
+                                        <?php else: ?>
+                                            <span class="inline-flex items-center justify-center w-full bg-gray-50 border border-gray-150 text-gray-400 text-sm font-medium py-2 px-4 rounded-lg italic select-none">
+                                                Processing
+                                            </span>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             <?php endforeach; ?>

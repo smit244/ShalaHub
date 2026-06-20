@@ -2,6 +2,11 @@
 require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
+if (!isset($_SESSION['school_admin_id'])) {
+    header("Location: ../login.php");
+    exit;
+}
+
 $school_id = $_SESSION['school_id'] ?? 0;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $school_id) {

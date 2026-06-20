@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once __DIR__ . '/../../includes/helpers/fetch_classes_sections.php';
 require_once __DIR__ . '/../../Super admin/config/smtp.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
@@ -202,12 +203,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <label class="block text-sm font-medium text-gray-700 mb-1">Class *</label>
                         <select name="class_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
                             <option value="">Select Class</option>
-                            <option value="1">Class 1</option>
-                            <option value="2">Class 2</option>
-                            <option value="3">Class 3</option>
-                            <option value="4">Class 4</option>
-                            <option value="5">Class 5</option>
-                        </select>
+                <?php foreach($filterClasses as $fc): ?>
+                    <option value="<?php echo $fc['id']; ?>"><?php echo htmlspecialchars($fc['class_name'] . ($fc['stream'] ? ' - '.$fc['stream'] : '')); ?></option>
+                <?php endforeach; ?>
+</select>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Section</label>

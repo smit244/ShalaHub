@@ -37,10 +37,15 @@ try {
         exit;
     }
 
-    $current_features = !empty($school['features']) ? json_decode($school['features'], true) : [];
-    if (!is_array($current_features)) {
-        // Fallback for older records
-        $current_features = ['student_management', 'hr_payroll', 'exams', 'fees', 'digital_locker', 'homework', 'study_materials', 'attendance'];
+    $all_features_list = ['student_management', 'hr_payroll', 'exams', 'fees', 'digital_locker', 'homework', 'study_materials', 'attendance'];
+    
+    if (empty($school['features'])) {
+        $current_features = $all_features_list;
+    } else {
+        $current_features = json_decode($school['features'], true);
+        if (!is_array($current_features)) {
+            $current_features = $all_features_list;
+        }
     }
 
     // 2. Update array

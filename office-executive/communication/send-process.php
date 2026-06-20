@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../Super admin/config/database.php';
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-if (!isset($_SESSION['school_id'])) {
+if (!isset($_SESSION['office_executive_id']) || !isset($_SESSION['school_id'])) {
     header("Location: ../../index.php");
     exit();
 }
@@ -104,15 +104,21 @@ try {
                     
                     // SMTP Configuration
                     $mail->isSMTP();
-                    $mail->Host       = 'smtp.gmail.com'; 
-                    $mail->SMTPAuth   = true;
-                    $mail->Username = 'ssm07.tdec@gmail.com'; 
-                    $mail->Password = 'wnkwpzzrukmcgoxw'; 
-                    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-                    $mail->Port       = 587;
+                    $mail->Host       = SMTP_HOST; 
+                    $mail->SMTPAuth   = SMTP_AUTH;
+                    $mail->Username   = SMTP_USERNAME; 
+                    $mail->Password   = SMTP_PASSWORD; 
+                    $mail->SMTPSecure = SMTP_SECURE;
+                    $mail->Port       = SMTP_PORT;
+                    $mail->CharSet    = 'UTF-8';
+                    
+                    // Anti-Spam Headers
+                    $mail->addCustomHeader('X-Mailer', 'PHP/' . phpversion());
+                    $mail->addCustomHeader('X-Auto-Response-Suppress', 'All');
+                    $mail->addCustomHeader('Auto-Submitted', 'auto-generated');
                     
                     $schoolName = isset($_SESSION['school_name']) ? $_SESSION['school_name'] : 'School Administration';
-                    $mail->setFrom('ssm07.tdec@gmail.com', $schoolName);
+                    $mail->setFrom(SMTP_FROM_EMAIL, $schoolName);
                     $mail->addAddress($r['email'], $r['first_name'] . ' ' . $r['last_name']);
                     $mail->isHTML(true);
                     $mail->Subject = $subject;

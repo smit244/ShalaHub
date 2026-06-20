@@ -7,31 +7,52 @@ require_once __DIR__ . '/../../PHPMailer-master/src/SMTP.php';
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-function sendEmail($to, $subject, $message) {
+// Centralized SMTP Server Configuration (User can edit these to change the sender email)
+if (!defined('SMTP_HOST')) define('SMTP_HOST', 'smtp.gmail.com');
+if (!defined('SMTP_PORT')) define('SMTP_PORT', 587);
+if (!defined('SMTP_AUTH')) define('SMTP_AUTH', true);
+if (!defined('SMTP_USERNAME')) define('SMTP_USERNAME', 'ssm07.tdec@gmail.com');
+if (!defined('SMTP_PASSWORD')) define('SMTP_PASSWORD', 'wnkwpzzrukmcgoxw');
+if (!defined('SMTP_SECURE')) define('SMTP_SECURE', PHPMailer::ENCRYPTION_STARTTLS);
+if (!defined('SMTP_FROM_EMAIL')) define('SMTP_FROM_EMAIL', 'ssm07.tdec@gmail.com');
+if (!defined('SMTP_FROM_NAME')) define('SMTP_FROM_NAME', 'ShalaHub Admin');
+
+function sendEmail($to, $subject, $message, $fromName = null, $replyTo = null) {
     $mail = new PHPMailer(true);
 
     try {
         // Server settings
         $mail->isSMTP();
-        $mail->Host       = 'smtp.gmail.com';
-        $mail->SMTPAuth   = true;
-        $mail->Username = 'ssm07.tdec@gmail.com';
-        $mail->Password = 'wnkwpzzrukmcgoxw';
-        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->Port       = 587;
+        $mail->Host       = SMTP_HOST;
+        $mail->SMTPAuth   = SMTP_AUTH;
+        $mail->Username   = SMTP_USERNAME;
+        $mail->Password   = SMTP_PASSWORD;
+        $mail->SMTPSecure = SMTP_SECURE;
+        $mail->Port       = SMTP_PORT;
         $mail->CharSet    = 'UTF-8';
         
+        // Anti-Spam Headers to avoid landing in Spam folder
+        $mail->addCustomHeader('X-Mailer', 'PHP/' . phpversion());
+        $mail->addCustomHeader('X-Auto-Response-Suppress', 'All');
+        $mail->addCustomHeader('Auto-Submitted', 'auto-generated');
+        
         // Enable SMTP debug logging to file (set to 0 in production)
-        $mail->SMTPDebug  = 2;
+        $mail->SMTPDebug  = 0;
         $mail->Debugoutput = function($str, $level) {
             $logFile = __DIR__ . '/../../school-admin/uploads/email_debug.log';
             file_put_contents($logFile, date('Y-m-d H:i:s') . " [{$level}] {$str}", FILE_APPEND);
         };
 
         // Recipients
-        $mail->setFrom('ssm07.tdec@gmail.com', 'ShalaHub Admin');
+        $actualFromName = $fromName ?: SMTP_FROM_NAME;
+        $mail->setFrom(SMTP_FROM_EMAIL, $actualFromName);
         $mail->addAddress($to);
-        $mail->addReplyTo('ssm07.tdec@gmail.com', 'ShalaHub Support');
+        
+        if ($replyTo) {
+            $mail->addReplyTo($replyTo);
+        } else {
+            $mail->addReplyTo(SMTP_FROM_EMAIL, $actualFromName);
+        }
 
         // Content
         $mail->isHTML(true);

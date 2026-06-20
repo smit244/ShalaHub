@@ -11,10 +11,33 @@ require_once __DIR__ . '/../../Super admin/config/smtp.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
 
+$database = new Database();
+$conn = $database->getConnection();
+
+// Fetch classes for dropdown
+$classes = [];
+if ($conn) {
+    try {
+        $stmt = $conn->prepare("SELECT id, class_name, medium, stream FROM classes WHERE school_id = :sid ORDER BY id ASC");
+        $stmt->bindParam(':sid', $school_id);
+        $stmt->execute();
+        $classes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {}
+}
+
+// Fetch sections for dropdown
+$sections = [];
+if ($conn) {
+    try {
+        $stmt = $conn->prepare("SELECT id, class_id, section_name FROM sections WHERE class_id IN (SELECT id FROM classes WHERE school_id = :sid)");
+        $stmt->bindParam(':sid', $school_id);
+        $stmt->execute();
+        $sections = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {}
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $database = new Database();
-    $conn = $database->getConnection();
-    
+
     $admission_no = $_POST['admission_no'] ?? '';
     $roll_no = $_POST['roll_no'] ?? '';
     $first_name = $_POST['first_name'] ?? '';
@@ -24,17 +47,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $mobile = $_POST['mobile'] ?? '';
     $email = $_POST['email'] ?? '';
     $address = $_POST['address'] ?? '';
+    $blood_group = $_POST['blood_group'] ?? null;
     $class_id = $_POST['class_id'] ?? null;
     $section_id = $_POST['section_id'] ?? null;
     $parent_name = $_POST['parent_name'] ?? '';
     $parent_mobile = $_POST['parent_mobile'] ?? '';
+    $mother_mobile = $_POST['mother_mobile'] ?? '';
     $status = 'active'; // Default active
+    $transport_opted = isset($_POST['transport_opted']) && $_POST['transport_opted'] === '1' ? 1 : 0;
+    $transport_address = $_POST['transport_address'] ?? '';
 
     // Handle Document Data
     $upload_dir = __DIR__ . '/../../uploads/documents/';
     if (!file_exists($upload_dir)) mkdir($upload_dir, 0777, true);
     
-    $docs = ['passport', 'aadhar', 'lc', 'birth'];
+    $docs = ['passport', 'aadhar', 'lc', 'birth', 'prev_lc', 'marksheet', 'father_aadhar', 'mother_aadhar', 'parent_photo'];
     $doc_data = [];
     foreach ($docs as $doc) {
         $delayed = isset($_POST["doc_{$doc}_delayed"]) ? 1 : 0;
@@ -89,23 +116,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $emailCheck->execute([':email' => $email]);
                 if ($emailCheck->rowCount() > 0) {
                     $existingUser = $emailCheck->fetch(PDO::FETCH_ASSOC);
-                    $error = "The email address '{$email}' is already in use by a '{$existingUser['role']}' account. Please use a unique email address for this student.";
-                    throw new Exception($error); // Skip insertion
+                    
+                    // Check if it's an orphan account (exists in users but NOT in students/teachers table)
+                    $is_orphan = false;
+                    if ($existingUser['role'] === 'student') {
+                        $profileCheck = $conn->prepare("SELECT COUNT(*) FROM students WHERE email = :email");
+                        $profileCheck->execute([':email' => $email]);
+                        if ($profileCheck->fetchColumn() == 0) {
+                            $is_orphan = true;
+                        }
+                    } elseif ($existingUser['role'] === 'teacher') {
+                        $profileCheck = $conn->prepare("SELECT COUNT(*) FROM teachers WHERE email = :email");
+                        $profileCheck->execute([':email' => $email]);
+                        if ($profileCheck->fetchColumn() == 0) {
+                            $is_orphan = true;
+                        }
+                    }
+                    
+                    if ($is_orphan) {
+                        // Automatically clean up the orphan user record
+                        $delOrphan = $conn->prepare("DELETE FROM users WHERE id = :id");
+                        $delOrphan->execute([':id' => $existingUser['id']]);
+                    } else {
+                        $error = "The email address '{$email}' is already in use by a '{$existingUser['role']}' account. Please use a unique email address for this student.";
+                        throw new Exception($error); // Skip insertion
+                    }
                 }
             }
 
             $query = "INSERT INTO students (
-                school_id, admission_no, roll_no, first_name, last_name, gender, dob, mobile, email, address, class_id, section_id, parent_name, parent_mobile, status,
+                school_id, admission_no, roll_no, first_name, last_name, gender, blood_group, dob, mobile, email, address, class_id, section_id, parent_name, parent_mobile, mother_mobile, status, transport_opted, transport_address,
                 doc_passport, doc_passport_delayed, doc_passport_date,
                 doc_aadhar, doc_aadhar_delayed, doc_aadhar_date,
                 doc_lc, doc_lc_delayed, doc_lc_date,
-                doc_birth, doc_birth_delayed, doc_birth_date
+                doc_birth, doc_birth_delayed, doc_birth_date,
+                doc_prev_lc, doc_prev_lc_delayed, doc_prev_lc_date,
+                doc_marksheet, doc_marksheet_delayed, doc_marksheet_date,
+                doc_father_aadhar, doc_father_aadhar_delayed, doc_father_aadhar_date,
+                doc_mother_aadhar, doc_mother_aadhar_delayed, doc_mother_aadhar_date,
+                doc_parent_photo, doc_parent_photo_delayed, doc_parent_photo_date
             ) VALUES (
-                :sid, :adm_no, :roll, :fname, :lname, :gender, :dob, :mobile, :email, :address, :class_id, :sec_id, :pname, :pmob, :status,
+                :sid, :adm_no, :roll, :fname, :lname, :gender, :blood_group, :dob, :mobile, :email, :address, :class_id, :sec_id, :pname, :pmob, :mmob, :status, :transport_opted, :transport_address,
                 :doc_passport, :doc_passport_delayed, :doc_passport_date,
                 :doc_aadhar, :doc_aadhar_delayed, :doc_aadhar_date,
                 :doc_lc, :doc_lc_delayed, :doc_lc_date,
-                :doc_birth, :doc_birth_delayed, :doc_birth_date
+                :doc_birth, :doc_birth_delayed, :doc_birth_date,
+                :doc_prev_lc, :doc_prev_lc_delayed, :doc_prev_lc_date,
+                :doc_marksheet, :doc_marksheet_delayed, :doc_marksheet_date,
+                :doc_father_aadhar, :doc_father_aadhar_delayed, :doc_father_aadhar_date,
+                :doc_mother_aadhar, :doc_mother_aadhar_delayed, :doc_mother_aadhar_date,
+                :doc_parent_photo, :doc_parent_photo_delayed, :doc_parent_photo_date
             )";
             
             $stmt = $conn->prepare($query);
@@ -115,6 +175,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bindParam(':fname', $first_name);
             $stmt->bindParam(':lname', $last_name);
             $stmt->bindParam(':gender', $gender);
+            $stmt->bindParam(':blood_group', $blood_group);
             $stmt->bindParam(':dob', $dob);
             $stmt->bindParam(':mobile', $mobile);
             $stmt->bindParam(':email', $email);
@@ -123,7 +184,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bindParam(':sec_id', $section_id);
             $stmt->bindParam(':pname', $parent_name);
             $stmt->bindParam(':pmob', $parent_mobile);
+            $stmt->bindParam(':mmob', $mother_mobile);
             $stmt->bindParam(':status', $status);
+            $stmt->bindParam(':transport_opted', $transport_opted);
+            $stmt->bindParam(':transport_address', $transport_address);
             
             $stmt->bindParam(':doc_passport', $doc_data['doc_passport']);
             $stmt->bindParam(':doc_passport_delayed', $doc_data['doc_passport_delayed']);
@@ -137,8 +201,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bindParam(':doc_birth', $doc_data['doc_birth']);
             $stmt->bindParam(':doc_birth_delayed', $doc_data['doc_birth_delayed']);
             $stmt->bindParam(':doc_birth_date', $doc_data['doc_birth_date']);
+            $stmt->bindParam(':doc_prev_lc', $doc_data['doc_prev_lc']);
+            $stmt->bindParam(':doc_prev_lc_delayed', $doc_data['doc_prev_lc_delayed']);
+            $stmt->bindParam(':doc_prev_lc_date', $doc_data['doc_prev_lc_date']);
+            $stmt->bindParam(':doc_marksheet', $doc_data['doc_marksheet']);
+            $stmt->bindParam(':doc_marksheet_delayed', $doc_data['doc_marksheet_delayed']);
+            $stmt->bindParam(':doc_marksheet_date', $doc_data['doc_marksheet_date']);
+            $stmt->bindParam(':doc_father_aadhar', $doc_data['doc_father_aadhar']);
+            $stmt->bindParam(':doc_father_aadhar_delayed', $doc_data['doc_father_aadhar_delayed']);
+            $stmt->bindParam(':doc_father_aadhar_date', $doc_data['doc_father_aadhar_date']);
+            $stmt->bindParam(':doc_mother_aadhar', $doc_data['doc_mother_aadhar']);
+            $stmt->bindParam(':doc_mother_aadhar_delayed', $doc_data['doc_mother_aadhar_delayed']);
+            $stmt->bindParam(':doc_mother_aadhar_date', $doc_data['doc_mother_aadhar_date']);
+            $stmt->bindParam(':doc_parent_photo', $doc_data['doc_parent_photo']);
+            $stmt->bindParam(':doc_parent_photo_delayed', $doc_data['doc_parent_photo_delayed']);
+            $stmt->bindParam(':doc_parent_photo_date', $doc_data['doc_parent_photo_date']);
             
             $stmt->execute();
+            $new_student_id = $conn->lastInsertId();
+            $_SESSION['new_student_id'] = $new_student_id;
             
             // Generate a random password
             $raw_password = substr(str_shuffle('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*'), 0, 10);
@@ -239,21 +320,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Class *</label>
-                        <select name="class_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <select name="class_id" id="class_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" onchange="fetchSections(this.value)">
                             <option value="">Select Class</option>
-                            <option value="1">Class 1</option>
-                            <option value="2">Class 2</option>
-                            <option value="3">Class 3</option>
-                            <option value="4">Class 4</option>
-                            <option value="5">Class 5</option>
+                            <?php foreach ($classes as $c): ?>
+                                <?php 
+                                $details = [];
+                                if(!empty($c['medium'])) $details[] = $c['medium'];
+                                if(!empty($c['stream'])) $details[] = $c['stream'];
+                                $display = htmlspecialchars($c['class_name']) . (!empty($details) ? ' (' . implode(', ', $details) . ')' : '');
+                                ?>
+                                <option value="<?php echo $c['id']; ?>"><?php echo $display; ?></option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Section</label>
-                        <select name="section_id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <select name="section_id" id="section_id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
                             <option value="">Select Section</option>
-                            <option value="1">Section A</option>
-                            <option value="2">Section B</option>
                         </select>
                     </div>
                 </div>
@@ -294,6 +377,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
                         <textarea name="address" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Complete residential address..."></textarea>
                     </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Blood Group</label>
+                        <select name="blood_group" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">Select Blood Group</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
                 </div>
 
                 <!-- Section 3: Parent/Guardian Details -->
@@ -304,13 +401,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <input type="text" name="parent_name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Guardian Name">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Parent Mobile Number *</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Father Mobile Number *</label>
                         <input type="text" name="parent_mobile" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="+91 00000 00000">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Mother Mobile Number</label>
+                        <input type="text" name="mother_mobile" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="+91 00000 00000">
                     </div>
                 </div>
 
-                <!-- Section 4: Mandatory Documents -->
-                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-file-invoice text-blue-500 mr-2"></i> Mandatory Documents</h3>
+                <!-- Section: Transport Details -->
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-bus text-blue-500 mr-2"></i> Transport Details</h3>
+                <div class="mb-8 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Is Transport Required? (Optional)</label>
+                        <div class="flex items-center space-x-6">
+                            <label class="flex items-center">
+                                <input type="radio" name="transport_opted" value="1" class="text-blue-600 focus:ring-blue-500" onchange="toggleTransport(true)">
+                                <span class="ml-2 text-sm text-gray-700">Yes</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="transport_opted" value="0" checked class="text-blue-600 focus:ring-blue-500" onchange="toggleTransport(false)">
+                                <span class="ml-2 text-sm text-gray-700">No</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="transport_address_div" class="hidden">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Pickup/Drop Address or Route</label>
+                        <textarea name="transport_address" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Enter transport details..."></textarea>
+                    </div>
+                </div>
+
+                <script>
+                    function toggleTransport(show) {
+                        const div = document.getElementById('transport_address_div');
+                        if(show) {
+                            div.classList.remove('hidden');
+                        } else {
+                            div.classList.add('hidden');
+                        }
+                    }
+                </script>
+
+                <!-- Section 4: Documents -->
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2"><i class="fa-solid fa-file-invoice text-blue-500 mr-2"></i> Documents</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 bg-gray-50 p-4 rounded-lg border border-gray-200">
                     
                     <!-- Passport Pic -->
@@ -368,6 +502,76 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <input type="date" name="doc_birth_date" id="doc_birth_date" class="w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 text-sm">
                         </div>
                     </div>
+
+                    <!-- Previous School LC -->
+                    <div class="bg-white p-4 rounded border border-gray-200">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Previous School LC <span class="text-xs font-normal text-gray-500">(If Transfer)</span></label>
+                        <input type="file" name="doc_prev_lc" id="doc_prev_lc" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        <div class="mt-3 flex items-center">
+                            <input type="checkbox" name="doc_prev_lc_delayed" id="doc_prev_lc_delayed" value="1" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" onchange="toggleDate('doc_prev_lc')">
+                            <label for="doc_prev_lc_delayed" class="ml-2 text-sm text-gray-600">Delayed submission</label>
+                        </div>
+                        <div id="doc_prev_lc_date_div" class="mt-2 hidden">
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Expected Submission Date *</label>
+                            <input type="date" name="doc_prev_lc_date" id="doc_prev_lc_date" class="w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Previous Year Marksheet -->
+                    <div class="bg-white p-4 rounded border border-gray-200">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Previous Year Marksheet</label>
+                        <input type="file" name="doc_marksheet" id="doc_marksheet" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        <div class="mt-3 flex items-center">
+                            <input type="checkbox" name="doc_marksheet_delayed" id="doc_marksheet_delayed" value="1" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" onchange="toggleDate('doc_marksheet')">
+                            <label for="doc_marksheet_delayed" class="ml-2 text-sm text-gray-600">Delayed submission</label>
+                        </div>
+                        <div id="doc_marksheet_date_div" class="mt-2 hidden">
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Expected Submission Date *</label>
+                            <input type="date" name="doc_marksheet_date" id="doc_marksheet_date" class="w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Father Aadhar Card -->
+                    <div class="bg-white p-4 rounded border border-gray-200">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Father Aadhar Card *</label>
+                        <input type="file" name="doc_father_aadhar" id="doc_father_aadhar" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        <div class="mt-3 flex items-center">
+                            <input type="checkbox" name="doc_father_aadhar_delayed" id="doc_father_aadhar_delayed" value="1" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" onchange="toggleDate('doc_father_aadhar')">
+                            <label for="doc_father_aadhar_delayed" class="ml-2 text-sm text-gray-600">Delayed submission</label>
+                        </div>
+                        <div id="doc_father_aadhar_date_div" class="mt-2 hidden">
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Expected Submission Date *</label>
+                            <input type="date" name="doc_father_aadhar_date" id="doc_father_aadhar_date" class="w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Mother Aadhar Card -->
+                    <div class="bg-white p-4 rounded border border-gray-200">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Mother Aadhar Card *</label>
+                        <input type="file" name="doc_mother_aadhar" id="doc_mother_aadhar" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        <div class="mt-3 flex items-center">
+                            <input type="checkbox" name="doc_mother_aadhar_delayed" id="doc_mother_aadhar_delayed" value="1" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" onchange="toggleDate('doc_mother_aadhar')">
+                            <label for="doc_mother_aadhar_delayed" class="ml-2 text-sm text-gray-600">Delayed submission</label>
+                        </div>
+                        <div id="doc_mother_aadhar_date_div" class="mt-2 hidden">
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Expected Submission Date *</label>
+                            <input type="date" name="doc_mother_aadhar_date" id="doc_mother_aadhar_date" class="w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Parents Photo -->
+                    <div class="bg-white p-4 rounded border border-gray-200">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Parents Photo (Both) *</label>
+                        <input type="file" name="doc_parent_photo" id="doc_parent_photo" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        <div class="mt-3 flex items-center">
+                            <input type="checkbox" name="doc_parent_photo_delayed" id="doc_parent_photo_delayed" value="1" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" onchange="toggleDate('doc_parent_photo')">
+                            <label for="doc_parent_photo_delayed" class="ml-2 text-sm text-gray-600">Delayed submission</label>
+                        </div>
+                        <div id="doc_parent_photo_date_div" class="mt-2 hidden">
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Expected Submission Date *</label>
+                            <input type="date" name="doc_parent_photo_date" id="doc_parent_photo_date" class="w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        </div>
+                    </div>
                 </div>
 
                 <script>
@@ -392,10 +596,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     // Initialize required state for file inputs
                     document.addEventListener('DOMContentLoaded', () => {
-                        ['doc_passport', 'doc_aadhar', 'doc_lc', 'doc_birth'].forEach(id => {
-                            document.getElementById(id).required = true;
+                        ['doc_passport', 'doc_aadhar', 'doc_lc', 'doc_birth', 'doc_father_aadhar', 'doc_mother_aadhar', 'doc_parent_photo'].forEach(id => {
+                            const el = document.getElementById(id);
+                            if(el) el.required = true;
                         });
                     });
+
+                    // Dynamic sections based on class
+                    const allSections = <?php echo json_encode($sections); ?>;
+                    function fetchSections(classId) {
+                        const sectionSelect = document.getElementById('section_id');
+                        sectionSelect.innerHTML = '<option value="">Select Section</option>';
+                        if (!classId) return;
+                        
+                        const filtered = allSections.filter(s => s.class_id == classId);
+                        filtered.forEach(s => {
+                            const opt = document.createElement('option');
+                            opt.value = s.id;
+                            opt.textContent = s.section_name;
+                            sectionSelect.appendChild(opt);
+                        });
+                    }
                 </script>
 
                 <div class="flex items-center justify-end border-t pt-6 mt-6">

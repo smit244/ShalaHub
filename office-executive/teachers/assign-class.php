@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once __DIR__ . '/../../includes/helpers/fetch_classes_sections.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
 $teacher_id = $_GET['id'] ?? 0;
@@ -145,26 +146,19 @@ $fullName = htmlspecialchars($teacher['first_name'] . ' ' . $teacher['last_name'
                             <label class="block text-sm font-medium text-gray-700 mb-1">Class *</label>
                             <select name="class_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
                                 <option value="">Select Class</option>
-                                <option value="1">Class 1</option>
-                                <option value="2">Class 2</option>
-                                <option value="3">Class 3</option>
-                                <option value="4">Class 4</option>
-                                <option value="5">Class 5</option>
-                                <option value="6">Class 6</option>
-                                <option value="7">Class 7</option>
-                                <option value="8">Class 8</option>
-                                <option value="9">Class 9</option>
-                                <option value="10">Class 10</option>
-                            </select>
+                <?php foreach($filterClasses as $fc): ?>
+                    <option value="<?php echo $fc['id']; ?>"><?php echo htmlspecialchars($fc['class_name'] . ($fc['stream'] ? ' - '.$fc['stream'] : '')); ?></option>
+                <?php endforeach; ?>
+</select>
                         </div>
                         <div class="mb-6">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Section (Optional)</label>
                             <select name="section_id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
                                 <option value="">None</option>
-                                <option value="A">Section A</option>
-                                <option value="B">Section B</option>
-                                <option value="C">Section C</option>
-                            </select>
+                <?php foreach($filterSections as $fs): ?>
+                    <option value="<?php echo htmlspecialchars($fs['section_name']); ?>"><?php echo htmlspecialchars($fs['section_name']); ?></option>
+                <?php endforeach; ?>
+</select>
                         </div>
                         <button type="submit" name="assign_class" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors shadow-sm">
                             Assign Class

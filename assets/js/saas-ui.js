@@ -1,0 +1,188 @@
+/* Global UI Interactions for ShalaHub */
+
+document.addEventListener('DOMContentLoaded', () => {
+    
+    // 1. Theme Toggler
+    const initTheme = () => {
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    };
+    
+    initTheme(); // Run on load
+
+    window.toggleTheme = function() {
+        if (document.documentElement.classList.contains('dark')) {
+            document.documentElement.classList.remove('dark');
+            localStorage.theme = 'light';
+        } else {
+            document.documentElement.classList.add('dark');
+            localStorage.theme = 'dark';
+        }
+    };
+
+    // 2. Command Palette (Ctrl + K) visual simulator & Search Logic
+    const searchInputs = document.querySelectorAll('header input[type="text"]');
+    
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            if(searchInputs.length > 0) {
+                searchInputs[0].focus();
+            }
+        }
+    });
+
+    // Implement Global Search functionality
+    searchInputs.forEach(input => {
+        // Create results container
+        const resultsContainer = document.createElement('div');
+        resultsContainer.className = 'absolute top-full left-0 right-0 mt-2 bg-[var(--bg-panel)] border border-[var(--border-color)] rounded-xl shadow-glass opacity-0 invisible transition-all duration-200 z-50 overflow-hidden transform scale-95 origin-top';
+        
+        // Find the parent relative wrapper
+        let wrapper = input.closest('.relative') || input.parentElement;
+        if (wrapper) {
+            if (!wrapper.classList.contains('relative')) {
+                wrapper.classList.add('relative');
+            }
+            wrapper.appendChild(resultsContainer);
+            
+            let searchTimeout = null;
+            input.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                
+                if (query.length === 0) {
+                    resultsContainer.classList.add('opacity-0', 'invisible', 'scale-95');
+                    resultsContainer.classList.remove('opacity-100', 'visible', 'scale-100');
+                    return;
+                }
+                
+                const searchUrl = input.getAttribute('data-search-url');
+                
+                if (searchUrl) {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        resultsContainer.innerHTML = '<div class="p-4 text-center text-sm text-[var(--text-muted)]"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Searching...</div>';
+                        resultsContainer.classList.remove('opacity-0', 'invisible', 'scale-95');
+                        resultsContainer.classList.add('opacity-100', 'visible', 'scale-100');
+                        
+                        fetch(`${searchUrl}?q=${encodeURIComponent(query)}`)
+                            .then(res => res.json())
+                            .then(data => {
+                                let resultsHTML = '<div class="p-2 space-y-1 max-h-[300px] overflow-y-auto sidebar-scroll">';
+                                if (data && data.length > 0) {
+                                    data.forEach(item => {
+                                        resultsHTML += `
+                                            <a href="${item.url}" class="flex items-center gap-3 p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-[var(--text-main)]">
+                                                <div class="w-8 h-8 rounded-lg bg-[var(--bg-app)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-muted)]">
+                                                    ${item.icon}
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <p class="text-sm font-semibold truncate">${item.name}</p>
+                                                    <p class="text-[10px] text-[var(--text-muted)] truncate">${item.subtext}</p>
+                                                </div>
+                                                <i class="fa-solid fa-arrow-right text-[10px] text-[var(--text-muted)]"></i>
+                                            </a>
+                                        `;
+                                    });
+                                } else {
+                                    resultsHTML += `
+                                        <div class="p-6 text-center">
+                                            <i class="fa-solid fa-magnifying-glass text-2xl text-[var(--text-muted)] mb-2 block opacity-50"></i>
+                                            <p class="text-sm font-semibold text-[var(--text-main)]">No results found</p>
+                                            <p class="text-xs text-[var(--text-muted)] mt-1">Try a different search term</p>
+                                        </div>
+                                    `;
+                                }
+                                resultsHTML += '</div>';
+                                resultsContainer.innerHTML = resultsHTML;
+                            })
+                            .catch(() => {
+                                resultsContainer.innerHTML = '<div class="p-4 text-center text-sm text-rose-500">Error fetching results</div>';
+                            });
+                    }, 300);
+                } else {
+                    // Get all sidebar links
+                    const links = document.querySelectorAll('#sidebar .nav-item');
+                    let resultsHTML = '<div class="p-2 space-y-1 max-h-[300px] overflow-y-auto sidebar-scroll">';
+                    let matchCount = 0;
+                    
+                    links.forEach(link => {
+                        const text = link.innerText.toLowerCase();
+                        const href = link.getAttribute('href');
+                        const iconHTML = link.querySelector('i')?.outerHTML || '<i class="fa-solid fa-link"></i>';
+                        
+                        if (text.includes(query) && href && href !== '#') {
+                            matchCount++;
+                            resultsHTML += `
+                                <a href="${href}" class="flex items-center gap-3 p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-[var(--text-main)]">
+                                    <div class="w-8 h-8 rounded-lg bg-[var(--bg-app)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-muted)]">
+                                        ${iconHTML}
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm font-semibold truncate">${link.innerText}</p>
+                                        <p class="text-[10px] text-[var(--text-muted)] truncate">Go to ${link.innerText}</p>
+                                    </div>
+                                    <i class="fa-solid fa-arrow-right text-[10px] text-[var(--text-muted)]"></i>
+                                </a>
+                            `;
+                        }
+                    });
+                    
+                    if (matchCount === 0) {
+                        resultsHTML += `
+                            <div class="p-6 text-center">
+                                <i class="fa-solid fa-magnifying-glass text-2xl text-[var(--text-muted)] mb-2 block opacity-50"></i>
+                                <p class="text-sm font-semibold text-[var(--text-main)]">No results found</p>
+                                <p class="text-xs text-[var(--text-muted)] mt-1">Try a different search term</p>
+                            </div>
+                        `;
+                    }
+                    
+                    resultsHTML += '</div>';
+                    resultsContainer.innerHTML = resultsHTML;
+                    
+                    resultsContainer.classList.remove('opacity-0', 'invisible', 'scale-95');
+                    resultsContainer.classList.add('opacity-100', 'visible', 'scale-100');
+                }
+            });
+            
+            // Hide on outside click
+            document.addEventListener('click', (e) => {
+                if (!wrapper.contains(e.target)) {
+                    resultsContainer.classList.add('opacity-0', 'invisible', 'scale-95');
+                    resultsContainer.classList.remove('opacity-100', 'visible', 'scale-100');
+                }
+            });
+            
+            // Show again on focus if there's text
+            input.addEventListener('focus', () => {
+                if (input.value.trim().length > 0) {
+                    resultsContainer.classList.remove('opacity-0', 'invisible', 'scale-95');
+                    resultsContainer.classList.add('opacity-100', 'visible', 'scale-100');
+                }
+            });
+        }
+    });
+
+    // 3. Staggered Animations on initial load
+    const animateElements = document.querySelectorAll('.fade-up');
+    animateElements.forEach((el, index) => {
+        el.classList.add('animate-slide-up');
+        el.style.animationDelay = `${index * 50}ms`;
+        el.style.opacity = '0'; // hide initially until animation runs
+    });
+
+    // Mobile Sidebar Toggle
+    window.toggleMobileSidebar = function() {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        
+        if (sidebar && overlay) {
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+    };
+});

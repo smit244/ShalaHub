@@ -1,57 +1,74 @@
-    <!-- Main Content -->
-    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+<?php
+$basePath = (isset($base_url)) ? $base_url : '/shalahub/Super admin/';
+$adminName = $_SESSION['admin_name'] ?? 'Super Admin';
+?>
+<!-- ═══ Main Content Wrapper ═══ -->
+<div class="flex-1 flex flex-col h-screen overflow-hidden md:pl-[276px]">
+    
+    <!-- Premium Topbar -->
+    <header class="h-16 premium-topbar flex items-center justify-between px-6 z-10 flex-shrink-0 mt-0 md:mt-4 md:mr-4 md:rounded-2xl shadow-sm">
         
-        <!-- Top Header -->
-        <header class="h-14 bg-white border-b border-gray-100/80 flex items-center justify-between px-6 z-10 flex-shrink-0">
-            <div class="flex items-center space-x-4 flex-1">
-                <?php if(isset($backUrl) && $backUrl): ?>
-                    <a href="<?php echo $backUrl; ?>" class="text-gray-400 hover:text-indigo-500"><i class="fa-solid fa-arrow-left"></i></a>
-                <?php else: ?>
-                    <button type="button" class="md:hidden text-gray-400 hover:text-gray-700 focus:outline-none" onclick="toggleSidebar()">
-                        <i class="fa-solid fa-bars text-lg"></i>
-                    </button>
-                <?php endif; ?>
-                
-                <h2 class="text-base font-bold text-gray-800 hidden md:block">ShalaHub ERP</h2>
-                
-                <!-- Search Bar -->
-                <div class="search-box hidden md:flex items-center px-3 py-1.5 w-80 ml-4">
-                    <i class="fa-solid fa-magnifying-glass text-gray-300 text-xs"></i>
-                    <input type="text" placeholder="Search schools, metrics..." class="bg-transparent border-none focus:outline-none text-sm text-gray-700 w-full ml-2.5 placeholder-gray-400">
-                    <div class="flex items-center gap-0.5 bg-gray-200/60 text-gray-400 rounded px-1.5 py-0.5 text-[10px] font-semibold ml-2 flex-shrink-0">
-                        <span>⌘</span><span>K</span>
-                    </div>
-                </div>
+        <div class="flex items-center flex-1">
+            <!-- Mobile toggle -->
+            <button type="button" class="md:hidden text-[var(--text-muted)] hover:text-[var(--text-main)] focus:outline-none mr-4" onclick="toggleMobileSidebar()">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
 
-                <!-- Quick Links -->
-                <div class="hidden lg:flex items-center space-x-5 ml-6">
-                    <a href="/shalahub/Super admin/Schools/index.php" class="text-xs text-gray-400 hover:text-gray-700 font-medium transition-colors">Directory</a>
-                    <a href="/shalahub/Super admin/subscriptions/index.php" class="text-xs text-gray-400 hover:text-gray-700 font-medium transition-colors">Subscriptions</a>
-                    <a href="/shalahub/Super admin/reports/school-report.php" class="text-xs text-gray-400 hover:text-gray-700 font-medium transition-colors">Reports</a>
+            <!-- Global Command Palette Search -->
+            <div class="search-box relative hidden md:flex items-center px-4 py-2 w-96 cursor-text" onclick="document.getElementById('globalSearchInput')?.focus()">
+                <i class="fa-solid fa-magnifying-glass text-[var(--text-muted)] text-sm"></i>
+                <input id="globalSearchInput" type="text" placeholder="Search schools, metrics..." class="bg-transparent border-none focus:outline-none text-sm text-[var(--text-main)] w-full ml-3 placeholder-[var(--text-muted)]">
+                <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-[var(--text-muted)] rounded px-2 py-0.5 text-[10px] font-bold ml-2 flex-shrink-0 border border-[var(--border-color)]">
+                    <span>Ctrl</span><span>K</span>
                 </div>
             </div>
+        </div>
 
-            <!-- Right Actions -->
-            <div class="flex items-center gap-1">
-                <button id="pwa-install-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-1.5 px-3 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm mr-2">
-                    <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Install App</span>
-                </button>
-                
-                <button class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-50 hover:text-gray-600 transition-colors hidden sm:flex"><i class="fa-solid fa-grip text-sm"></i></button>
-                
-                <button class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-50 hover:text-gray-600 transition-colors relative">
-                    <i class="fa-regular fa-bell text-sm"></i>
-                    <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
-                </button>
+        <div class="flex items-center gap-3">
+            <button id="pwa-install-btn" class="bg-gradient-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 text-white text-xs font-semibold py-2 px-4 rounded-xl flex items-center gap-2 transition-all shadow-md shadow-primary-500/20 mr-2 hidden sm:flex">
+                <i class="fa-solid fa-download"></i> <span>Install App</span>
+            </button>
+            
+            <!-- Theme Toggle -->
+            <button class="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--bg-panel)] hover:text-primary-500 transition-colors border border-transparent hover:border-[var(--border-color)]" title="Toggle Theme" onclick="toggleTheme()">
+                <i class="fa-solid fa-moon text-sm dark:hidden"></i>
+                <i class="fa-solid fa-sun text-sm hidden dark:block"></i>
+            </button>
 
-                <div class="w-px h-6 bg-gray-100 mx-2"></div>
+            <!-- Notifications -->
+            <button class="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--bg-panel)] hover:text-primary-500 transition-colors relative border border-transparent hover:border-[var(--border-color)]" title="Notifications">
+                <i class="fa-regular fa-bell text-sm"></i>
+                <span class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white dark:ring-slate-900"></span>
+            </button>
 
-                <div class="relative flex items-center">
-                    <a href="/shalahub/Super admin/controllers/AuthController.php?action=logout" class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white text-xs font-bold hover:ring-2 hover:ring-indigo-200 transition-all">
-                            <?php echo strtoupper(substr($adminName ?? 'A', 0, 1)); ?>
-                        </div>
+            <div class="w-px h-6 bg-[var(--border-color)] mx-1"></div>
+
+            <!-- Profile Dropdown -->
+            <div class="relative group cursor-pointer">
+                <div class="flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-[var(--bg-panel)] transition-colors border border-transparent hover:border-[var(--border-color)]">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white text-xs font-bold shadow-sm">
+                        <?php echo strtoupper(substr($adminName, 0, 1)); ?>
+                    </div>
+                    <i class="fa-solid fa-chevron-down text-[var(--text-muted)] text-[10px] hidden lg:block transition-transform group-hover:rotate-180"></i>
+                </div>
+
+                <!-- Dropdown -->
+                <div class="absolute right-0 mt-2 w-56 bg-[var(--bg-panel)] rounded-xl shadow-glass border border-[var(--border-color)] py-2 hidden group-hover:block z-50 transform origin-top-right transition-all opacity-0 group-hover:opacity-100 animate-slide-up">
+                    <div class="px-4 py-2 border-b border-[var(--border-color)] mb-1">
+                        <p class="text-sm font-semibold text-[var(--text-main)]"><?php echo htmlspecialchars($adminName); ?></p>
+                        <p class="text-xs text-[var(--text-muted)]">Super Administrator</p>
+                    </div>
+                    <a href="<?php echo $basePath; ?>profile/index.php" class="flex items-center px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[var(--text-main)] transition-colors">
+                        <i class="fa-regular fa-user w-5"></i> My Profile
+                    </a>
+                    <a href="<?php echo $basePath; ?>settings/index.php" class="flex items-center px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[var(--text-main)] transition-colors">
+                        <i class="fa-solid fa-sliders w-5"></i> Settings
+                    </a>
+                    <div class="border-t border-[var(--border-color)] my-1"></div>
+                    <a href="<?php echo $basePath; ?>controllers/AuthController.php?action=logout" class="flex items-center px-4 py-2 text-sm text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors">
+                        <i class="fa-solid fa-arrow-right-from-bracket w-5"></i> Sign out
                     </a>
                 </div>
             </div>
-        </header>
+        </div>
+    </header>

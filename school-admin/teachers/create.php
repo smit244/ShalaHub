@@ -46,9 +46,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $address = $_POST['address'] ?? '';
     $qualifications = $_POST['qualifications'] ?? '';
     $status = 'active';
+    
+    $documents_delayed = isset($_POST['documents_delayed']) ? 1 : 0;
+    $aadhaar_card = null;
+    $passport_photo = null;
 
     if ($conn) {
-        try {
+        // Validate documents
+        if (!$documents_delayed) {
+            if (empty($_FILES['aadhaar_card']['name']) || empty($_FILES['passport_photo']['name'])) {
+                $error = "Aadhaar Card and Passport Photo are required unless Delayed Submission is checked.";
+            }
+        }
+        
+        if (empty($error)) {
+            $upload_dir = __DIR__ . '/../../uploads/teachers/';
+            if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true);
+            
+            if (isset($_FILES['aadhaar_card']) && $_FILES['aadhaar_card']['error'] === UPLOAD_ERR_OK) {
+                $ext = strtolower(pathinfo($_FILES['aadhaar_card']['name'], PATHINFO_EXTENSION));
+                $aadhaar_card = 'aadhaar_' . uniqid() . '.' . $ext;
+                move_uploaded_file($_FILES['aadhaar_card']['tmp_name'], $upload_dir . $aadhaar_card);
+            }
+            if (isset($_FILES['passport_photo']) && $_FILES['passport_photo']['error'] === UPLOAD_ERR_OK) {
+                $ext = strtolower(pathinfo($_FILES['passport_photo']['name'], PATHINFO_EXTENSION));
+                $passport_photo = 'photo_' . uniqid() . '.' . $ext;
+                move_uploaded_file($_FILES['passport_photo']['tmp_name'], $upload_dir . $passport_photo);
+            }
+
+            try {
             // Check teacher capacity limit
             $subStmt = $conn->prepare("SELECT plan_name, extra_teachers FROM subscriptions WHERE school_id = :id AND status = 'active' AND end_date >= CURDATE() ORDER BY id DESC LIMIT 1");
             $subStmt->execute([':id' => $school_id]);
@@ -77,15 +103,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Check if email already exists
             if (!empty($email)) {
-                $checkEmail = $conn->prepare("SELECT id FROM users WHERE email = :email");
+                $checkEmail = $conn->prepare("SELECT id, role FROM users WHERE email = :email");
                 $checkEmail->execute([':email' => $email]);
                 if ($checkEmail->rowCount() > 0) {
-                    throw new Exception("The email address '{$email}' is already in use by another account. Please use a different email.");
+                    $existingUser = $checkEmail->fetch(PDO::FETCH_ASSOC);
+                    
+                    // Check if it's an orphan account (exists in users but NOT in students/teachers table)
+                    $is_orphan = false;
+                    if ($existingUser['role'] === 'student') {
+                        $profileCheck = $conn->prepare("SELECT COUNT(*) FROM students WHERE email = :email");
+                        $profileCheck->execute([':email' => $email]);
+                        if ($profileCheck->fetchColumn() == 0) {
+                            $is_orphan = true;
+                        }
+                    } elseif ($existingUser['role'] === 'teacher') {
+                        $profileCheck = $conn->prepare("SELECT COUNT(*) FROM teachers WHERE email = :email");
+                        $profileCheck->execute([':email' => $email]);
+                        if ($profileCheck->fetchColumn() == 0) {
+                            $is_orphan = true;
+                        }
+                    }
+                    
+                    if ($is_orphan) {
+                        // Automatically clean up the orphan user record
+                        $delOrphan = $conn->prepare("DELETE FROM users WHERE id = :id");
+                        $delOrphan->execute([':id' => $existingUser['id']]);
+                    } else {
+                        throw new Exception("The email address '{$email}' is already in use by another account. Please use a different email.");
+                    }
                 }
             }
 
-            $query = "INSERT INTO teachers (school_id, employee_id, first_name, last_name, gender, dob, mobile, email, address, qualifications, status) 
-                      VALUES (:sid, :emp_id, :fname, :lname, :gender, :dob, :mobile, :email, :address, :qualifications, :status)";
+            $query = "INSERT INTO teachers (school_id, employee_id, first_name, last_name, gender, dob, mobile, email, address, qualifications, aadhaar_card, passport_photo, documents_delayed, status) 
+                      VALUES (:sid, :emp_id, :fname, :lname, :gender, :dob, :mobile, :email, :address, :qualifications, :aadhaar, :photo, :delayed, :status)";
             
             $stmt = $conn->prepare($query);
             $stmt->bindParam(':sid', $school_id);
@@ -98,6 +148,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bindParam(':email', $email);
             $stmt->bindParam(':address', $address);
             $stmt->bindParam(':qualifications', $qualifications);
+            $stmt->bindParam(':aadhaar', $aadhaar_card);
+            $stmt->bindParam(':photo', $passport_photo);
+            $stmt->bindParam(':delayed', $documents_delayed, PDO::PARAM_INT);
             $stmt->bindParam(':status', $status);
             
             $stmt->execute();
@@ -157,6 +210,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (PDOException $e) {
             $error = "Error adding teacher: " . $e->getMessage();
         }
+        } // End empty($error) check
     } else {
         $error = "Database connection failed.";
     }
@@ -180,7 +234,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <form action="create.php" method="POST" class="p-8">
+            <form action="create.php" method="POST" enctype="multipart/form-data" class="p-8">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                 
                 <!-- Section 1: Employment Details -->
@@ -239,6 +293,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 </div>
 
+                <!-- Section 4: Documents & Compliance -->
+                <div class="flex items-center justify-between mb-4 border-b pb-2 mt-8">
+                    <h3 class="text-lg font-semibold text-gray-800"><i class="fa-solid fa-file-shield text-blue-500 mr-2"></i> Documents & Compliance</h3>
+                    <label class="flex items-center text-sm text-gray-700 cursor-pointer">
+                        <input type="checkbox" name="documents_delayed" id="documents_delayed" value="1" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 mr-2">
+                        Delayed Submission (Submit Later)
+                    </label>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Aadhaar Card <span id="aadhaar_req_star" class="text-red-500">*</span></label>
+                        <input type="file" name="aadhaar_card" id="aadhaar_card" accept=".jpg,.jpeg,.png,.pdf" required class="w-full px-4 py-1.5 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                        <p class="text-xs text-gray-500 mt-1">Upload scanned copy or PDF.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Passport Size Photo <span id="photo_req_star" class="text-red-500">*</span></label>
+                        <input type="file" name="passport_photo" id="passport_photo" accept="image/*" required class="w-full px-4 py-1.5 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                        <p class="text-xs text-gray-500 mt-1">Recent passport size color photograph.</p>
+                    </div>
+                </div>
+
                 <div class="flex items-center justify-end border-t pt-6 mt-6">
                     <button type="reset" class="bg-white border border-gray-300 text-gray-700 px-6 py-2.5 rounded-lg font-medium hover:bg-gray-50 transition-colors mr-3">
                         Reset Form
@@ -251,5 +326,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </div>
 </main>
+
+<script>
+document.getElementById('documents_delayed').addEventListener('change', function() {
+    const isDelayed = this.checked;
+    document.getElementById('aadhaar_card').required = !isDelayed;
+    document.getElementById('passport_photo').required = !isDelayed;
+    
+    document.getElementById('aadhaar_req_star').style.display = isDelayed ? 'none' : 'inline';
+    document.getElementById('photo_req_star').style.display = isDelayed ? 'none' : 'inline';
+});
+</script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

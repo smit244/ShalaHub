@@ -17,7 +17,7 @@ if ($conn) {
     try {
         // Fetch classes and count sections
         $query = "
-            SELECT c.id, c.class_name, COUNT(s.id) as section_count 
+            SELECT c.id, c.class_name, c.medium, c.school_section, c.stream, COUNT(s.id) as section_count 
             FROM classes c 
             LEFT JOIN sections s ON c.id = s.class_id 
             WHERE c.school_id = :sid 
@@ -76,6 +76,7 @@ if ($conn) {
                 <thead>
                     <tr class="bg-gray-50 border-b border-gray-100 text-xs uppercase tracking-wider text-gray-500 font-semibold">
                         <th class="p-4">Class Name</th>
+                        <th class="p-4">Details</th>
                         <th class="p-4">Total Sections</th>
                         <th class="p-4 text-right">Actions</th>
                     </tr>
@@ -93,7 +94,12 @@ if ($conn) {
                             <tr class="hover:bg-gray-50 transition-colors">
                                 <td class="p-4 font-medium text-gray-900"><?php echo htmlspecialchars($cls['class_name']); ?></td>
                                 <td class="p-4 text-sm text-gray-600">
-                                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+                                    <?php if($cls['medium']) echo "<span class='inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 mr-1'>{$cls['medium']}</span>"; ?>
+                                    <?php if($cls['school_section']) echo "<span class='inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800 mr-1'>{$cls['school_section']}</span>"; ?>
+                                    <?php if($cls['stream']) echo "<span class='inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800 mr-1'>{$cls['stream']}</span>"; ?>
+                                </td>
+                                <td class="p-4 text-sm text-gray-600">
+                                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
                                         <?php echo $cls['section_count']; ?>
                                     </span>
                                 </td>
