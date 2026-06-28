@@ -24,8 +24,16 @@ $upcomingExamsCount = 0;
 $pendingFeesAmount = 0;
 $latestNotices = [];
 $recentGrades = [];
+$active_banner = null;
 
 if ($conn) {
+    // Fetch Active Banner
+    try {
+        $stmtBanner = $conn->prepare("SELECT image_path FROM school_banners WHERE school_id = ? AND is_active = 1 LIMIT 1");
+        $stmtBanner->execute([$school_id]);
+        $active_banner = $stmtBanner->fetchColumn();
+    } catch (Exception $e) {}
+
     try {
         // Calculate Real Attendance
         try {
@@ -355,5 +363,45 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php if ($active_banner): ?>
+<!-- Banner Modal -->
+<div id="bannerModal" class="fixed inset-0 bg-black/70 z-[100] hidden flex items-center justify-center backdrop-blur-sm transition-opacity duration-300 opacity-0">
+    <div class="relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full transform scale-95 transition-transform duration-300 mx-4 overflow-hidden">
+        <button onclick="closeBannerModal()" class="absolute top-3 right-3 w-8 h-8 bg-black/50 hover:bg-black/80 text-white rounded-full flex items-center justify-center transition-colors z-10">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="aspect-video w-full bg-gray-100 flex items-center justify-center">
+            <img src="/shalahub/uploads/banners/<?php echo htmlspecialchars($active_banner); ?>" alt="Welcome Banner" class="w-full h-full object-cover">
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Check if banner was already shown in this session
+        if (!sessionStorage.getItem('banner_shown')) {
+            const bModal = document.getElementById('bannerModal');
+            const bModalContent = bModal.querySelector('div.bg-white');
+            
+            bModal.classList.remove('hidden');
+            setTimeout(() => {
+                bModal.classList.remove('opacity-0');
+                bModalContent.classList.remove('scale-95');
+            }, 50);
+            
+            sessionStorage.setItem('banner_shown', 'true');
+        }
+    });
 
+    function closeBannerModal() {
+        const bModal = document.getElementById('bannerModal');
+        const bModalContent = bModal.querySelector('div.bg-white');
+        bModal.classList.add('opacity-0');
+        bModalContent.classList.add('scale-95');
+        setTimeout(() => {
+            bModal.classList.add('hidden');
+        }, 300);
+    }
+</script>
+<?php endif; ?>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

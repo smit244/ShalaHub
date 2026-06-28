@@ -15,6 +15,22 @@ if (isset($_SESSION['student_id'])) {
 $school_email = !empty($_SESSION['school_email']) ? $_SESSION['school_email'] : 'Not Provided';
 $school_phone = !empty($_SESSION['school_phone']) ? $_SESSION['school_phone'] : 'Not Provided';
 $theme_color = $_SESSION['theme_color'] ?? '#4f46e5';
+$school_id = $_SESSION['school_id'] ?? 0;
+
+// Fetch active banner
+$active_banner = null;
+if ($school_id) {
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/Super admin/config/database.php';
+    try {
+        $db = new Database();
+        $conn = $db->getConnection();
+        if ($conn) {
+            $stmt = $conn->prepare("SELECT image_path FROM school_banners WHERE school_id = ? AND is_active = 1 LIMIT 1");
+            $stmt->execute([$school_id]);
+            $active_banner = $stmt->fetchColumn();
+        }
+    } catch (Exception $e) {}
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -194,5 +210,46 @@ $theme_color = $_SESSION['theme_color'] ?? '#4f46e5';
             }, 300);
         }
     </script>
+
+    <?php if ($active_banner): ?>
+    <!-- Banner Modal -->
+    <div id="bannerModal" class="fixed inset-0 bg-black/70 z-[100] hidden flex items-center justify-center backdrop-blur-sm transition-opacity duration-300 opacity-0">
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full transform scale-95 transition-transform duration-300 mx-4 overflow-hidden">
+            <button onclick="closeBannerModal()" class="absolute top-3 right-3 w-8 h-8 bg-black/50 hover:bg-black/80 text-white rounded-full flex items-center justify-center transition-colors z-10">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="aspect-video w-full bg-gray-100 flex items-center justify-center">
+                <img src="/shalahub/uploads/banners/<?php echo htmlspecialchars($active_banner); ?>" alt="Welcome Banner" class="w-full h-full object-cover">
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if banner was already shown in this session
+            if (!sessionStorage.getItem('banner_shown')) {
+                const bModal = document.getElementById('bannerModal');
+                const bModalContent = bModal.querySelector('div.bg-white');
+                
+                bModal.classList.remove('hidden');
+                setTimeout(() => {
+                    bModal.classList.remove('opacity-0');
+                    bModalContent.classList.remove('scale-95');
+                }, 50);
+                
+                sessionStorage.setItem('banner_shown', 'true');
+            }
+        });
+
+        function closeBannerModal() {
+            const bModal = document.getElementById('bannerModal');
+            const bModalContent = bModal.querySelector('div.bg-white');
+            bModal.classList.add('opacity-0');
+            bModalContent.classList.add('scale-95');
+            setTimeout(() => {
+                bModal.classList.add('hidden');
+            }, 300);
+        }
+    </script>
+    <?php endif; ?>
 </body>
 </html>

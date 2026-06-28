@@ -59,6 +59,11 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <?php if($l_stu): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
 
+        <a href="<?php echo $basePath; ?>gallery/index.php" class="nav-item <?php echo ($currentPage == 'gallery') ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-images"></i>
+            <span class="flex-1">Gallery</span>
+        </a>
+
         <?php $l_dig = !has_feature('digital_locker'); ?>
         <a href="<?php echo $l_dig ? '/shalahub/locked_feature.php?feature=digital_locker' : $basePath . 'digital-locker/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'digital-locker') ? 'active' : ''; ?> <?php echo $l_dig ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-vault"></i>

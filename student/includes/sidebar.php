@@ -44,6 +44,10 @@ $is_student_inactive = ($_SESSION['student_status'] ?? 'active') === 'inactive';
             <i class="nav-icon fa-solid fa-book"></i><span class="flex-1">My Subjects</span>
             <?php if($l_stu_m): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
+
+        <a href="<?php echo $basePath; ?>gallery/index.php" class="nav-item <?php echo ($currentPage=='gallery')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-images"></i><span class="flex-1">Gallery</span>
+        </a>
         <?php endif; ?>
 
         <?php $l_dig = !$is_student_inactive && !has_feature('digital_locker'); ?>

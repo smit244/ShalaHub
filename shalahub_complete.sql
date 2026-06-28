@@ -915,3 +915,23 @@ CREATE TABLE `email_logs_new` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
+C R E A T E   T A B L E   ` s c h o o l _ g a l l e r y `   (  
+     ` i d `   i n t ( 1 1 )   N O T   N U L L   A U T O _ I N C R E M E N T ,  
+     ` s c h o o l _ i d `   i n t ( 1 1 )   N O T   N U L L ,  
+     ` t i t l e `   v a r c h a r ( 2 5 5 )   N O T   N U L L ,  
+     ` i m a g e _ p a t h `   t e x t   N O T   N U L L ,  
+     ` u p l o a d e d _ b y `   i n t ( 1 1 )   N O T   N U L L ,  
+     ` u p l o a d e d _ r o l e `   v a r c h a r ( 5 0 )   N O T   N U L L ,  
+     ` c r e a t e d _ a t `   t i m e s t a m p   N O T   N U L L   D E F A U L T   c u r r e n t _ t i m e s t a m p ( ) ,  
+     P R I M A R Y   K E Y   ( ` i d ` )  
+ )   E N G I N E = I n n o D B   A U T O _ I N C R E M E N T = 3   D E F A U L T   C H A R S E T = u t f 8 m b 4   C O L L A T E = u t f 8 m b 4 _ g e n e r a l _ c i ;  
+  
+ C R E A T E   T A B L E   ` s c h o o l _ b a n n e r s `   (  
+     ` i d `   i n t ( 1 1 )   N O T   N U L L   A U T O _ I N C R E M E N T ,  
+     ` s c h o o l _ i d `   i n t ( 1 1 )   N O T   N U L L ,  
+     ` i m a g e _ p a t h `   t e x t   N O T   N U L L ,  
+     ` i s _ a c t i v e `   t i n y i n t ( 1 )   N O T   N U L L   D E F A U L T   0 ,  
+     ` c r e a t e d _ a t `   t i m e s t a m p   N O T   N U L L   D E F A U L T   c u r r e n t _ t i m e s t a m p ( ) ,  
+     P R I M A R Y   K E Y   ( ` i d ` )  
+ )   E N G I N E = I n n o D B   A U T O _ I N C R E M E N T = 2   D E F A U L T   C H A R S E T = u t f 8 m b 4   C O L L A T E = u t f 8 m b 4 _ g e n e r a l _ c i ;  
+ 
