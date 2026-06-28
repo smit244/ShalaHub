@@ -1,4 +1,5 @@
 <?php
+require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 $page = 'my-subjects';
 $pageTitle = 'Syllabus Tracker - ShalaHub';
 $topbarTitle = 'Syllabus Management';

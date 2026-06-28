@@ -17,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Update Logic
     $id = $_POST['id'];
     $end_date = $_POST['end_date'] ?? '';
+    $student_capacity = $_POST['student_capacity'] ?? 0;
     $amount = $_POST['amount'] ?? 0;
     $status = $_POST['status'] ?? 'active';
 
@@ -27,9 +28,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        $updateQuery = "UPDATE subscriptions SET end_date = :edate, amount = :amt, status = :status WHERE id = :id";
+        $updateQuery = "UPDATE subscriptions SET end_date = :edate, student_capacity = :cap, amount = :amt, status = :status WHERE id = :id";
         $stmt = $conn->prepare($updateQuery);
         $stmt->bindParam(':edate', $end_date);
+        $stmt->bindParam(':cap', $student_capacity);
         $stmt->bindParam(':amt', $amount);
         $stmt->bindParam(':status', $status);
         $stmt->bindParam(':id', $id);
@@ -129,6 +131,13 @@ require_once __DIR__ . '/../includes/topbar.php';
                             <label class="block text-sm font-semibold text-gray-700 mb-2">New End Date <span class="text-red-500">*</span></label>
                             <input type="date" name="end_date" value="<?php echo htmlspecialchars($subscription['end_date']); ?>" required class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                             <p class="text-xs text-gray-500 mt-1">Change this to extend the subscription.</p>
+                        </div>
+                        
+                        <!-- Student Capacity -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Student Capacity</label>
+                            <input type="number" name="student_capacity" value="<?php echo htmlspecialchars($subscription['student_capacity'] ?? 0); ?>" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                            <p class="text-xs text-gray-500 mt-1">Update capacity if using Student Wise plan.</p>
                         </div>
 
                         <!-- Amount -->

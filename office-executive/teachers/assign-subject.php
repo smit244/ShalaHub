@@ -15,20 +15,6 @@ $teacher_id = $_GET['id'] ?? 0;
 $database = new Database();
 $conn = $database->getConnection();
 
-// Ensure teacher_subjects table exists
-if ($conn) {
-    try {
-        $conn->exec("CREATE TABLE IF NOT EXISTS `teacher_subjects` (
-            `id` int(11) NOT NULL AUTO_INCREMENT,
-            `school_id` int(11) NOT NULL,
-            `teacher_id` int(11) NOT NULL,
-            `class_id` int(11) NOT NULL,
-            `subject_name` varchar(100) NOT NULL,
-            PRIMARY KEY (`id`)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
-    } catch (PDOException $e) {}
-}
-
 $teacher = [];
 if ($teacher_id && $conn) {
     try {
@@ -58,19 +44,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_subject'])) {
     
     if ($class_id && $subject_name) {
         try {
+            // Find or create subject
+            $subStmt = $conn->prepare("SELECT id FROM subjects WHERE school_id = :sid AND class_id = :cid AND subject_name = :subj");
+            $subStmt->execute([':sid' => $school_id, ':cid' => $class_id, ':subj' => $subject_name]);
+            $subject = $subStmt->fetch(PDO::FETCH_ASSOC);
+            
+            if ($subject) {
+                $subject_id = $subject['id'];
+            } else {
+                $insSub = $conn->prepare("INSERT INTO subjects (school_id, class_id, subject_name) VALUES (:sid, :cid, :subj)");
+                $insSub->execute([':sid' => $school_id, ':cid' => $class_id, ':subj' => $subject_name]);
+                $subject_id = $conn->lastInsertId();
+            }
+
             // Check if already assigned
-            $checkStmt = $conn->prepare("SELECT id FROM teacher_subjects WHERE school_id = :sid AND teacher_id = :tid AND class_id = :cid AND subject_name = :subj");
-            $checkStmt->execute([':sid' => $school_id, ':tid' => $teacher_id, ':cid' => $class_id, ':subj' => $subject_name]);
+            $checkStmt = $conn->prepare("SELECT id FROM teacher_subjects WHERE teacher_id = :tid AND class_id = :cid AND subject_id = :subid");
+            $checkStmt->execute([':tid' => $teacher_id, ':cid' => $class_id, ':subid' => $subject_id]);
             
             if ($checkStmt->rowCount() > 0) {
                 $_SESSION['error'] = "This subject is already assigned to this teacher for the selected class.";
             } else {
-                $insertStmt = $conn->prepare("INSERT INTO teacher_subjects (school_id, teacher_id, class_id, subject_name) VALUES (:sid, :tid, :cid, :subj)");
+                $insertStmt = $conn->prepare("INSERT INTO teacher_subjects (teacher_id, class_id, subject_id) VALUES (:tid, :cid, :subid)");
                 $insertStmt->execute([
-                    ':sid' => $school_id,
                     ':tid' => $teacher_id,
                     ':cid' => $class_id,
-                    ':subj' => $subject_name
+                    ':subid' => $subject_id
                 ]);
                 $_SESSION['success'] = "Successfully assigned '$subject_name' in Class $class_id.";
                 echo "<script>window.location.href = 'assign-subject.php?id=$teacher_id';</script>";
@@ -86,8 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_subject'])) {
 if (isset($_GET['remove']) && $conn) {
     $remove_id = $_GET['remove'];
     try {
-        $delStmt = $conn->prepare("DELETE FROM teacher_subjects WHERE id = :id AND teacher_id = :tid AND school_id = :sid");
-        $delStmt->execute([':id' => $remove_id, ':tid' => $teacher_id, ':sid' => $school_id]);
+        $delStmt = $conn->prepare("DELETE FROM teacher_subjects WHERE id = :id AND teacher_id = :tid");
+        $delStmt->execute([':id' => $remove_id, ':tid' => $teacher_id]);
         $_SESSION['success'] = "Subject assignment removed successfully.";
         echo "<script>window.location.href = 'assign-subject.php?id=$teacher_id';</script>";
         exit;
@@ -100,10 +98,18 @@ if (isset($_GET['remove']) && $conn) {
 $assignments = [];
 if ($conn) {
     try {
-        $stmt = $conn->prepare("SELECT * FROM teacher_subjects WHERE teacher_id = :tid AND school_id = :sid ORDER BY class_id ASC");
-        $stmt->execute([':tid' => $teacher_id, ':sid' => $school_id]);
+        $stmt = $conn->prepare("
+            SELECT ts.id, ts.class_id, s.subject_name 
+            FROM teacher_subjects ts 
+            LEFT JOIN subjects s ON ts.subject_id = s.id 
+            WHERE ts.teacher_id = :tid 
+            ORDER BY ts.class_id ASC
+        ");
+        $stmt->execute([':tid' => $teacher_id]);
         $assignments = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    } catch (PDOException $e) {}
+    } catch (PDOException $e) {
+        $_SESSION['error'] = $e->getMessage();
+    }
 }
 
 $fullName = htmlspecialchars($teacher['first_name'] . ' ' . $teacher['last_name']);

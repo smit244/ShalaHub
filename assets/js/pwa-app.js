@@ -32,7 +32,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.log(`[PWA] User response: ${outcome}`);
                 deferredPrompt = null;
             } else {
-                alert("PWA is already installed or your browser doesn't support direct installation. Please install via your browser menu (Add to Home screen).");
+                if (window.location.protocol === 'http:' && window.location.hostname !== 'localhost') {
+                    alert("App Installation requires a secure connection (HTTPS). Since you are testing on a local IP (" + window.location.hostname + "), direct install is blocked by your browser. Please install via your browser's menu -> 'Add to Home screen'.");
+                } else {
+                    alert("PWA is already installed or your browser doesn't support direct installation. Please install via your browser menu (Add to Home screen).");
+                }
             }
         });
     }

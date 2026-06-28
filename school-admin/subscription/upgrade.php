@@ -26,7 +26,9 @@ try {
 // Fetch Plans
 $plans = [];
 try {
-    $stmt = $conn->query("SELECT * FROM plans ORDER BY monthly_price ASC");
+    $stmt = $conn->prepare("SELECT * FROM plans WHERE status = 'active' AND (school_id IS NULL OR school_id = :school_id) ORDER BY monthly_price ASC");
+    $stmt->bindParam(':school_id', $school_id, PDO::PARAM_INT);
+    $stmt->execute();
     $plans = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {}
 
@@ -63,22 +65,36 @@ require_once __DIR__ . '/../includes/topbar.php';
                     <?php endif; ?>
 
                     <h3 class="text-xl font-bold text-gray-900 mb-2"><?php echo htmlspecialchars($plan['plan_name']); ?></h3>
-                    <p class="text-gray-500 text-sm mb-6">Up to <?php echo number_format($plan['max_students']); ?> students</p>
-                    
-                    <div class="mb-6">
-                        <span class="text-4xl font-black text-gray-900">₹<?php echo number_format($plan['monthly_price']); ?></span>
-                        <span class="text-gray-500 font-medium">/month</span>
-                    </div>
+                    <?php if (($plan['billing_type'] ?? 'package') == 'student'): ?>
+                        <p class="text-gray-500 text-sm mb-6">Unlimited students (Billed Annually)</p>
+                        
+                        <div class="mb-6">
+                            <span class="text-4xl font-black text-gray-900">₹<?php echo number_format($plan['per_student_price']); ?></span>
+                            <span class="text-gray-500 font-medium">/student/year</span>
+                        </div>
+                    <?php else: ?>
+                        <p class="text-gray-500 text-sm mb-6">Up to <?php echo number_format($plan['max_students']); ?> students</p>
+                        
+                        <div class="mb-6">
+                            <span class="text-4xl font-black text-gray-900">₹<?php echo number_format($plan['monthly_price']); ?></span>
+                            <span class="text-gray-500 font-medium">/month</span>
+                        </div>
+                    <?php endif; ?>
 
                     <ul class="space-y-4 mb-8 flex-1">
                         <li class="flex items-start">
                             <i class="fa-solid fa-check text-green-500 mt-1 mr-3"></i>
-                            <span class="text-gray-600 text-sm">Up to <?php echo number_format($plan['max_students']); ?> Students</span>
+                            <span class="text-gray-600 text-sm">
+                                <?php echo (($plan['billing_type'] ?? 'package') == 'student') ? "Unlimited Students" : "Up to " . number_format($plan['max_students']) . " Students"; ?>
+                            </span>
                         </li>
                         <li class="flex items-start">
                             <i class="fa-solid fa-check text-green-500 mt-1 mr-3"></i>
-                            <span class="text-gray-600 text-sm">Up to <?php echo number_format($plan['max_teachers']); ?> Teachers</span>
+                            <span class="text-gray-600 text-sm">
+                                <?php echo (($plan['billing_type'] ?? 'package') == 'student') ? "Teacher: ₹" . number_format($plan['per_teacher_price']) . "/year" : "Up to " . number_format($plan['max_teachers']) . " Teachers"; ?>
+                            </span>
                         </li>
+                        <?php if (($plan['billing_type'] ?? 'package') == 'package'): ?>
                         <li class="flex items-start">
                             <i class="fa-solid fa-plus text-indigo-500 mt-1 mr-3"></i>
                             <span class="text-gray-600 text-sm">Extra Student: ₹<?php echo number_format($plan['extra_student_price'] ?? 0); ?>/mo</span>
@@ -87,6 +103,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                             <i class="fa-solid fa-plus text-indigo-500 mt-1 mr-3"></i>
                             <span class="text-gray-600 text-sm">Extra Teacher: ₹<?php echo number_format($plan['extra_teacher_price'] ?? 0); ?>/mo</span>
                         </li>
+                        <?php endif; ?>
                         <li class="flex items-start">
                             <i class="fa-solid fa-check text-green-500 mt-1 mr-3"></i>
                             <span class="text-gray-600 text-sm"><?php echo htmlspecialchars($plan['features']); ?></span>
@@ -96,8 +113,9 @@ require_once __DIR__ . '/../includes/topbar.php';
                     <form action="process_payment.php" method="POST">
                         <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         <input type="hidden" name="plan_id" value="<?php echo $plan['id']; ?>">
-                        <input type="hidden" name="amount" value="<?php echo $plan['monthly_price']; ?>">
+                        <input type="hidden" name="amount" value="<?php echo (($plan['billing_type'] ?? 'package') == 'student') ? $plan['per_student_price'] : $plan['monthly_price']; ?>">
                         <input type="hidden" name="plan_name" value="<?php echo $plan['plan_name']; ?>">
+                        <input type="hidden" name="billing_type" value="<?php echo ($plan['billing_type'] ?? 'package'); ?>">
                         
                         <button type="submit" class="w-full py-3 px-4 rounded-xl font-bold transition-colors <?php echo ($plan['plan_name'] == 'Premium') ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700'; ?>">
                             Select <?php echo htmlspecialchars($plan['plan_name']); ?>

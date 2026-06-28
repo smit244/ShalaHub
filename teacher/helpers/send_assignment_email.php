@@ -87,6 +87,12 @@ function sendAssignmentEmail($student, $assignment) {
 
         $mail->Body = EmailTemplate::getTemplate($student_name, $contentHtml);
         $mail->send();
+if (function_exists('createNotificationFromEmail')) {
+    $recipients = array_keys($mail->getAllRecipientAddresses());
+    foreach ($recipients as $rec_email) {
+        createNotificationFromEmail($rec_email, $mail->Subject, $mail->Body);
+    }
+}
         return true;
     } catch (Exception $e) {
         error_log($mail->ErrorInfo);
@@ -171,6 +177,12 @@ function sendAssignmentResultEmail($student, $assignment, $submission) {
 
         $mail->Body = EmailTemplate::getTemplate($student_name, $contentHtml);
         $mail->send();
+if (function_exists('createNotificationFromEmail')) {
+    $recipients = array_keys($mail->getAllRecipientAddresses());
+    foreach ($recipients as $rec_email) {
+        createNotificationFromEmail($rec_email, $mail->Subject, $mail->Body);
+    }
+}
         return true;
     } catch (Exception $e) {
         error_log($mail->ErrorInfo);

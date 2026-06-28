@@ -42,167 +42,88 @@ $verifyString = "leaving-" . $student['id'];
 $verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
 $verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=leaving&student_id=" . $student['id'] . "&hash=" . $verifyHash;
 $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urlencode($verifyUrl);
+// Fetch Custom Template from DB
+$html = '';
+$css = '';
+try {
+    $stmt = $conn->prepare("SELECT html_content, css_content FROM school_template_settings WHERE school_id = ? AND template_id = 'leaving_cert'");
+    $stmt->execute([$school_id]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row && !empty($row['html_content'])) {
+        $html = $row['html_content'];
+        $css = $row['css_content'];
+    } else {
+        die("<div style='padding:40px;text-align:center;font-family:sans-serif;'><h2>Template Not Found</h2><p>Please go to the Template Builder and save a design for the Leaving Certificate first.</p></div>");
+    }
+} catch (PDOException $e) {
+    die("Error fetching template: " . $e->getMessage());
+}
+
+// Generate QR Code and Photo HTML
+$verifyString = "certificate-" . $student_id;
+$verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=certificate&cert_id=" . $student_id . "&hash=" . $verifyHash;
+$qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($verifyUrl);
+$qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . '" alt="Verify QR Code" style="width: 100px; height: 100px; mix-blend-mode: multiply;">';
+
+$photoPath = !empty($student['doc_passport']) ? "/shalahub/" . htmlspecialchars($student['doc_passport']) : "/shalahub/assets/images/default-avatar.png";
+$photoHtml = '<img src="' . $photoPath . '" alt="Student Photo" style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;">';
+
+// Replace Shortcodes
+$replacements = [
+    '[school_name]' => htmlspecialchars($school['school_name'] ?? ''),
+    '[school_address]' => htmlspecialchars($school['address'] ?? ''),
+    '[school_phone]' => htmlspecialchars($school['phone'] ?? ''),
+    '[school_email]' => htmlspecialchars($school['email'] ?? ''),
+    '[student_name]' => htmlspecialchars(($student['first_name'] ?? '') . ' ' . ($student['last_name'] ?? '')),
+    '[father_name]' => htmlspecialchars($student['parent_name'] ?? ''),
+    '[admission_no]' => htmlspecialchars($student['admission_no'] ?? ''),
+    '[dob]' => date('d M, Y', strtotime($student['dob'] ?: date('Y-m-d'))),
+    '[class]' => htmlspecialchars($student['class_name'] ?? ''),
+    '[roll_no]' => htmlspecialchars($student['roll_no'] ?? ''),
+    '[conduct]' => 'Good',
+    '[attendance_percentage]' => '95%',
+    '[achievement]' => 'Outstanding Performance',
+    '[event_name]' => 'Annual Sports Meet',
+    '[date]' => date('d M, Y'),
+    '[qr_code]' => $qrCodeHtml,
+    '[student_photo]' => $photoHtml
+];
+
+$html = str_replace(array_keys($replacements), array_values($replacements), $html);
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>School Leaving Certificate - <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?></title>
+    <title>Leaving Certificate - <?php echo htmlspecialchars(($student['first_name'] ?? '') . ' ' . ($student['last_name'] ?? '')); ?></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @media print {
             body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .no-print { display: none !important; }
-            .print-border { border: 2px solid #b91c1c !important; padding: 20px !important; }
-            .bg-watermark { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.05"><text x="50" y="50" transform="rotate(-45 50 50)" font-size="10" text-anchor="middle" fill="black">SHALAHUB</text></svg>'); background-size: cover; }
         }
-        .cert-container { width: 210mm; min-height: 297mm; margin: 0 auto; background: white; }
+        /* Custom Template CSS */
+        <?php echo $css; ?>
     </style>
 </head>
 <body class="bg-gray-100 py-8">
-
     <div class="max-w-[210mm] mx-auto mb-4 no-print flex justify-end gap-3">
         <button onclick="window.close()" class="px-4 py-2 bg-gray-500 text-white rounded shadow">Close</button>
-        <button onclick="window.print()" class="px-4 py-2 bg-red-600 text-white rounded shadow">Print LC</button>
+        <button onclick="window.print()" class="px-4 py-2 bg-indigo-600 text-white rounded shadow">Print Certificate</button>
+        <?php if (!defined('STUDENT_VIEW')): ?>
+        <form action="send_certificate.php" method="POST" class="inline">
+            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
+            <input type="hidden" name="request_id" value="<?php echo htmlspecialchars($_GET['request_id'] ?? ''); ?>">
+            <input type="hidden" name="student_id" value="<?php echo htmlspecialchars($student_id); ?>">
+            <input type="hidden" name="certificate_type" value="Leaving">
+            <button type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded shadow hover:bg-emerald-700">Send to Student Portal</button>
+        </form>
+        <?php endif; ?>
     </div>
 
-    <div class="cert-container shadow-xl bg-white relative print-border border-4 border-red-900 p-8 flex flex-col bg-watermark">
-        
-        <!-- Header -->
-        <div class="text-center mb-6 flex items-center justify-between">
-            <div class="w-20 h-20 flex-shrink-0">
-                <?php if (!empty($school['logo'])): ?>
-                    <img src="../../uploads/logos/<?php echo htmlspecialchars($school['logo']); ?>" alt="Logo" class="w-full h-full object-contain">
-                <?php endif; ?>
-            </div>
-            <div class="flex-1 px-4">
-                <h1 class="text-3xl font-bold text-red-900 uppercase tracking-widest mb-1"><?php echo htmlspecialchars($school['school_name']); ?></h1>
-                <p class="text-gray-700 text-sm font-semibold mb-1">AFFILIATED TO THE CENTRAL BOARD OF SECONDARY EDUCATION</p>
-                <p class="text-gray-600 text-xs"><?php echo htmlspecialchars($school['address']); ?></p>
-                <p class="text-gray-600 text-xs">School Code: <?php echo htmlspecialchars($school['school_code']); ?></p>
-            </div>
-            <div class="w-20 h-20 flex-shrink-0"></div>
-        </div>
-
-        <div class="border-b-2 border-red-900 mb-6"></div>
-
-        <!-- Title & Meta -->
-        <div class="flex justify-between items-center mb-6 px-4">
-            <div>
-                <p class="text-sm font-bold">LC No: <span class="border-b border-gray-400 px-6 font-mono text-red-600"><?php echo rand(1000, 9999); ?></span></p>
-                <p class="text-sm font-bold mt-2">Admission No: <span class="border-b border-gray-400 px-4"><?php echo htmlspecialchars($student['admission_no'] ?: '_____'); ?></span></p>
-            </div>
-            <div class="text-center border-2 border-gray-800 p-2 rounded shadow-sm">
-                <h2 class="text-xl font-bold uppercase tracking-wide">School Leaving Certificate</h2>
-            </div>
-            <div class="text-right">
-                <p class="text-sm font-bold">Date of Issue: <span class="border-b border-gray-400 px-4"><?php echo date('d-m-Y'); ?></span></p>
-            </div>
-        </div>
-
-        <!-- Body content -->
-        <div class="flex-1 px-8 text-[15px]">
-            <div class="overflow-x-auto">
-<table class="w-full border-collapse">
-                <tbody>
-                    <tr class="mb-4 block">
-                        <td class="w-8 align-top font-bold text-gray-700">1.</td>
-                        <td class="w-64 font-semibold text-gray-700">Name of Pupil</td>
-                        <td class="font-bold border-b border-gray-500 uppercase px-2 w-full">: <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?></td>
-                    </tr>
-                    <tr class="mb-4 block">
-                        <td class="w-8 align-top font-bold text-gray-700">2.</td>
-                        <td class="w-64 font-semibold text-gray-700">Mother's Name</td>
-                        <td class="font-bold border-b border-gray-500 uppercase px-2 w-full">: _________________________</td>
-                    </tr>
-                    <tr class="mb-4 block">
-                        <td class="w-8 align-top font-bold text-gray-700">3.</td>
-                        <td class="w-64 font-semibold text-gray-700">Father's / Guardian's Name</td>
-                        <td class="font-bold border-b border-gray-500 uppercase px-2 w-full">: <?php echo htmlspecialchars($student['parent_name'] ?? '_________________'); ?></td>
-                    </tr>
-                    <tr class="mb-4 block">
-                        <td class="w-8 align-top font-bold text-gray-700">4.</td>
-                        <td class="w-64 font-semibold text-gray-700">Nationality</td>
-                        <td class="font-bold border-b border-gray-500 uppercase px-2 w-full">: Indian</td>
-                    </tr>
-                    <tr class="mb-4 block">
-                        <td class="w-8 align-top font-bold text-gray-700">5.</td>
-                        <td class="w-64 font-semibold text-gray-700">Date of first admission in School</td>
-                        <td class="font-bold border-b border-gray-500 px-2 w-full">: _________ in Class _________</td>
-                    </tr>
-                    <tr class="mb-4 block">
-                        <td class="w-8 align-top font-bold text-gray-700">6.</td>
-                        <td class="w-64 font-semibold text-gray-700">Date of Birth (in Christian Era)</td>
-                        <td class="font-bold border-b border-gray-500 px-2 w-full">
-                            : <?php echo date('d-M-Y', strtotime($student['dob'] ?: date('Y-m-d'))); ?> 
-                        </td>
-                    </tr>
-                    <tr class="mb-4 block">
-                        <td class="w-8 align-top font-bold text-gray-700">7.</td>
-                        <td class="w-64 font-semibold text-gray-700">Class in which pupil last studied</td>
-                        <td class="font-bold border-b border-gray-500 px-2 w-full">: <?php echo htmlspecialchars($student['class_name'] ?? '__________'); ?></td>
-                    </tr>
-                    <tr class="mb-4 block">
-                        <td class="w-8 align-top font-bold text-gray-700">8.</td>
-                        <td class="w-64 font-semibold text-gray-700">School/Board Annual Examination</td>
-                        <td class="font-bold border-b border-gray-500 px-2 w-full">: Passed</td>
-                    </tr>
-                    <tr class="mb-4 block">
-                        <td class="w-8 align-top font-bold text-gray-700">9.</td>
-                        <td class="w-64 font-semibold text-gray-700">Whether failed, if so once/twice</td>
-                        <td class="font-bold border-b border-gray-500 px-2 w-full">: No</td>
-                    </tr>
-                    <tr class="mb-4 block">
-                        <td class="w-8 align-top font-bold text-gray-700">10.</td>
-                        <td class="w-64 font-semibold text-gray-700">Subjects Studied</td>
-                        <td class="font-bold border-b border-gray-500 px-2 w-full">: English, Maths, Science, Social, Comp.</td>
-                    </tr>
-                    <tr class="mb-4 block">
-                        <td class="w-8 align-top font-bold text-gray-700">11.</td>
-                        <td class="w-64 font-semibold text-gray-700">Qualified for promotion</td>
-                        <td class="font-bold border-b border-gray-500 px-2 w-full">: Yes</td>
-                    </tr>
-                    <tr class="mb-4 block">
-                        <td class="w-8 align-top font-bold text-gray-700">12.</td>
-                        <td class="w-64 font-semibold text-gray-700">General Conduct</td>
-                        <td class="font-bold border-b border-gray-500 px-2 w-full">: Good</td>
-                    </tr>
-                    <tr class="mb-4 block">
-                        <td class="w-8 align-top font-bold text-gray-700">13.</td>
-                        <td class="w-64 font-semibold text-gray-700">Reason for leaving</td>
-                        <td class="font-bold border-b border-gray-500 px-2 w-full">: Parents' Request</td>
-                    </tr>
-                </tbody>
-            </table>
-</div>
-            
-            <p class="mt-8 text-sm text-gray-600 font-semibold italic text-center">Certified that the above information is in accordance with the School Register.</p>
-        </div>
-
-        <!-- Footer signatures -->
-        <div class="flex justify-between items-end px-8 mt-12 pt-8 relative">
-            <div class="text-center z-10">
-                <p class="mb-2">Date: <strong><?php echo date('d / m / Y'); ?></strong></p>
-                <div class="w-40 border-t border-gray-400 mt-12 pt-2 text-sm font-bold text-gray-600">Prepared By</div>
-            </div>
-            
-            <div class="absolute left-8 bottom-4 flex flex-col items-center">
-                <img src="<?php echo $qrCodeUrl; ?>" alt="Verify QR" class="w-20 h-20 mb-1 border p-1 bg-white">
-                <p class="text-[8px] text-gray-500 font-sans tracking-wide">SCAN TO VERIFY</p>
-            </div>
-            <div class="text-center">
-                <div class="w-40 border-t border-gray-600 mt-16 pt-2 text-sm font-bold text-gray-800">Clerk / Checked By</div>
-            </div>
-            <div class="text-center relative">
-                <div class="w-24 h-24 rounded-full border border-red-800 flex items-center justify-center opacity-30 absolute bottom-12 left-1/2 -translate-x-1/2">
-                    <span class="text-xs font-bold text-center">SEAL</span>
-                </div>
-                <div class="w-48 border-t border-gray-600 mt-16 pt-2 text-sm font-bold text-gray-800">Principal Sign & Seal</div>
-            </div>
-        </div>
-
-    </div>
+    <!-- Render Custom HTML -->
+    <?php echo $html; ?>
 </body>
 </html>
-

@@ -86,6 +86,12 @@ function sendPayslipEmail($teacher, $payslip, $base_url_for_link = '/shalahub/')
         $mail->Body = EmailTemplate::getTemplate($teacher_name, $contentHtml);
 
         $mail->send();
+if (function_exists('createNotificationFromEmail')) {
+    $recipients = array_keys($mail->getAllRecipientAddresses());
+    foreach ($recipients as $rec_email) {
+        createNotificationFromEmail($rec_email, $mail->Subject, $mail->Body);
+    }
+}
 
         return true;
 

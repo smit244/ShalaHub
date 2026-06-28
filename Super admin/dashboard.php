@@ -11,6 +11,26 @@ if (!isset($_SESSION['admin_id'])) {
 $database = new Database();
 $conn = $database->getConnection();
 
+// Date Filter Logic
+$period = $_GET['period'] ?? '30D';
+$dateCondition = '';
+$dateConditionActivity = '';
+$prevDateCondition = '';
+
+if ($period === '30D') {
+    $dateCondition = ">= DATE_SUB(CURDATE(), INTERVAL 30 DAY)";
+    $prevDateCondition = "BETWEEN DATE_SUB(CURDATE(), INTERVAL 60 DAY) AND DATE_SUB(CURDATE(), INTERVAL 30 DAY)";
+    $dateConditionActivity = "a.created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)";
+} elseif ($period === '90D') {
+    $dateCondition = ">= DATE_SUB(CURDATE(), INTERVAL 90 DAY)";
+    $prevDateCondition = "BETWEEN DATE_SUB(CURDATE(), INTERVAL 180 DAY) AND DATE_SUB(CURDATE(), INTERVAL 90 DAY)";
+    $dateConditionActivity = "a.created_at >= DATE_SUB(CURDATE(), INTERVAL 90 DAY)";
+} elseif ($period === 'YTD') {
+    $dateCondition = ">= MAKEDATE(YEAR(CURDATE()), 1)";
+    $prevDateCondition = "BETWEEN MAKEDATE(YEAR(CURDATE())-1, 1) AND MAKEDATE(YEAR(CURDATE())-1, 365)";
+    $dateConditionActivity = "YEAR(a.created_at) = YEAR(CURDATE())";
+}
+
 // Fetch Statistics safely handling if tables don't exist yet
 $totalSchools = 0;
 $activeSubscriptions = 0;
@@ -19,14 +39,23 @@ $pendingTickets = 0;
 $recentSchools = [];
 
 try {
-    $schoolStmt = $conn->query("SELECT COUNT(*) as total FROM schools");
+    // Current Period Stats
+    $schoolStmt = $conn->query("SELECT COUNT(*) as total FROM schools WHERE created_at $dateCondition");
     if($schoolStmt) $totalSchools = $schoolStmt->fetch(PDO::FETCH_ASSOC)['total'];
 
-    $subStmt = $conn->query("SELECT COUNT(*) as active_subs FROM subscriptions WHERE status = 'active'");
+    $prevSchoolStmt = $conn->query("SELECT COUNT(*) as total FROM schools WHERE created_at $prevDateCondition");
+    $prevSchools = $prevSchoolStmt ? $prevSchoolStmt->fetch(PDO::FETCH_ASSOC)['total'] : 0;
+    $schoolGrowth = $prevSchools > 0 ? round((($totalSchools - $prevSchools) / $prevSchools) * 100, 1) : 0;
+
+    $subStmt = $conn->query("SELECT COUNT(*) as active_subs FROM subscriptions WHERE status = 'active' AND start_date $dateCondition");
     if($subStmt) $activeSubscriptions = $subStmt->fetch(PDO::FETCH_ASSOC)['active_subs'];
 
-    $revStmt = $conn->query("SELECT SUM(amount) as total_revenue FROM subscriptions");
+    $revStmt = $conn->query("SELECT SUM(amount) as total_revenue FROM subscriptions WHERE start_date $dateCondition");
     if($revStmt) $totalRevenue = $revStmt->fetch(PDO::FETCH_ASSOC)['total_revenue'] ?? 0;
+
+    $prevRevStmt = $conn->query("SELECT SUM(amount) as total_revenue FROM subscriptions WHERE start_date $prevDateCondition");
+    $prevRev = $prevRevStmt ? ($prevRevStmt->fetch(PDO::FETCH_ASSOC)['total_revenue'] ?? 0) : 0;
+    $revGrowth = $prevRev > 0 ? round((($totalRevenue - $prevRev) / $prevRev) * 100, 1) : 0;
 
     $activeTrials = 0;
     $trialStmt = $conn->query("SELECT COUNT(*) as active_trials FROM schools WHERE trial_ends_at >= CURDATE()");
@@ -39,10 +68,26 @@ try {
     if($recentSchoolsStmt) $recentSchools = $recentSchoolsStmt->fetchAll(PDO::FETCH_ASSOC);
 
     $recentActivity = [];
-    $activityStmt = $conn->query("SELECT a.action, a.created_at, u.name as user_name FROM activity_logs a LEFT JOIN users u ON a.user_id = u.id ORDER BY a.created_at DESC LIMIT 5");
+    $activityWhere = $dateConditionActivity ? "WHERE " . $dateConditionActivity : "";
+    $activityStmt = $conn->query("SELECT a.action, a.created_at, u.name as user_name FROM activity_logs a LEFT JOIN users u ON a.user_id = u.id $activityWhere ORDER BY a.created_at DESC LIMIT 5");
     if($activityStmt) {
         $recentActivity = $activityStmt->fetchAll(PDO::FETCH_ASSOC);
     }
+    
+    // Chart Data (Last 6 Months Revenue)
+    $chartData = [];
+    $chartLabels = [];
+    for($i = 5; $i >= 0; $i--) {
+        $monthName = date('M', strtotime("-$i months"));
+        $chartLabels[] = $monthName;
+        $mStart = date('Y-m-01', strtotime("-$i months"));
+        $mEnd = date('Y-m-t', strtotime("-$i months"));
+        $mRevStmt = $conn->prepare("SELECT SUM(amount) as r FROM subscriptions WHERE start_date BETWEEN ? AND ?");
+        $mRevStmt->execute([$mStart, $mEnd]);
+        $mRev = $mRevStmt->fetch(PDO::FETCH_ASSOC)['r'] ?? 0;
+        $chartData[] = $mRev;
+    }
+
 } catch (PDOException $e) {}
 
 $pageTitle = 'Super Admin Dashboard - ShalaHub';
@@ -69,14 +114,16 @@ require_once __DIR__ . '/includes/topbar.php';
                         <p class="text-sm text-indigo-200/80 mt-2 max-w-xl">Real-time overview of network performance, health, subscription status, and billing events.</p>
                     </div>
                     <div class="flex items-center space-x-3">
-                        <div class="bg-white/10 border border-white/10 rounded-xl flex text-xs font-bold text-white overflow-hidden shadow-sm p-1 backdrop-blur-md">
-                            <button class="px-3 py-1.5 hover:bg-white/10 transition-colors rounded-lg">30D</button>
-                            <button class="px-3 py-1.5 hover:bg-white/10 transition-colors rounded-lg">90D</button>
-                            <button class="px-3 py-1.5 bg-white text-indigo-950 transition-colors rounded-lg shadow-sm">YTD</button>
-                        </div>
-                        <button class="bg-white/10 hover:bg-white/20 text-white border border-white/10 px-4 py-2 rounded-xl text-sm font-semibold flex items-center transition-all shadow-md backdrop-blur-md">
-                            <i class="fa-solid fa-download mr-2 text-indigo-200"></i> Export Data
-                        </button>
+                        <form method="GET" action="" id="periodForm" class="flex items-center space-x-3 m-0">
+                            <div class="bg-white/10 border border-white/10 rounded-xl flex text-xs font-bold text-white overflow-hidden shadow-sm p-1 backdrop-blur-md">
+                                <button type="submit" name="period" value="30D" class="px-3 py-1.5 <?php echo $period === '30D' ? 'bg-white text-indigo-950 shadow-sm' : 'hover:bg-white/10 text-white'; ?> transition-colors rounded-lg">30D</button>
+                                <button type="submit" name="period" value="90D" class="px-3 py-1.5 <?php echo $period === '90D' ? 'bg-white text-indigo-950 shadow-sm' : 'hover:bg-white/10 text-white'; ?> transition-colors rounded-lg">90D</button>
+                                <button type="submit" name="period" value="YTD" class="px-3 py-1.5 <?php echo $period === 'YTD' ? 'bg-white text-indigo-950 shadow-sm' : 'hover:bg-white/10 text-white'; ?> transition-colors rounded-lg">YTD</button>
+                            </div>
+                            <button type="button" onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white border border-white/10 px-4 py-2 rounded-xl text-sm font-semibold flex items-center transition-all shadow-md backdrop-blur-md">
+                                <i class="fa-solid fa-download mr-2 text-indigo-200"></i> Export Data
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -94,15 +141,14 @@ require_once __DIR__ . '/includes/topbar.php';
                             <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-blue-400 text-white flex items-center justify-center text-lg shadow-md shadow-blue-200/50">
                                 <i class="fa-solid fa-building"></i>
                             </div>
-                            <span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full flex items-center">
-                                <i class="fa-solid fa-arrow-trend-up mr-1 text-[10px]"></i> +12%
+                            <span class="<?php echo $schoolGrowth >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'; ?> text-xs font-bold px-2.5 py-1 rounded-full flex items-center">
+                                <i class="fa-solid <?php echo $schoolGrowth >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down'; ?> mr-1 text-[10px]"></i> <?php echo $schoolGrowth > 0 ? '+' : ''; ?><?php echo $schoolGrowth; ?>%
                             </span>
                         </div>
                         <div class="relative z-10 mt-auto">
                             <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Active Schools</p>
                             <div class="flex items-baseline space-x-2">
                                 <h3 class="text-3xl font-extrabold text-slate-800 tracking-tight"><?php echo number_format($totalSchools); ?></h3>
-                                <span class="text-xs font-medium text-slate-400">/ <?php echo number_format($totalSchools + 134); ?></span>
                             </div>
                         </div>
                     </a>
@@ -114,8 +160,8 @@ require_once __DIR__ . '/includes/topbar.php';
                             <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-emerald-400 text-white flex items-center justify-center text-lg shadow-md shadow-emerald-200/50">
                                 <i class="fa-solid fa-money-bill-wave"></i>
                             </div>
-                            <span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full flex items-center">
-                                <i class="fa-solid fa-arrow-trend-up mr-1 text-[10px]"></i> +8.4%
+                            <span class="<?php echo $revGrowth >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'; ?> text-xs font-bold px-2.5 py-1 rounded-full flex items-center">
+                                <i class="fa-solid <?php echo $revGrowth >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down'; ?> mr-1 text-[10px]"></i> <?php echo $revGrowth > 0 ? '+' : ''; ?><?php echo $revGrowth; ?>%
                             </span>
                         </div>
                         <div class="relative z-10 mt-auto">
@@ -161,11 +207,20 @@ require_once __DIR__ . '/includes/topbar.php';
                     </div>
                     
                 </div>
+            </div>
 
-
+            <!-- Chart Row -->
+            <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm mb-6 fade-up">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-base font-bold text-gray-800">Revenue Growth (Last 6 Months)</h3>
+                </div>
+                <div class="w-full h-[300px]">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
 
             <!-- Bottom Row Grid -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 fade-up">
                 
                 <!-- Map / Nodes Area -->
                 <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm relative min-h-[300px] flex flex-col">
@@ -232,5 +287,74 @@ require_once __DIR__ . '/includes/topbar.php';
             </div>
 
         </main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const ctx = document.getElementById('revenueChart');
+    if(ctx) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: <?php echo json_encode($chartLabels ?? []); ?>,
+                datasets: [{
+                    label: 'Revenue (₹)',
+                    data: <?php echo json_encode($chartData ?? []); ?>,
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#4f46e5',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1e293b',
+                        padding: 12,
+                        titleFont: { size: 13 },
+                        bodyFont: { size: 14, weight: 'bold' },
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return '₹' + context.parsed.y.toLocaleString();
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { color: '#64748b', font: { size: 12 } }
+                    },
+                    y: {
+                        grid: { color: '#f1f5f9', drawBorder: false },
+                        ticks: {
+                            color: '#64748b',
+                            font: { size: 12 },
+                            callback: function(value) {
+                                if(value >= 1000) return '₹' + (value/1000) + 'K';
+                                return '₹' + value;
+                            }
+                        },
+                        beginAtZero: true
+                    }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
+                },
+            }
+        });
+    }
+});
+</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -16,7 +16,7 @@ $conn = $database->getConnection();
 
 if ($conn && $id > 0) {
     // Only allow download if it belongs to student's class and section
-    $stmt = $conn->prepare("SELECT title, file_path, file_type FROM study_materials WHERE id = :id AND school_id = :sid AND class_id = :cid AND section_id = :secid");
+    $stmt = $conn->prepare("SELECT title, file_path, file_type FROM study_materials WHERE id = :id AND school_id = :sid AND class_id = :cid AND (section_id = :secid OR section_id IS NULL OR section_id = 0)");
     $stmt->execute([':id' => $id, ':sid' => $school_id, ':cid' => $class_id, ':secid' => $section_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 

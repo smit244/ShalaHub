@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="https://unpkg.com/grapesjs@0.21.2/dist/css/grapes.min.css">
+<script src="https://unpkg.com/grapesjs@0.21.2/dist/grapes.min.js"></script>
+<script src="https://unpkg.com/grapesjs-preset-webpage@1.0.2"></script>
+<script src="https://unpkg.com/grapesjs-blocks-basic@1.0.1"></script>
+</head>
+<body>
+<div id="gjs"></div>
+<script>
+    const editor = grapesjs.init({
+        container: '#gjs',
+        plugins: ['gjs-preset-webpage', 'gjs-blocks-basic']
+    });
+</script>
+</body>
+</html>

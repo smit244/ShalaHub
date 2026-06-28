@@ -9,9 +9,11 @@ require_once __DIR__ . '/../includes/topbar.php';
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-require_once __DIR__ . '/../../libs/PHPMailer/src/Exception.php';
-require_once __DIR__ . '/../../libs/PHPMailer/src/PHPMailer.php';
-require_once __DIR__ . '/../../libs/PHPMailer/src/SMTP.php';
+if (!class_exists('PHPMailer\PHPMailer\Exception')) {
+    require_once __DIR__ . '/../../libs/PHPMailer/src/Exception.php';
+    require_once __DIR__ . '/../../libs/PHPMailer/src/PHPMailer.php';
+    require_once __DIR__ . '/../../libs/PHPMailer/src/SMTP.php';
+}
 require_once __DIR__ . '/../../includes/EmailTemplate.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
@@ -21,8 +23,9 @@ $student_id = $_SESSION['student_profile_id'] ?? $_SESSION['student_id'] ?? 0;
 $school_id = $_SESSION['school_id'] ?? 0;
 $class_id = $_SESSION['class_id'] ?? 0;
 
-$success_msg = '';
-$error_msg = '';
+$success_msg = $_SESSION['success'] ?? '';
+$error_msg = $_SESSION['error'] ?? '';
+unset($_SESSION['success'], $_SESSION['error']);
 
 // Fetch student details for email
 $student_email = '';
@@ -36,111 +39,7 @@ if ($conn && $student_id) {
     }
 }
 
-// Handle Payment Simulation
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['pay_fee'])) {
-    $fee_structure_id = (int)$_POST['fee_structure_id'];
-    $amount_to_pay = (float)$_POST['amount'];
-    $fee_title = $_POST['fee_title'] ?? 'School Fee';
-    
-    if ($fee_structure_id > 0 && $amount_to_pay > 0 && $conn) {
-        try {
-            $receipt_no = 'REC-' . strtoupper(uniqid());
-            $stmt = $conn->prepare("INSERT INTO fee_payments (student_id, fee_structure_id, amount, payment_date, payment_mode, receipt_no) 
-                                    VALUES (:sid, :fid, :amount, CURDATE(), 'Online', :receipt)");
-            $stmt->execute([
-                ':sid' => $student_id,
-                ':fid' => $fee_structure_id,
-                ':amount' => $amount_to_pay,
-                ':receipt' => $receipt_no
-            ]);
-            $payment_id = $conn->lastInsertId();
-            
-            // Automatically record in Income Transactions
-            try {
-                $catStmt = $conn->prepare("SELECT id FROM income_categories WHERE school_id = :sid AND name = 'Student Fees' LIMIT 1");
-                $catStmt->execute([':sid' => $school_id]);
-                $catRow = $catStmt->fetch(PDO::FETCH_ASSOC);
-                
-                if ($catRow) {
-                    $category_id = $catRow['id'];
-                } else {
-                    $insCatStmt = $conn->prepare("INSERT INTO income_categories (school_id, name) VALUES (:sid, 'Student Fees')");
-                    $insCatStmt->execute([':sid' => $school_id]);
-                    $category_id = $conn->lastInsertId();
-                }
-
-                $studentDescName = $student_name ? $student_name : "Student ID " . $student_id;
-                
-                $incStmt = $conn->prepare("INSERT INTO income_transactions 
-                    (school_id, category_id, amount, date, title, description, reference_no, created_by) 
-                    VALUES (:sid, :cat_id, :amt, CURDATE(), :title, :desc, :ref_no, :created_by)");
-                
-                $incStmt->execute([
-                    ':sid' => $school_id,
-                    ':cat_id' => $category_id,
-                    ':amt' => $amount_to_pay,
-                    ':title' => 'Fee Payment: ' . $fee_title,
-                    ':desc' => 'Fee payment received from ' . $studentDescName,
-                    ':ref_no' => $receipt_no,
-                    ':created_by' => $student_id
-                ]);
-            } catch (PDOException $e) {
-                // Silently continue if income logging fails, as main payment was successful
-            }
-            
-            $success_msg = "Payment of ₹" . number_format($amount_to_pay, 2) . " successful! Receipt No: " . $receipt_no;
-            
-            // Send Email Confirmation
-            if (!empty($student_email)) {
-                try {
-                    // Load SMTP config if not defined
-                    if (!defined('SMTP_HOST')) {
-                        require_once __DIR__ . '/../../Super admin/config/smtp.php';
-                    }
-
-                    $mail = new PHPMailer(true);
-                    $mail->isSMTP();
-                    $mail->Host       = SMTP_HOST;
-                    $mail->SMTPAuth   = SMTP_AUTH;
-                    $mail->Username   = SMTP_USERNAME;
-                    $mail->Password   = SMTP_PASSWORD;
-                    $mail->SMTPSecure = SMTP_SECURE;
-                    $mail->Port       = SMTP_PORT;
-                    $mail->CharSet    = 'UTF-8';
-
-                    // Anti-Spam Headers
-                    $mail->addCustomHeader('X-Mailer', 'PHP/' . phpversion());
-                    $mail->addCustomHeader('X-Auto-Response-Suppress', 'All');
-                    $mail->addCustomHeader('Auto-Submitted', 'auto-generated');
-
-                    $mail->setFrom(SMTP_FROM_EMAIL, 'ShalaHub Payments');
-                    $mail->addAddress($student_email, $student_name);
-                    $mail->isHTML(true);
-                    $mail->Subject = 'Payment Receipt - ' . $receipt_no;
-                    
-                    $contentHtml = "<p>Thank you for your payment. Your transaction was successful.</p>";
-                    $contentHtml .= "<div class=\"alert-box\" style=\"background:#f0fdf4; border-left:4px solid #22c55e; padding:15px; margin:20px 0;\">";
-                    $contentHtml .= "<h3 style=\"margin-top:0; color:#166534;\">Receipt Details</h3>";
-                    $contentHtml .= "<p style=\"margin:5px 0;\"><strong>Receipt No:</strong> {$receipt_no}</p>";
-                    $contentHtml .= "<p style=\"margin:5px 0;\"><strong>Fee Title:</strong> {$fee_title}</p>";
-                    $contentHtml .= "<p style=\"margin:5px 0;\"><strong>Amount Paid:</strong> ₹" . number_format($amount_to_pay, 2) . "</p>";
-                    $contentHtml .= "<p style=\"margin:5px 0;\"><strong>Date:</strong> " . date('d F Y') . "</p>";
-                    $contentHtml .= "<p style=\"margin:5px 0;\"><strong>Payment Mode:</strong> Online</p>";
-                    $contentHtml .= "</div>";
-                    $contentHtml .= "<p>You can also download this receipt from your Student Portal.</p>";
-                    
-                    $mail->Body = EmailTemplate::getTemplate($student_name, $contentHtml);
-                    $mail->send();
-                } catch (Exception $e) {
-                    // Silently fail email sending if config is wrong
-                }
-            }
-            
-        } catch (PDOException $e) {
-            $error_msg = "Payment failed due to an internal error.";
-        }
-    }
-}
+// Removed payment simulation logic - it's now handled by process_fee_payment.php
 
 $pending_fees = [];
 $paid_fees = [];
@@ -268,19 +167,35 @@ if ($conn && $student_id && $class_id) {
                                     </div>
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-600 border border-rose-100">Pending</span>
                                 </div>
-                                <div class="flex justify-between items-end mt-4 pt-4 border-t border-gray-50">
-                                    <div>
+                                <div class="flex flex-wrap justify-between items-end gap-4 mt-4 pt-4 border-t border-gray-50">
+                                    <div class="shrink-0">
                                         <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Due Amount</p>
                                         <p class="text-xl font-bold text-gray-900">₹<?php echo number_format($fee['due'], 2); ?></p>
                                     </div>
-                                    <form method="POST" action="" onsubmit="return confirm('Proceed to simulate payment of ₹<?php echo $fee['due']; ?>?');">
+                                    <form method="POST" action="process_fee_payment.php" onsubmit="return confirm('Proceed to pay the selected amount via Razorpay?');" class="w-full sm:w-auto">
                                         <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                         <input type="hidden" name="fee_structure_id" value="<?php echo $fee['id']; ?>">
-                                        <input type="hidden" name="amount" value="<?php echo $fee['due']; ?>">
                                         <input type="hidden" name="fee_title" value="<?php echo htmlspecialchars($fee['title']); ?>">
-                                        <button type="submit" name="pay_fee" class="bg-indigo-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-indigo-700 shadow-sm transition-colors flex items-center">
-                                            <i class="fa-regular fa-credit-card mr-2"></i> Pay Now
-                                        </button>
+                                        
+                                        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
+                                            <select name="amount" class="w-full sm:max-w-[220px] text-sm px-3 py-2 border border-gray-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 bg-white font-medium text-gray-700 shadow-sm cursor-pointer outline-none">
+                                                <option value="<?php echo $fee['due']; ?>">Full (₹<?php echo number_format($fee['due'], 2); ?>)</option>
+                                                <?php 
+                                                $half_amount = round($fee['due'] / 2, 2);
+                                                $quarter_amount = round($fee['due'] / 4, 2);
+                                                if ($half_amount >= 1): 
+                                                ?>
+                                                <option value="<?php echo $half_amount; ?>">2 Parts (₹<?php echo number_format($half_amount, 2); ?>)</option>
+                                                <?php endif; ?>
+                                                <?php if ($quarter_amount >= 1): ?>
+                                                <option value="<?php echo $quarter_amount; ?>">4 Parts (₹<?php echo number_format($quarter_amount, 2); ?>)</option>
+                                                <?php endif; ?>
+                                            </select>
+                                            
+                                            <button type="submit" name="pay_fee" class="w-full sm:w-auto bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 shadow-sm transition-colors flex items-center justify-center shrink-0 whitespace-nowrap">
+                                                <i class="fa-regular fa-credit-card mr-2"></i> Pay Now
+                                            </button>
+                                        </div>
                                     </form>
                                 </div>
                             </div>

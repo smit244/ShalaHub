@@ -20,7 +20,7 @@ try {
 // Fetch active plans for dropdown
 $activePlans = [];
 try {
-    $stmt = $conn->query("SELECT plan_name, monthly_price, yearly_price FROM plans WHERE status = 'active' ORDER BY monthly_price ASC");
+    $stmt = $conn->query("SELECT plan_name, billing_type, monthly_price, yearly_price, per_student_price FROM plans WHERE status = 'active' ORDER BY monthly_price ASC");
     if($stmt) $activePlans = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch(PDOException $e) {}
 
@@ -70,21 +70,30 @@ require_once __DIR__ . '/../includes/topbar.php';
                         <!-- Plan Name -->
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Plan Name <span class="text-red-500">*</span></label>
-                            <select name="plan_name" required class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none bg-white">
+                            <select name="plan_name" required class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none bg-white" onchange="handlePlanChange()">
                                 <option value="">-- Choose a Plan --</option>
                                 <?php foreach($activePlans as $plan): ?>
-                                    <option value="<?php echo htmlspecialchars($plan['plan_name']); ?>">
+                                    <option value="<?php echo htmlspecialchars($plan['plan_name']); ?>"
+                                            data-billing-type="<?php echo $plan['billing_type']; ?>"
+                                            data-yearly-price="<?php echo $plan['yearly_price']; ?>"
+                                            data-per-student-price="<?php echo $plan['per_student_price']; ?>">
                                         <?php echo htmlspecialchars($plan['plan_name']); ?> 
-                                        (₹<?php echo $plan['monthly_price']; ?>/mo)
+                                        (<?php echo $plan['billing_type'] == 'student' ? 'Student Wise' : 'Package Wise'; ?>)
                                     </option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
 
+                        <!-- Student Capacity (Only for Student Wise) -->
+                        <div id="capacity_container" style="display: none;">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Student Capacity <span class="text-red-500">*</span></label>
+                            <input type="number" id="student_capacity" name="student_capacity" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" placeholder="e.g. 100" oninput="calculateAmount()">
+                        </div>
+
                         <!-- Amount -->
                         <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-2">Amount (₹) <span class="text-red-500">*</span></label>
-                            <input type="number" step="0.01" name="amount" required class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" placeholder="e.g. 5000">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Amount (₹) / Year <span class="text-red-500">*</span></label>
+                            <input type="number" step="0.01" name="amount" id="amount" required class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" placeholder="e.g. 5000">
                         </div>
 
                         <!-- Start Date -->
@@ -111,4 +120,40 @@ require_once __DIR__ . '/../includes/topbar.php';
             </div>
 
         </main>
+<script>
+function handlePlanChange() {
+    const select = document.querySelector('select[name="plan_name"]');
+    if(select.selectedIndex === -1) return;
+    const selectedOption = select.options[select.selectedIndex];
+    
+    if(!selectedOption.value) return;
+
+    const billingType = selectedOption.getAttribute('data-billing-type');
+    const amountInput = document.getElementById('amount');
+    
+    if(billingType === 'student') {
+        document.getElementById('capacity_container').style.display = 'block';
+        document.getElementById('student_capacity').required = true;
+        calculateAmount();
+    } else {
+        document.getElementById('capacity_container').style.display = 'none';
+        document.getElementById('student_capacity').required = false;
+        amountInput.value = selectedOption.getAttribute('data-yearly-price') || 0;
+    }
+}
+
+function calculateAmount() {
+    const select = document.querySelector('select[name="plan_name"]');
+    const selectedOption = select.options[select.selectedIndex];
+    if(!selectedOption || !selectedOption.value) return;
+    
+    const billingType = selectedOption.getAttribute('data-billing-type');
+    if(billingType === 'student') {
+        const capacity = document.getElementById('student_capacity').value || 0;
+        const pricePerStudent = selectedOption.getAttribute('data-per-student-price') || 0;
+        const total = parseFloat(capacity) * parseFloat(pricePerStudent);
+        document.getElementById('amount').value = total.toFixed(2);
+    }
+}
+</script>
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

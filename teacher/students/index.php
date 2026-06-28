@@ -18,15 +18,15 @@ $students = [];
 if ($conn && $teacher_id) {
     try {
         $stmt = $conn->prepare("
-            SELECT s.id, s.roll_no, CONCAT(s.first_name, ' ', s.last_name) as name, s.gender, s.dob, s.email, s.mobile as phone,
+            SELECT DISTINCT s.id, s.roll_no, CONCAT(s.first_name, ' ', s.last_name) as name, s.gender, s.dob, s.email, s.mobile as phone,
                    s.photo as avatar, s.parent_name, s.parent_mobile as parent_phone, '' as parent_email, s.address,
                    c.class_name
             FROM students s
             JOIN classes c ON s.class_id = c.id
+            LEFT JOIN teacher_subjects ts ON s.class_id = ts.class_id AND ts.teacher_id = :tid
+            LEFT JOIN class_teachers ct ON s.class_id = ct.class_id AND (ct.section_id = s.section_id OR ct.section_id = '' OR ct.section_id IS NULL) AND ct.teacher_id = :tid
             WHERE s.school_id = :sid AND s.status = 'active'
-              AND s.class_id IN (
-                  SELECT class_id FROM teacher_subjects WHERE teacher_id = :tid
-              )
+              AND (ts.teacher_id IS NOT NULL OR ct.teacher_id IS NOT NULL)
             ORDER BY c.class_name ASC, CAST(s.roll_no AS UNSIGNED) ASC
         ");
         $stmt->bindParam(':sid', $school_id);

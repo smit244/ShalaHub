@@ -14,6 +14,15 @@ $breadcrumbs = [
     ['name' => 'Create', 'url' => '']
 ];
 
+require_once __DIR__ . '/../config/database.php';
+$database = new Database();
+$conn = $database->getConnection();
+$schools = [];
+try {
+    $stmt = $conn->query("SELECT id, school_name FROM schools WHERE status = 'active' ORDER BY school_name ASC");
+    if($stmt) $schools = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch(PDOException $e) {}
+
 require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
@@ -37,6 +46,18 @@ require_once __DIR__ . '/../includes/topbar.php';
                 <form action="save.php" method="POST" class="p-6">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                        <!-- Select School (Optional) -->
+                        <div class="col-span-1 md:col-span-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Assign to School (Optional)</label>
+                            <select name="school_id" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
+                                <option value="">-- All Schools (Global Plan) --</option>
+                                <?php foreach($schools as $sch): ?>
+                                    <option value="<?php echo $sch['id']; ?>"><?php echo htmlspecialchars($sch['school_name']); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <p class="text-xs text-gray-500 mt-1">If you select a school, this plan will only be visible to them.</p>
+                        </div>
                         
                         <!-- Plan Name -->
                         <div class="col-span-1 md:col-span-2">
@@ -44,16 +65,43 @@ require_once __DIR__ . '/../includes/topbar.php';
                             <input type="text" name="plan_name" required class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="e.g. Pro Plan">
                         </div>
 
-                        <!-- Monthly Price -->
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-2">Monthly Price (₹) <span class="text-red-500">*</span></label>
-                            <input type="number" step="0.01" name="monthly_price" required class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="0.00">
+                        <!-- Billing Type -->
+                        <div class="col-span-1 md:col-span-2 mb-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Billing Type <span class="text-red-500">*</span></label>
+                            <div class="flex items-center space-x-6">
+                                <label class="flex items-center">
+                                    <input type="radio" name="billing_type" value="package" checked class="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-500" onchange="toggleBillingFields()">
+                                    <span class="ml-2 text-sm text-gray-700">Package Wise (Flat Fee)</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="billing_type" value="student" class="w-4 h-4 text-indigo-600 border-gray-300 focus:ring-indigo-500" onchange="toggleBillingFields()">
+                                    <span class="ml-2 text-sm text-gray-700">Student Wise (Per Student / Year)</span>
+                                </label>
+                            </div>
                         </div>
 
-                        <!-- Yearly Price -->
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-2">Yearly Price (₹) <span class="text-red-500">*</span></label>
-                            <input type="number" step="0.01" name="yearly_price" required class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="0.00">
+                        <!-- Monthly Price (Package Wise) -->
+                        <div class="pkg-field">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Monthly Price (₹)</label>
+                            <input type="number" step="0.01" name="monthly_price" id="monthly_price" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="0.00">
+                        </div>
+
+                        <!-- Yearly Price (Package Wise) -->
+                        <div class="pkg-field">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Yearly Price (₹)</label>
+                            <input type="number" step="0.01" name="yearly_price" id="yearly_price" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="0.00">
+                        </div>
+
+                        <!-- Per Student Price (Student Wise) -->
+                        <div class="stu-field" style="display: none;">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Per Student Price / Year (₹) <span class="text-red-500">*</span></label>
+                            <input type="number" step="0.01" name="per_student_price" id="per_student_price" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="100.00">
+                        </div>
+
+                        <!-- Per Teacher Price (Student Wise) -->
+                        <div class="stu-field" style="display: none;">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Per Teacher Price / Year (₹)</label>
+                            <input type="number" step="0.01" name="per_teacher_price" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="0.00">
                         </div>
 
                         <!-- Max Students -->
@@ -69,13 +117,13 @@ require_once __DIR__ . '/../includes/topbar.php';
                         </div>
 
                         <!-- Extra Student Price -->
-                        <div>
+                        <div class="pkg-field">
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Extra Student Price /mo (₹)</label>
                             <input type="number" step="0.01" name="extra_student_price" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="100.00">
                         </div>
 
                         <!-- Extra Teacher Price -->
-                        <div>
+                        <div class="pkg-field">
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Extra Teacher Price /mo (₹)</label>
                             <input type="number" step="0.01" name="extra_teacher_price" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="200.00">
                         </div>
@@ -102,4 +150,17 @@ Premium Support"></textarea>
             </div>
 
         </main>
+<script>
+function toggleBillingFields() {
+    const isStudentWise = document.querySelector('input[name="billing_type"]:checked').value === 'student';
+    
+    document.querySelectorAll('.pkg-field').forEach(el => el.style.display = isStudentWise ? 'none' : 'block');
+    document.querySelectorAll('.stu-field').forEach(el => el.style.display = isStudentWise ? 'block' : 'none');
+    
+    document.getElementById('monthly_price').required = !isStudentWise;
+    document.getElementById('yearly_price').required = !isStudentWise;
+    document.getElementById('per_student_price').required = isStudentWise;
+}
+document.addEventListener('DOMContentLoaded', toggleBillingFields);
+</script>
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

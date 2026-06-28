@@ -101,7 +101,7 @@ if ($conn && $class_id) {
                                 <i class="fa-regular fa-clock mr-1"></i> <?php echo date('M d, Y', strtotime($mat['uploaded_at'])); ?>
                             </span>
                             <?php if(!empty($mat['file_path'])): ?>
-                                <a href="<?php echo htmlspecialchars($mat['file_path']); ?>" download class="flex items-center gap-1.5 text-xs font-bold text-gray-600 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-100 transition-colors group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600">
+                                <a href="/shalahub/uploads/study_materials/<?php echo htmlspecialchars($mat['file_path']); ?>" download="<?php echo htmlspecialchars($mat['title'] . '.' . pathinfo($mat['file_path'], PATHINFO_EXTENSION)); ?>" class="flex items-center gap-1.5 text-xs font-bold text-gray-600 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-100 transition-colors group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600">
                                     <i class="fa-solid fa-download"></i> Download
                                 </a>
                             <?php endif; ?>

@@ -1,25 +1,6 @@
-</div>
-<!-- ═══ End Main Content Wrapper ═══ -->
-
+</div> <!-- End Main Content Wrapper from topbar -->
+<?php require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/bottom_nav.php'; ?>
 <script>
-    // Fade up animation handler
-    document.addEventListener("DOMContentLoaded", function() {
-        const fadeElements = document.querySelectorAll('.fade-up');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.animationPlayState = 'running';
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.1 });
-
-        fadeElements.forEach(el => {
-            el.style.animationPlayState = 'paused';
-            observer.observe(el);
-        });
-    });
-
     function toggleSidebar() {
         const sidebar = document.getElementById('mobile-sidebar');
         const overlay = document.getElementById('sidebar-overlay');

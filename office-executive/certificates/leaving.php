@@ -56,12 +56,6 @@ try {
 }
 
 // Replace Shortcodes
-// Generate QR Code and Photo HTML
-$verifyString = "certificate-" . $student_id;
-$verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
-$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=certificate&cert_id=" . $student_id . "&hash=" . $verifyHash;
-$qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($verifyUrl);
-$qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . '" alt="Verify QR Code" style="width: 100px; height: 100px; mix-blend-mode: multiply;">';
 
 $photoPath = !empty($student['doc_passport']) ? "/shalahub/" . htmlspecialchars($student['doc_passport']) : "/shalahub/assets/images/default-avatar.png";
 $photoHtml = '<img src="' . $photoPath . '" alt="Student Photo" style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;">';
@@ -78,13 +72,62 @@ $replacements = [
 ];
 
 $html = str_replace(array_keys($replacements), array_values($replacements), $html);
+// Fetch Custom Template from DB
+$html = '';
+$css = '';
+try {
+    $stmt = $conn->prepare("SELECT html_content, css_content FROM school_template_settings WHERE school_id = ? AND template_id = 'leaving_cert'");
+    $stmt->execute([$school_id]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row && !empty($row['html_content'])) {
+        $html = $row['html_content'];
+        $css = $row['css_content'];
+    } else {
+        die("<div style='padding:40px;text-align:center;font-family:sans-serif;'><h2>Template Not Found</h2><p>Please go to the Template Builder and save a design for the Leaving Certificate first.</p></div>");
+    }
+} catch (PDOException $e) {
+    die("Error fetching template: " . $e->getMessage());
+}
+
+// Generate QR Code and Photo HTML
+$verifyString = "certificate-" . $student_id;
+$verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=certificate&cert_id=" . $student_id . "&hash=" . $verifyHash;
+$qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($verifyUrl);
+$qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . '" alt="Verify QR Code" style="width: 100px; height: 100px; mix-blend-mode: multiply;">';
+
+$photoPath = !empty($student['doc_passport']) ? "/shalahub/" . htmlspecialchars($student['doc_passport']) : "/shalahub/assets/images/default-avatar.png";
+$photoHtml = '<img src="' . $photoPath . '" alt="Student Photo" style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;">';
+
+// Replace Shortcodes
+$replacements = [
+    '[school_name]' => htmlspecialchars($school['school_name'] ?? ''),
+    '[school_address]' => htmlspecialchars($school['address'] ?? ''),
+    '[school_phone]' => htmlspecialchars($school['phone'] ?? ''),
+    '[school_email]' => htmlspecialchars($school['email'] ?? ''),
+    '[student_name]' => htmlspecialchars(($student['first_name'] ?? '') . ' ' . ($student['last_name'] ?? '')),
+    '[father_name]' => htmlspecialchars($student['parent_name'] ?? ''),
+    '[admission_no]' => htmlspecialchars($student['admission_no'] ?? ''),
+    '[dob]' => date('d M, Y', strtotime($student['dob'] ?: date('Y-m-d'))),
+    '[class]' => htmlspecialchars($student['class_name'] ?? ''),
+    '[roll_no]' => htmlspecialchars($student['roll_no'] ?? ''),
+    '[conduct]' => 'Good',
+    '[attendance_percentage]' => '95%',
+    '[achievement]' => 'Outstanding Performance',
+    '[event_name]' => 'Annual Sports Meet',
+    '[date]' => date('d M, Y'),
+    '[qr_code]' => $qrCodeHtml,
+    '[student_photo]' => $photoHtml
+];
+
+$html = str_replace(array_keys($replacements), array_values($replacements), $html);
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>School Leaving Certificate - <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?></title>
+    <title>Leaving Certificate - <?php echo htmlspecialchars(($student['first_name'] ?? '') . ' ' . ($student['last_name'] ?? '')); ?></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @media print {

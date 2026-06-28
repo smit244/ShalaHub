@@ -12,6 +12,7 @@ $school_id = $_SESSION['school_id'] ?? 0;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $exam_name = $_POST['exam_name'] ?? '';
+    $exam_group_id = !empty($_POST['exam_group_id']) ? $_POST['exam_group_id'] : null;
     $start_date = $_POST['start_date'] ?? '';
     $end_date = $_POST['end_date'] ?? '';
 
@@ -20,10 +21,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($conn) {
         try {
-            $query = "INSERT INTO exams (school_id, exam_name, start_date, end_date) VALUES (:sid, :ename, :sdate, :edate)";
+            $query = "INSERT INTO exams (school_id, exam_group_id, exam_name, start_date, end_date) VALUES (:sid, :egid, :ename, :sdate, :edate)";
             $stmt = $conn->prepare($query);
             $stmt->execute([
                 ':sid' => $school_id,
+                ':egid' => $exam_group_id,
                 ':ename' => $exam_name,
                 ':sdate' => $start_date,
                 ':edate' => $end_date
@@ -38,6 +40,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $error = "Database connection failed.";
     }
+}
+
+// Fetch Exam Groups
+$database = new Database();
+$conn = $database->getConnection();
+$exam_groups = [];
+if ($conn) {
+    try {
+        $stmt = $conn->prepare("SELECT id, group_name FROM exam_groups WHERE school_id = :sid ORDER BY group_name ASC");
+        $stmt->execute([':sid' => $school_id]);
+        $exam_groups = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {}
 }
 ?>
 
@@ -68,9 +82,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             <form method="POST" action="" class="p-6">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
-                <div class="mb-5">
-                    <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Exam Name <span class="text-rose-500">*</span></label>
-                    <input type="text" name="exam_name" required class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-indigo-500 focus:border-indigo-500 transition-all form-input" placeholder="e.g. Mid Term Examination 2026-27">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Exam Name <span class="text-rose-500">*</span></label>
+                        <input type="text" name="exam_name" required class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-indigo-500 focus:border-indigo-500 transition-all form-input" placeholder="e.g. Mid Term Examination 2026-27">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Exam Group</label>
+                        <select name="exam_group_id" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-indigo-500 focus:border-indigo-500 transition-all form-input">
+                            <option value="">-- Select Group (Optional) --</option>
+                            <?php foreach($exam_groups as $group): ?>
+                                <option value="<?php echo $group['id']; ?>"><?php echo htmlspecialchars($group['group_name']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">

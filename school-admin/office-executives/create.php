@@ -107,6 +107,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     $mail->Body = EmailTemplate::getTemplate($name, $contentHtml);
                     $mail->send();
+if (function_exists('createNotificationFromEmail')) {
+    $recipients = array_keys($mail->getAllRecipientAddresses());
+    foreach ($recipients as $rec_email) {
+        createNotificationFromEmail($rec_email, $mail->Subject, $mail->Body);
+    }
+}
                     
                     $_SESSION['success'] = "Office Executive added successfully. Login details sent to their email.";
                 } catch (Exception $e) {

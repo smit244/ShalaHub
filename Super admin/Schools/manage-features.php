@@ -36,7 +36,13 @@ $all_features = [
     'digital_locker' => 'Locker',
     'homework' => 'Homework',
     'study_materials' => 'Study',
-    'attendance' => 'Attendance'
+    'attendance' => 'Attendance',
+    'timetable' => 'Timetable',
+    'communication' => 'Communication',
+    'reports' => 'Reports',
+    'teachers' => 'Teachers',
+    'office_executives' => 'Executives',
+    'academics' => 'Academics'
 ];
 
 require_once __DIR__ . '/../includes/header.php';

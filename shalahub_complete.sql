@@ -878,4 +878,40 @@ CREATE TABLE `chat_messages` (
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- ------------------------------------------------------
+-- Table structure for table `email_templates`
+-- ------------------------------------------------------
+DROP TABLE IF EXISTS `email_templates`;
+CREATE TABLE `email_templates` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `school_id` INT NULL,
+  `category` VARCHAR(100) NOT NULL,
+  `name` VARCHAR(255) NOT NULL,
+  `subject` VARCHAR(255) NOT NULL,
+  `body` LONGTEXT NOT NULL,
+  `custom_css` LONGTEXT DEFAULT NULL,
+  `preview_text` VARCHAR(255) DEFAULT NULL,
+  `sender_name` VARCHAR(100) DEFAULT NULL,
+  `reply_to` VARCHAR(100) DEFAULT NULL,
+  `status` ENUM('active','inactive') DEFAULT 'active',
+  `is_default` TINYINT(1) DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- ------------------------------------------------------
+-- Table structure for table `email_logs_new` (Updated Schema)
+-- ------------------------------------------------------
+DROP TABLE IF EXISTS `email_logs_new`;
+CREATE TABLE `email_logs_new` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `school_id` INT NULL,
+  `template_id` INT NULL,
+  `recipient` VARCHAR(255) NOT NULL,
+  `subject` VARCHAR(255) NOT NULL,
+  `status` ENUM('sent','failed') NOT NULL,
+  `error_message` TEXT DEFAULT NULL,
+  `sent_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;

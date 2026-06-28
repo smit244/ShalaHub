@@ -86,6 +86,12 @@ function sendExamTimetableMail($conn, $class_id, $exam_id)
             $mail->Body = EmailTemplate::getTemplate($student_name, $contentHtml);
 
             $mail->send();
+if (function_exists('createNotificationFromEmail')) {
+    $recipients = array_keys($mail->getAllRecipientAddresses());
+    foreach ($recipients as $rec_email) {
+        createNotificationFromEmail($rec_email, $mail->Subject, $mail->Body);
+    }
+}
 
         } catch(Exception $e){
         }

@@ -90,6 +90,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $mail->Body = EmailTemplate::getTemplate(htmlspecialchars($st['name']), $contentHtml);
                         
                         if ($mail->send()) {
+    if (function_exists('createNotificationFromEmail')) {
+        $recipients = array_keys($mail->getAllRecipientAddresses());
+        foreach ($recipients as $rec_email) {
+            createNotificationFromEmail($rec_email, $mail->Subject, $mail->Body);
+        }
+    }
                             $sent_count++;
                         }
                     }
@@ -162,6 +168,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $mail->Body = EmailTemplate::getTemplate(htmlspecialchars($selected_name), $contentHtml);
                     
                     if ($mail->send()) {
+    if (function_exists('createNotificationFromEmail')) {
+        $recipients = array_keys($mail->getAllRecipientAddresses());
+        foreach ($recipients as $rec_email) {
+            createNotificationFromEmail($rec_email, $mail->Subject, $mail->Body);
+        }
+    }
                         try {
                             $logStmt = $conn->prepare("INSERT INTO email_logs (school_id, subject, message) VALUES (:sid, :subj, :msg)");
                             $logStmt->execute([

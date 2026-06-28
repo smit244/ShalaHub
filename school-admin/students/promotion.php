@@ -7,6 +7,7 @@ require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/sidebar.php';
 require_once __DIR__ . '/../includes/topbar.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once __DIR__ . '/../../includes/helpers/fetch_classes_sections.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
 
@@ -89,23 +90,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['promote'])) {
                     <label class="block text-sm font-medium text-gray-700 mb-1">Promote From Class</label>
                     <select name="from_class" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
                         <option value="">Select Class</option>
-                        <option value="1" <?php echo $from_class == '1' ? 'selected' : ''; ?>>Class 1</option>
-                        <option value="2" <?php echo $from_class == '2' ? 'selected' : ''; ?>>Class 2</option>
-                        <option value="3" <?php echo $from_class == '3' ? 'selected' : ''; ?>>Class 3</option>
-                        <option value="4" <?php echo $from_class == '4' ? 'selected' : ''; ?>>Class 4</option>
-                        <option value="5" <?php echo $from_class == '5' ? 'selected' : ''; ?>>Class 5</option>
+                        <?php foreach($filterClasses as $fc): ?>
+                            <option value="<?php echo $fc['id']; ?>" <?php echo $from_class == $fc['id'] ? 'selected' : ''; ?>><?php echo htmlspecialchars($fc['class_name'] . ($fc['stream'] ? ' - '.$fc['stream'] : '')); ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="w-full md:w-1/3">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Promote To Class</label>
                     <select name="to_class" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
                         <option value="">Select Class</option>
-                        <option value="1" <?php echo $to_class == '1' ? 'selected' : ''; ?>>Class 1</option>
-                        <option value="2" <?php echo $to_class == '2' ? 'selected' : ''; ?>>Class 2</option>
-                        <option value="3" <?php echo $to_class == '3' ? 'selected' : ''; ?>>Class 3</option>
-                        <option value="4" <?php echo $to_class == '4' ? 'selected' : ''; ?>>Class 4</option>
-                        <option value="5" <?php echo $to_class == '5' ? 'selected' : ''; ?>>Class 5</option>
-                        <option value="6" <?php echo $to_class == '6' ? 'selected' : ''; ?>>Class 6</option>
+                        <?php foreach($filterClasses as $fc): ?>
+                            <option value="<?php echo $fc['id']; ?>" <?php echo $to_class == $fc['id'] ? 'selected' : ''; ?>><?php echo htmlspecialchars($fc['class_name'] . ($fc['stream'] ? ' - '.$fc['stream'] : '')); ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="w-full md:w-1/3">

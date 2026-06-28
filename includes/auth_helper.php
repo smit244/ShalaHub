@@ -16,8 +16,8 @@ function set_remember_token($user_id) {
     $stmt->bindParam(':id', $user_id);
     
     if ($stmt->execute()) {
-        // Set cookie for 30 days
-        setcookie('shalahub_remember', $token, time() + (86400 * 30), "/");
+        // Set cookie for 10 years (Always keep login)
+        setcookie('shalahub_remember', $token, time() + 315360000, "/");
     }
 }
 

@@ -1,16 +1,6 @@
 <?php
-session_start();
-$http_host = $_SERVER['HTTP_HOST'];
-$host_no_port = explode(':', $http_host)[0];
-
-// Define what is considered the "Main Domain"
-$is_main_domain = ($host_no_port === 'localhost' || $host_no_port === 'shalahub.com' || $host_no_port === 'www.shalahub.com' || filter_var($host_no_port, FILTER_VALIDATE_IP));
-
-// If accessed via a specific school's subdomain or custom domain, redirect to Student Portal
-if (!$is_main_domain) {
-    header("Location: /shalahub/student/login.php");
-    exit;
-}
+header("Location: /shalahub/student/login.php");
+exit;
 ?>
 <!DOCTYPE html>
 <html lang="en">

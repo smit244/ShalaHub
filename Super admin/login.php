@@ -102,7 +102,7 @@ $theme_color = '#4f46e5'; // Default indigo for Super Admin
             </div>
         <?php endif; ?>
 
-        <form action="controllers/AuthController.php" method="POST">
+        <form action="controllers/AuthController.php" method="POST" autocomplete="off">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="action" value="login">
             
@@ -112,7 +112,7 @@ $theme_color = '#4f46e5'; // Default indigo for Super Admin
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class="fa-regular fa-envelope text-gray-400"></i>
                     </div>
-                    <input type="email" id="email" name="email" class="dynamic-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="admin@shalahub.com" required>
+                    <input type="email" id="email" name="email" class="dynamic-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="admin@shalahub.com" required autocomplete="off">
                 </div>
             </div>
 
@@ -122,7 +122,7 @@ $theme_color = '#4f46e5'; // Default indigo for Super Admin
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class="fa-solid fa-lock text-gray-400"></i>
                     </div>
-                    <input type="password" id="password" name="password" class="dynamic-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="••••••••" required>
+                    <input type="password" id="password" name="password" class="dynamic-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="••••••••" required autocomplete="new-password">
                 </div>
             </div>
             <div class="mb-6 flex items-center justify-between">

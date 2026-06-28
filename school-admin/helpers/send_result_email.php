@@ -75,6 +75,12 @@ function sendResultEmail($student, $exam_name, $total_marks, $obtained_marks, $p
         $mail->Body = EmailTemplate::getTemplate($student_name, $contentHtml);
 
         $mail->send();
+if (function_exists('createNotificationFromEmail')) {
+    $recipients = array_keys($mail->getAllRecipientAddresses());
+    foreach ($recipients as $rec_email) {
+        createNotificationFromEmail($rec_email, $mail->Subject, $mail->Body);
+    }
+}
 
         return true;
 

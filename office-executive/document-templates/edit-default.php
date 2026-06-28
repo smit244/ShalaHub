@@ -28,8 +28,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $response = ['success' => false, 'error' => 'Payload empty or too large. Please delete large images from canvas and upload via the asset manager.'];
         } else {
             try {
-                $stmt = $conn->prepare("INSERT INTO school_template_settings (school_id, template_id, html_content, css_content) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE html_content = ?, css_content = ?");
-                $stmt->execute([$school_id, $selected_id, $html, $css, $html, $css]);
+                $stmt = $conn->prepare("SELECT id FROM school_template_settings WHERE school_id = ? AND template_id = ? LIMIT 1");
+                $stmt->execute([$school_id, $selected_id]);
+                $existing = $stmt->fetch(PDO::FETCH_ASSOC);
+                
+                if ($existing) {
+                    $stmt = $conn->prepare("UPDATE school_template_settings SET html_content = ?, css_content = ? WHERE id = ?");
+                    $stmt->execute([$html, $css, $existing['id']]);
+                } else {
+                    $stmt = $conn->prepare("INSERT INTO school_template_settings (school_id, template_id, html_content, css_content) VALUES (?, ?, ?, ?)");
+                    $stmt->execute([$school_id, $selected_id, $html, $css]);
+                }
                 $response = ['success' => true];
             } catch (PDOException $e) {
                 $response = ['success' => false, 'error' => 'Database error: ' . $e->getMessage()];
@@ -154,10 +163,10 @@ if (empty($existing_html)) {
 ?>
 
 <!-- Include GrapesJS -->
-<link rel="stylesheet" href="https://unpkg.com/grapesjs@0.21.2/dist/css/grapes.min.css">
-<script src="https://unpkg.com/grapesjs@0.21.2/dist/grapes.min.js"></script>
-<script src="https://unpkg.com/grapesjs-preset-webpage@1.0.2"></script>
-<script src="https://unpkg.com/grapesjs-blocks-basic@1.0.1"></script>
+<link rel="stylesheet" href="https://unpkg.com/grapesjs/dist/css/grapes.min.css">
+<script src="https://unpkg.com/grapesjs"></script>
+<script src="https://unpkg.com/grapesjs-preset-webpage"></script>
+<script src="https://unpkg.com/grapesjs-blocks-basic"></script>
 
 <!-- Include CodeMirror for colorful editable code -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
@@ -234,10 +243,13 @@ if (empty($existing_html)) {
             uploadName: 'files',
             autoAdd: true
         },
-        plugins: ['gjs-preset-webpage', 'gjs-blocks-basic'],
+        plugins: [
+            window['grapesjs-preset-webpage'] || 'gjs-preset-webpage',
+            window['gjs-blocks-basic'] || 'gjs-blocks-basic'
+        ],
         pluginsOpts: {
-            'gjs-preset-webpage': {},
-            'gjs-blocks-basic': { flexGrid: true }
+            [window['grapesjs-preset-webpage'] ? 'grapesjs-preset-webpage' : 'gjs-preset-webpage']: {},
+            [window['gjs-blocks-basic'] ? 'gjs-blocks-basic' : 'gjs-blocks-basic']: { flexGrid: true }
         },
         canvas: {
             styles: ['https://cdn.tailwindcss.com']
@@ -255,74 +267,74 @@ if (empty($existing_html)) {
     }
 
     // Override the default export-template command to make the code editable
-    editor.on('load', function() {
-        const modal = editor.Modal;
-        const cmdm = editor.Commands;
-        
-        cmdm.add('export-template', {
-            run: function(editor, sender) {
-                sender && sender.set('active', 0);
-                const html = editor.getHtml();
-                const css = editor.getCss();
-                
-                const container = document.createElement('div');
-                container.innerHTML = `
-                    <div style="display:flex; flex-direction:column; gap:15px; padding: 10px 0;">
-                        <div style="display:flex; gap:15px; height: 50vh;">
-                            <div style="flex:1; display:flex; flex-direction:column;">
-                                <label style="font-weight:bold; margin-bottom:5px;">HTML</label>
-                                <div style="flex:1; border:1px solid #444; border-radius:4px; overflow:hidden;">
-                                    <textarea id="gjs-edit-html">${html}</textarea>
-                                </div>
-                            </div>
-                            <div style="flex:1; display:flex; flex-direction:column;">
-                                <label style="font-weight:bold; margin-bottom:5px;">CSS</label>
-                                <div style="flex:1; border:1px solid #444; border-radius:4px; overflow:hidden;">
-                                    <textarea id="gjs-edit-css">${css}</textarea>
-                                </div>
+    const modal = editor.Modal;
+    const cmdm = editor.Commands;
+    
+    cmdm.add('export-template', {
+        run: function(editor, sender) {
+            if (sender && typeof sender.set === 'function') {
+                sender.set('active', 0);
+            }
+            const html = editor.getHtml();
+            const css = editor.getCss();
+            
+            const container = document.createElement('div');
+            container.innerHTML = `
+                <div style="display:flex; flex-direction:column; gap:15px; padding: 10px 0;">
+                    <div style="display:flex; gap:15px; height: 50vh;">
+                        <div style="flex:1; display:flex; flex-direction:column;">
+                            <label style="font-weight:bold; margin-bottom:5px;">HTML</label>
+                            <div style="flex:1; border:1px solid #444; border-radius:4px; overflow:hidden;">
+                                <textarea id="gjs-edit-html">${html}</textarea>
                             </div>
                         </div>
-                        <button id="gjs-apply-code" style="background:#4f46e5; color:white; border:none; padding:10px 20px; font-weight:bold; border-radius:5px; cursor:pointer; align-self:flex-end;">Apply Changes</button>
+                        <div style="flex:1; display:flex; flex-direction:column;">
+                            <label style="font-weight:bold; margin-bottom:5px;">CSS</label>
+                            <div style="flex:1; border:1px solid #444; border-radius:4px; overflow:hidden;">
+                                <textarea id="gjs-edit-css">${css}</textarea>
+                            </div>
+                        </div>
                     </div>
-                `;
+                    <button id="gjs-apply-code" style="background:#4f46e5; color:white; border:none; padding:10px 20px; font-weight:bold; border-radius:5px; cursor:pointer; align-self:flex-end;">Apply Changes</button>
+                </div>
+            `;
+            
+            modal.setTitle('Edit Code');
+            modal.setContent(container);
+            modal.open();
+            
+            // Initialize CodeMirror on the textareas after they are added to the DOM
+            setTimeout(() => {
+                const htmlCm = CodeMirror.fromTextArea(container.querySelector('#gjs-edit-html'), {
+                    mode: 'xml',
+                    theme: 'dracula',
+                    lineNumbers: true,
+                    lineWrapping: true
+                });
                 
-                modal.setTitle('Edit Code');
-                modal.setContent(container);
-                modal.open();
+                const cssCm = CodeMirror.fromTextArea(container.querySelector('#gjs-edit-css'), {
+                    mode: 'css',
+                    theme: 'dracula',
+                    lineNumbers: true,
+                    lineWrapping: true
+                });
                 
-                // Initialize CodeMirror on the textareas after they are added to the DOM
+                // Force refresh to ensure CodeMirror renders correctly in the modal
                 setTimeout(() => {
-                    const htmlCm = CodeMirror.fromTextArea(container.querySelector('#gjs-edit-html'), {
-                        mode: 'xml',
-                        theme: 'dracula',
-                        lineNumbers: true,
-                        lineWrapping: true
-                    });
-                    
-                    const cssCm = CodeMirror.fromTextArea(container.querySelector('#gjs-edit-css'), {
-                        mode: 'css',
-                        theme: 'dracula',
-                        lineNumbers: true,
-                        lineWrapping: true
-                    });
-                    
-                    // Force refresh to ensure CodeMirror renders correctly in the modal
-                    setTimeout(() => {
-                        htmlCm.refresh();
-                        cssCm.refresh();
-                    }, 50);
+                    htmlCm.refresh();
+                    cssCm.refresh();
+                }, 50);
 
-                    container.querySelector('#gjs-apply-code').addEventListener('click', function() {
-                        const newHtml = htmlCm.getValue();
-                        const newCss = cssCm.getValue();
-                        
-                        editor.setComponents(newHtml);
-                        editor.setStyle(newCss);
-                        modal.close();
-                    });
-                }, 10);
-            }
-        });
+                container.querySelector('#gjs-apply-code').addEventListener('click', function() {
+                    const newHtml = htmlCm.getValue();
+                    const newCss = cssCm.getValue();
+                    
+                    editor.setComponents(newHtml);
+                    editor.setStyle(newCss);
+                    modal.close();
+                });
+            }, 10);
+        }
     });
 
     // Handle Save Button

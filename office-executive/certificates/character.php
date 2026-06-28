@@ -37,120 +37,88 @@ if ($conn) {
 if (!$student || !$school) {
     die("Student or School not found.");
 }
+// Fetch Custom Template from DB
+$html = '';
+$css = '';
+try {
+    $stmt = $conn->prepare("SELECT html_content, css_content FROM school_template_settings WHERE school_id = ? AND template_id = 'character_cert'");
+    $stmt->execute([$school_id]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row && !empty($row['html_content'])) {
+        $html = $row['html_content'];
+        $css = $row['css_content'];
+    } else {
+        die("<div style='padding:40px;text-align:center;font-family:sans-serif;'><h2>Template Not Found</h2><p>Please go to the Template Builder and save a design for the Character Certificate first.</p></div>");
+    }
+} catch (PDOException $e) {
+    die("Error fetching template: " . $e->getMessage());
+}
 
-// Generate QR Code
-$verifyString = "character-" . $student_id;
-$verifyHash = hash_hmac("sha256", $verifyString, APP_SECRET);
-$verifyUrl = "http://" . $_SERVER["HTTP_HOST"] . "/shalahub/verify.php?type=character&student_id=" . $student_id . "&hash=" . $verifyHash;
-$qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urlencode($verifyUrl);
-$qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, "UTF-8") . '" alt="Verify QR Code" style="width: 80px; height: 80px; mix-blend-mode: multiply;">';
+// Generate QR Code and Photo HTML
+$verifyString = "certificate-" . $student_id;
+$verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=certificate&cert_id=" . $student_id . "&hash=" . $verifyHash;
+$qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($verifyUrl);
+$qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . '" alt="Verify QR Code" style="width: 100px; height: 100px; mix-blend-mode: multiply;">';
+
+$photoPath = !empty($student['doc_passport']) ? "/shalahub/" . htmlspecialchars($student['doc_passport']) : "/shalahub/assets/images/default-avatar.png";
+$photoHtml = '<img src="' . $photoPath . '" alt="Student Photo" style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;">';
+
+// Replace Shortcodes
+$replacements = [
+    '[school_name]' => htmlspecialchars($school['school_name'] ?? ''),
+    '[school_address]' => htmlspecialchars($school['address'] ?? ''),
+    '[school_phone]' => htmlspecialchars($school['phone'] ?? ''),
+    '[school_email]' => htmlspecialchars($school['email'] ?? ''),
+    '[student_name]' => htmlspecialchars(($student['first_name'] ?? '') . ' ' . ($student['last_name'] ?? '')),
+    '[father_name]' => htmlspecialchars($student['parent_name'] ?? ''),
+    '[admission_no]' => htmlspecialchars($student['admission_no'] ?? ''),
+    '[dob]' => date('d M, Y', strtotime($student['dob'] ?: date('Y-m-d'))),
+    '[class]' => htmlspecialchars($student['class_name'] ?? ''),
+    '[roll_no]' => htmlspecialchars($student['roll_no'] ?? ''),
+    '[conduct]' => 'Good',
+    '[attendance_percentage]' => '95%',
+    '[achievement]' => 'Outstanding Performance',
+    '[event_name]' => 'Annual Sports Meet',
+    '[date]' => date('d M, Y'),
+    '[qr_code]' => $qrCodeHtml,
+    '[student_photo]' => $photoHtml
+];
+
+$html = str_replace(array_keys($replacements), array_values($replacements), $html);
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Character Certificate - <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?></title>
+    <title>Character Certificate - <?php echo htmlspecialchars(($student['first_name'] ?? '') . ' ' . ($student['last_name'] ?? '')); ?></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @media print {
             body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .no-print { display: none !important; }
-            .print-border { border: 8px solid #065f46 !important; padding: 40px !important; }
         }
-        .cert-container { width: 210mm; min-height: 297mm; margin: 0 auto; background: white; }
+        /* Custom Template CSS */
+        <?php echo $css; ?>
     </style>
 </head>
 <body class="bg-gray-100 py-8">
-
     <div class="max-w-[210mm] mx-auto mb-4 no-print flex justify-end gap-3">
         <button onclick="window.close()" class="px-4 py-2 bg-gray-500 text-white rounded shadow">Close</button>
-        <button onclick="window.print()" class="px-4 py-2 bg-emerald-600 text-white rounded shadow">Print Certificate</button>
+        <button onclick="window.print()" class="px-4 py-2 bg-indigo-600 text-white rounded shadow">Print Certificate</button>
         <?php if (!defined('STUDENT_VIEW')): ?>
         <form action="send_certificate.php" method="POST" class="inline">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="request_id" value="<?php echo htmlspecialchars($_GET['request_id'] ?? ''); ?>">
             <input type="hidden" name="student_id" value="<?php echo htmlspecialchars($student_id); ?>">
             <input type="hidden" name="certificate_type" value="Character">
-            <button type="submit" class="px-4 py-2 bg-emerald-700 text-white rounded shadow hover:bg-emerald-800">Send to Student Portal</button>
+            <button type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded shadow hover:bg-emerald-700">Send to Student Portal</button>
         </form>
         <?php endif; ?>
     </div>
 
-    <div class="cert-container shadow-xl bg-white relative print-border border-[10px] border-emerald-900 p-12 flex flex-col">
-        
-        <!-- Header -->
-        <div class="text-center mb-10 border-b-2 border-emerald-200 pb-6 flex items-center justify-between">
-            <div class="w-24 h-24 flex-shrink-0">
-                <?php if (!empty($school['logo'])): ?>
-                    <img src="../../uploads/logos/<?php echo htmlspecialchars($school['logo']); ?>" alt="Logo" class="w-full h-full object-contain">
-                <?php endif; ?>
-            </div>
-            <div class="flex-1 px-4">
-                <h1 class="text-4xl font-bold text-emerald-900 uppercase tracking-wider mb-2"><?php echo htmlspecialchars($school['school_name']); ?></h1>
-                <p class="text-gray-600"><?php echo htmlspecialchars($school['address']); ?></p>
-                <p class="text-gray-600">Email: <?php echo htmlspecialchars($school['email'] ?: '-'); ?> | Phone: <?php echo htmlspecialchars($school['phone'] ?: '-'); ?></p>
-            </div>
-            <div class="w-24 h-24 flex-shrink-0"></div> <!-- Placeholder for balance -->
-        </div>
-
-        <!-- Title -->
-        <div class="text-center mb-14">
-            <h2 class="text-3xl font-serif font-bold italic text-gray-800 underline decoration-gray-400 decoration-2 underline-offset-8">Character Certificate</h2>
-        </div>
-
-        <!-- Body content -->
-        <div class="flex-1 text-xl leading-loose text-gray-800 font-serif text-justify px-8">
-            <p class="mb-6 indent-12">
-                This is to certify that 
-                <strong class="mx-2 uppercase border-b border-gray-400 px-4 min-w-[250px] inline-block text-center">
-                    <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>
-                </strong>,
-                Son/Daughter of 
-                <strong class="mx-2 uppercase border-b border-gray-400 px-4 min-w-[250px] inline-block text-center">
-                    <?php echo htmlspecialchars($student['parent_name'] ?? '_________________'); ?>
-                </strong> 
-                has been a bonafide student of this school from year <span class="font-bold border-b border-gray-400 px-4">________</span> to <span class="font-bold border-b border-gray-400 px-4"><?php echo date('Y'); ?></span>.
-            </p>
-            
-            <p class="mb-6 indent-12">
-                He/She has passed / is studying in Class 
-                <strong class="mx-2 border-b border-gray-400 px-4 inline-block text-center">
-                    <?php echo htmlspecialchars($student['class_name'] ?? '__________'); ?>
-                </strong>. During his/her stay in the school, his/her conduct and character have been found to be <strong class="uppercase italic px-2">Excellent / Good / Satisfactory</strong>.
-            </p>
-
-            <p class="mb-6 indent-12">
-                He/She has not taken part in any activity subversive of school discipline.
-            </p>
-
-            <p class="mt-8 text-center italic font-semibold text-lg text-gray-600">
-                "I wish him/her all success in his/her future endeavors."
-            </p>
-        </div>
-
-        <!-- Footer signatures -->
-        <div class="flex justify-between items-end px-8 mt-20 pt-8">
-            <div class="text-center">
-                <p class="mb-2">Date: <strong><?php echo date('d / m / Y'); ?></strong></p>
-                <p class="mb-2">Place: <strong>_________________</strong></p>
-            </div>
-            
-            <div class="w-32 h-32 rounded-full border-2 border-emerald-800 flex items-center justify-center opacity-30 mx-auto absolute left-1/2 bottom-32 -translate-x-1/2">
-                <span class="text-sm font-bold text-center transform -rotate-12">SCHOOL<br>SEAL</span>
-            </div>
-
-            <div class="text-center">
-                <div class="w-48 border-t border-gray-400 mt-[72px] pt-2 text-base font-bold text-gray-600">Headmaster / Principal</div>
-            </div>
-        </div>
-
-    
-        <!-- QR Code -->
-        <div class="absolute bottom-12 left-12 flex flex-col items-center">
-            <?php echo $qrCodeHtml ?? ""; ?>
-            <span class="text-[8px] mt-1 text-gray-500 font-sans">Scan to Verify</span>
-        </div>
-    </div>
+    <!-- Render Custom HTML -->
+    <?php echo $html; ?>
 </body>
 </html>

@@ -132,7 +132,15 @@ try {
                     $mail->Body = EmailTemplate::getTemplate($name, $contentHtml);
                     $mail->AltBody = $message;
                     
-                    if (@$mail->send()) $sent = true;
+                    if (@$mail->send()) {
+    if (function_exists('createNotificationFromEmail')) {
+        $recipients = array_keys($mail->getAllRecipientAddresses());
+        foreach ($recipients as $rec_email) {
+            createNotificationFromEmail($rec_email, $mail->Subject, $mail->Body);
+        }
+    }
+    $sent = true;
+}
                 } catch (Exception $e) {}
             }
 

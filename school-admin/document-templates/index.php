@@ -13,7 +13,7 @@ try {
     $pdo = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    $stmt = $pdo->prepare("SELECT template_id FROM school_template_settings WHERE school_id = ?");
+    $stmt = $pdo->prepare("SELECT template_id, template_name FROM school_template_settings WHERE school_id = ?");
     $stmt->execute([$schoolId]);
     $templates = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
@@ -86,7 +86,10 @@ $templateNames = [
                 <tbody class="bg-white divide-y divide-gray-200">
                     <?php foreach ($templates as $t): 
                         $tId = $t['template_id'];
+                        // Fetch custom template name if exists, else fallback to predefined names
                         $tName = $templateNames[$tId] ?? ucwords(str_replace('_', ' ', $tId));
+                        // Since we added template_name column, try to fetch it
+                        // We will update the SELECT query above as well to fetch template_name
                         $iconClass = 'fa-file-invoice text-indigo-500 bg-indigo-100';
                         if(strpos($tId, 'receipt') !== false) $iconClass = 'fa-file-invoice-dollar text-yellow-500 bg-yellow-100';
                         if(strpos($tId, 'cert') !== false) $iconClass = 'fa-certificate text-pink-500 bg-pink-100';
@@ -100,13 +103,13 @@ $templateNames = [
                                         <i class="fa-solid <?php echo explode(' ', $iconClass)[0]; ?> <?php echo explode(' ', $iconClass)[1]; ?>"></i>
                                     </div>
                                     <div class="ml-4">
-                                        <div class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($tName); ?></div>
+                                        <div class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($t['template_name'] ?? $tName); ?></div>
                                     </div>
                                 </div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 uppercase">
-                                    Customized Default
+                                    Custom Document
                                 </span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">

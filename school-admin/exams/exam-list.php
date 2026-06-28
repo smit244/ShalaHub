@@ -31,7 +31,7 @@ if ($conn) {
 $exams = [];
 if ($conn) {
     try {
-        $stmt = $conn->prepare("SELECT * FROM exams WHERE school_id = :sid ORDER BY id DESC");
+        $stmt = $conn->prepare("SELECT e.*, eg.group_name FROM exams e LEFT JOIN exam_groups eg ON e.exam_group_id = eg.id WHERE e.school_id = :sid ORDER BY e.id DESC");
         $stmt->bindParam(':sid', $school_id);
         $stmt->execute();
         $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -49,9 +49,14 @@ if ($conn) {
                 <h1 class="text-2xl font-bold text-gray-900">Exam List</h1>
                 <p class="text-sm text-gray-400 mt-1">Manage all examinations and timetables for the current academic session.</p>
             </div>
-            <a href="create-exam.php" class="bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-sm shadow-indigo-600/20 flex items-center">
-                <i class="fa-solid fa-plus mr-2"></i> Create New Exam
-            </a>
+            <div class="flex space-x-3">
+                <a href="exam-groups.php" class="bg-white text-gray-700 border border-gray-200 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-colors shadow-sm flex items-center">
+                    <i class="fa-solid fa-layer-group mr-2"></i> Manage Groups
+                </a>
+                <a href="create-exam.php" class="bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-sm shadow-indigo-600/20 flex items-center">
+                    <i class="fa-solid fa-plus mr-2"></i> Create New Exam
+                </a>
+            </div>
         </div>
 
         <?php if (isset($_SESSION['message'])): ?>
@@ -98,6 +103,11 @@ if ($conn) {
                                     <td class="px-6 py-4 text-center text-xs font-semibold text-gray-400">#<?php echo $exam['id']; ?></td>
                                     <td class="px-6 py-4">
                                         <p class="font-semibold text-sm text-gray-800"><?php echo htmlspecialchars($exam['exam_name']); ?></p>
+                                        <?php if (!empty($exam['group_name'])): ?>
+                                            <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-600">
+                                                <i class="fa-solid fa-folder text-[9px] mr-1"></i><?php echo htmlspecialchars($exam['group_name']); ?>
+                                            </span>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex items-center text-xs text-gray-500">

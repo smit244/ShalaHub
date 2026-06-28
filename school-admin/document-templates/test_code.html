@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link href="https://unpkg.com/grapesjs/dist/css/grapes.min.css" rel="stylesheet">
+<script src="https://unpkg.com/grapesjs"></script>
+<script src="https://unpkg.com/grapesjs-preset-webpage"></script>
+<script src="https://unpkg.com/grapesjs-blocks-basic"></script>
+</head>
+<body>
+<div id="gjs"></div>
+<script>
+    const editor = grapesjs.init({
+        container: '#gjs',
+        plugins: [
+            window['grapesjs-preset-webpage'] || 'gjs-preset-webpage',
+            window['gjs-blocks-basic'] || 'gjs-blocks-basic'
+        ]
+    });
+    
+    // Test command overwrite
+    editor.Commands.add('export-template', {
+        run: function(editor, sender) {
+            sender && sender.set('active', 0);
+            console.log("OVERWRITTEN COMMAND FIRED!");
+            document.body.innerHTML += "<div id='test-success'>SUCCESS</div>";
+        }
+    });
+    
+    // Simulate click on export button after a brief delay
+    setTimeout(() => {
+        editor.runCommand('export-template');
+    }, 1000);
+</script>
+</body>
+</html>

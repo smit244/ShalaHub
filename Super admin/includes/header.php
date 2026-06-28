@@ -38,7 +38,7 @@
     <script src="/shalahub/assets/js/pwa-app.js" defer></script>
 
     <!-- Global Premium SaaS Design System -->
-    <link rel="stylesheet" href="/shalahub/assets/css/saas-theme.css">
+    <link rel="stylesheet" href="/shalahub/assets/css/saas-theme.css?v=1.1">
     <script src="/shalahub/assets/js/saas-ui.js" defer></script>
 </head>
 <body class="flex h-screen overflow-hidden text-gray-800">

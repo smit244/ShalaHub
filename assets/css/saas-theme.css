@@ -174,7 +174,7 @@ body {
 /* Tables */
 .premium-table-container {
   border-radius: 16px;
-  overflow: hidden;
+  overflow-x: auto;
   border: 1px solid var(--border-color);
   background: var(--bg-panel);
 }
@@ -279,3 +279,78 @@ body {
 .dark .badge-warning { color: #fbbf24; }
 .dark .badge-danger { color: #f87171; }
 .dark .badge-primary { color: #60a5fa; }
+
+/* ==========================================================================
+   GLOBAL DARK MODE OVERRIDES (Fixing hardcoded light theme Tailwind classes)
+   ========================================================================== */
+
+/* Main Backgrounds */
+.dark body,
+.dark main,
+.dark .bg-\[\#f8fafc\],
+.dark .bg-gray-50,
+.dark .bg-slate-50 {
+    background-color: var(--bg-app) !important;
+}
+
+/* Card & Panel Backgrounds */
+.dark .bg-white {
+    background-color: var(--bg-panel) !important;
+}
+
+.dark .bg-slate-50\/50,
+.dark .bg-gray-50\/50 {
+    background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
+.dark .bg-slate-100,
+.dark .bg-gray-100 {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.dark .hover\:bg-slate-200:hover,
+.dark .hover\:bg-gray-200:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Text Colors */
+.dark .text-slate-900,
+.dark .text-gray-900,
+.dark .text-slate-800,
+.dark .text-gray-800 {
+    color: var(--text-main) !important;
+}
+
+.dark .text-slate-700,
+.dark .text-gray-700 {
+    color: #e2e8f0 !important;
+}
+
+.dark .text-slate-600,
+.dark .text-gray-600,
+.dark .text-slate-500,
+.dark .text-gray-500,
+.dark .text-slate-400,
+.dark .text-gray-400 {
+    color: var(--text-muted) !important;
+}
+
+/* Borders */
+.dark .border-white {
+    border-color: var(--bg-panel) !important;
+}
+
+.dark .border-slate-100,
+.dark .border-gray-100,
+.dark .border-slate-200,
+.dark .border-gray-200 {
+    border-color: var(--border-color) !important;
+}
+
+/* Miscellaneous Overrides */
+.dark .shadow-sm,
+.dark .shadow-md,
+.dark .shadow-lg,
+.dark .shadow-xl {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2) !important;
+}

@@ -80,10 +80,16 @@ $theme_color = $_SESSION['theme_color'] ?? '#4f46e5';
 
     <div class="glass-card p-8 rounded-3xl w-full max-w-md relative z-10 mx-4">
         <div class="text-center mb-8">
-            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 dynamic-bg text-white shadow-lg" style="box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--theme-color) 40%, transparent);">
-                <i class="fa-solid fa-user-graduate text-3xl"></i>
-            </div>
-            <h1 class="text-2xl font-bold text-gray-900">Student Portal</h1>
+            <?php if (!empty($_SESSION['school_logo'])): ?>
+                <div class="w-24 h-24 mx-auto mb-4 bg-white rounded-2xl shadow-lg p-2 flex items-center justify-center border border-gray-100">
+                    <img src="/shalahub/uploads/logos/<?php echo htmlspecialchars($_SESSION['school_logo']); ?>" alt="School Logo" class="max-w-full max-h-full object-contain">
+                </div>
+            <?php else: ?>
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 dynamic-bg text-white shadow-lg" style="box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--theme-color) 40%, transparent);">
+                    <i class="fa-solid fa-user-graduate text-3xl"></i>
+                </div>
+            <?php endif; ?>
+            <h1 class="text-2xl font-bold text-gray-900"><?php echo !empty($_SESSION['school_name']) ? htmlspecialchars($_SESSION['school_name']) . ' - ' : ''; ?>Student Portal</h1>
             <p class="text-gray-500 mt-1">Sign in to view your classes and grades</p>
         </div>
 
@@ -96,7 +102,7 @@ $theme_color = $_SESSION['theme_color'] ?? '#4f46e5';
             </div>
         <?php endif; ?>
 
-        <form action="controllers/AuthController.php" method="POST">
+        <form action="controllers/AuthController.php" method="POST" autocomplete="off">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="action" value="login">
             
@@ -106,7 +112,7 @@ $theme_color = $_SESSION['theme_color'] ?? '#4f46e5';
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class="fa-regular fa-envelope text-gray-400"></i>
                     </div>
-                    <input type="email" id="email" name="email" class="dynamic-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="student@example.com" required>
+                    <input type="email" id="email" name="email" class="dynamic-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="student@example.com" required autocomplete="off">
                 </div>
             </div>
 
@@ -116,7 +122,7 @@ $theme_color = $_SESSION['theme_color'] ?? '#4f46e5';
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class="fa-solid fa-lock text-gray-400"></i>
                     </div>
-                    <input type="password" id="password" name="password" class="dynamic-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="••••••••" required>
+                    <input type="password" id="password" name="password" class="dynamic-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="••••••••" required autocomplete="new-password">
                 </div>
             </div>
             <div class="mb-6 flex items-center justify-between">

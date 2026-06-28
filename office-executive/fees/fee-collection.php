@@ -237,7 +237,9 @@ if ($conn && !empty($searchQuery)) {
                     <option value="Cash">Cash</option>
                     <option value="Card">Card</option>
                     <option value="Bank Transfer">Bank Transfer</option>
-                    <option value="UPI">UPI</option>
+                    <option value="Offline UPI">Offline UPI (Direct to Bank)</option>
+                    <option value="Online (Razorpay)">Online (Razorpay All Options)</option>
+                    <option value="Razorpay UPI QR">Generate UPI QR (Razorpay)</option>
                 </select>
             </div>
 

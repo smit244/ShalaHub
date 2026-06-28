@@ -41,10 +41,7 @@ $adminName = $_SESSION['school_admin_name'] ?? 'Admin';
             </button>
 
             <!-- Notifications -->
-            <button class="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--bg-panel)] hover:text-primary-500 transition-colors relative border border-transparent hover:border-[var(--border-color)]" title="Notifications">
-                <i class="fa-regular fa-bell text-sm"></i>
-                <span class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white dark:ring-slate-900"></span>
-            </button>
+            <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/notifications_dropdown.php'; ?>
 
             <div class="w-px h-6 bg-[var(--border-color)] mx-1"></div>
 

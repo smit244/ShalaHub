@@ -62,10 +62,59 @@ function sendEmail($to, $subject, $message, $fromName = null, $replyTo = null) {
 
         $mail->send();
         error_log("Email sent successfully to: {$to}");
+        createNotificationFromEmail($to, $subject, $message);
         return true;
     } catch (Exception $e) {
         error_log("Email FAILED to {$to}. Mailer Error: {$mail->ErrorInfo}");
         return false;
     }
+}
+
+function createNotificationFromEmail($to, $subject, $message) {
+    try {
+        if (!class_exists('Database')) {
+            require_once __DIR__ . '/database.php';
+        }
+        $db = new Database();
+        $conn = $db->getConnection();
+        if ($conn) {
+            $stmt = $conn->prepare("SELECT id, school_id FROM students WHERE email = :email");
+            $stmt->execute(['email' => $to]);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+            $user_type = 'student';
+            
+            if (!$user) {
+                $stmt = $conn->prepare("SELECT id, school_id FROM teachers WHERE email = :email");
+                $stmt->execute(['email' => $to]);
+                $user = $stmt->fetch(PDO::FETCH_ASSOC);
+                $user_type = 'teacher';
+            }
+            
+            if (!$user) {
+                $stmt = $conn->prepare("SELECT id, school_id, role FROM users WHERE email = :email");
+                $stmt->execute(['email' => $to]);
+                $usr = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($usr) {
+                    $user = ['id' => $usr['id'], 'school_id' => $usr['school_id']];
+                    $user_type = $usr['role'];
+                }
+            }
+            
+            if ($user) {
+                $content = strip_tags($message);
+                if (strlen($content) > 500) {
+                    $content = substr($content, 0, 497) . '...';
+                }
+                $notifStmt = $conn->prepare("INSERT INTO notifications (school_id, user_type, user_id, title, content, icon, color) VALUES (:sid, :utype, :uid, :title, :content, 'fa-envelope', 'indigo')");
+                $notifStmt->execute([
+                    'sid' => $user['school_id'],
+                    'utype' => $user_type,
+                    'uid' => $user['id'],
+                    'title' => substr($subject, 0, 255),
+                    'content' => $content
+                ]);
+            }
+        }
+    } catch (\Exception $e) {}
 }
 ?>

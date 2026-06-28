@@ -42,6 +42,20 @@
         </a>
 
         <p class="px-4 pt-5 pb-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Operations</p>
+        <div class="space-y-1">
+            <a href="<?php echo $basePath; ?>hosting/index.php" class="nav-item <?php echo ($currentPage=='hosting_manage')?'active':''; ?>">
+                <i class="nav-icon fa-solid fa-server"></i><span>Hosting Management</span>
+            </a>
+            <a href="<?php echo $basePath; ?>hosting/add-school.php" class="nav-item <?php echo ($currentPage=='hosting_add')?'active':''; ?> pl-10 text-xs">
+                <i class="nav-icon fa-solid fa-plus text-[10px]"></i><span>Add School (Hosting)</span>
+            </a>
+            <a href="<?php echo $basePath; ?>hosting/dns-verification.php" class="nav-item <?php echo ($currentPage=='hosting_dns')?'active':''; ?> pl-10 text-xs">
+                <i class="nav-icon fa-solid fa-globe text-[10px]"></i><span>DNS Verification</span>
+            </a>
+            <a href="<?php echo $basePath; ?>hosting/deployment-logs.php" class="nav-item <?php echo ($currentPage=='hosting_logs')?'active':''; ?> pl-10 text-xs">
+                <i class="nav-icon fa-solid fa-terminal text-[10px]"></i><span>Deployment Logs</span>
+            </a>
+        </div>
         <a href="<?php echo $basePath; ?>support/index.php" class="nav-item <?php echo ($currentPage=='support')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-headset"></i><span>Support Tickets</span>
         </a>

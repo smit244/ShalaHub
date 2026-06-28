@@ -33,12 +33,7 @@ $studentName = $_SESSION['student_name'] ?? 'Student';
             </button>
 
             <!-- Notifications -->
-            <div class="relative">
-                <button class="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-white dark:hover:bg-slate-800 border border-transparent hover:border-[var(--border-color)] transition-all shadow-sm" title="Notifications">
-                    <i class="fa-regular fa-bell text-[15px]"></i>
-                    <span class="absolute top-2.5 right-2.5 w-2 h-2 bg-rose-500 rounded-full border-2 border-[var(--bg-app)] animate-pulse"></span>
-                </button>
-            </div>
+            <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/notifications_dropdown.php'; ?>
 
             <div class="w-px h-6 bg-[var(--border-color)] mx-1"></div>
 

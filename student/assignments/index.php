@@ -24,7 +24,7 @@ if ($conn && $student_profile_id && $class_id) {
               LEFT JOIN subjects sub ON a.subject_id = sub.id
               LEFT JOIN teachers tch ON a.teacher_id = tch.id
               LEFT JOIN assignment_submissions s ON a.id = s.assignment_id AND s.student_id = :stid
-              WHERE a.class_id = :cid AND a.section_id = :secid AND a.school_id = :sid AND a.status = 'Published'
+              WHERE a.class_id = :cid AND (a.section_id = :secid OR a.section_id IS NULL OR a.section_id = 0 OR a.section_id = '') AND a.school_id = :sid AND a.status = 'Published'
               ORDER BY a.due_date DESC";
     $stmt = $conn->prepare($query);
     $stmt->execute([

@@ -13,7 +13,7 @@ $conn = $database->getConnection();
 
 $plans = [];
 try {
-    $stmt = $conn->query("SELECT * FROM plans ORDER BY monthly_price ASC");
+    $stmt = $conn->query("SELECT p.*, s.school_name FROM plans p LEFT JOIN schools s ON p.school_id = s.id ORDER BY p.monthly_price ASC");
     if($stmt) $plans = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
     $error = "Error fetching plans: " . $e->getMessage();
@@ -68,12 +68,38 @@ require_once __DIR__ . '/../includes/topbar.php';
                             <?php endif; ?>
                             
                             <div class="p-6 border-b border-gray-100 bg-gray-50/50">
-                                <h4 class="text-xl font-bold text-gray-800 mb-2"><?php echo htmlspecialchars($plan['plan_name']); ?></h4>
-                                <div class="flex items-end mb-1">
-                                    <span class="text-3xl font-extrabold text-indigo-600">₹<?php echo number_format($plan['monthly_price']); ?></span>
-                                    <span class="text-gray-500 ml-1 font-medium">/mo</span>
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <h4 class="text-xl font-bold text-gray-800"><?php echo htmlspecialchars($plan['plan_name']); ?></h4>
+                                        <?php if(!empty($plan['school_id'])): ?>
+                                            <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                                                <i class="fa-solid fa-lock mr-1"></i> <?php echo htmlspecialchars($plan['school_name']); ?> Only
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-gray-200 text-gray-700">
+                                                <i class="fa-solid fa-globe mr-1"></i> Global
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <?php if(($plan['billing_type'] ?? 'package') == 'student'): ?>
+                                        <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Student Wise</span>
+                                    <?php else: ?>
+                                        <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Package Wise</span>
+                                    <?php endif; ?>
                                 </div>
-                                <p class="text-sm text-gray-500 font-medium">or ₹<?php echo number_format($plan['yearly_price']); ?> /year</p>
+                                <?php if(($plan['billing_type'] ?? 'package') == 'student'): ?>
+                                    <div class="flex items-end mb-1">
+                                        <span class="text-3xl font-extrabold text-blue-600">₹<?php echo number_format($plan['per_student_price']); ?></span>
+                                        <span class="text-gray-500 ml-1 font-medium">/student/year</span>
+                                    </div>
+                                    <p class="text-sm text-gray-500 font-medium">Teacher: ₹<?php echo number_format($plan['per_teacher_price']); ?>/year</p>
+                                <?php else: ?>
+                                    <div class="flex items-end mb-1">
+                                        <span class="text-3xl font-extrabold text-indigo-600">₹<?php echo number_format($plan['monthly_price']); ?></span>
+                                        <span class="text-gray-500 ml-1 font-medium">/mo</span>
+                                    </div>
+                                    <p class="text-sm text-gray-500 font-medium">or ₹<?php echo number_format($plan['yearly_price']); ?> /year</p>
+                                <?php endif; ?>
                             </div>
                             
                             <div class="p-6">
@@ -86,14 +112,16 @@ require_once __DIR__ . '/../includes/topbar.php';
                                         <i class="fa-solid fa-check text-green-500 mr-3"></i>
                                         <span class="font-medium">Up to <?php echo htmlspecialchars($plan['max_teachers']); ?> Teachers</span>
                                     </li>
+                                    <?php if(($plan['billing_type'] ?? 'package') == 'package'): ?>
                                     <li class="flex items-center text-gray-600 text-sm">
                                         <i class="fa-solid fa-plus text-indigo-500 mr-3"></i>
-                                        <span class="font-medium">Extra Student: ₹<?php echo htmlspecialchars($plan['extra_student_price']); ?>/mo</span>
+                                        <span class="font-medium">Extra Student: ₹<?php echo htmlspecialchars($plan['extra_student_price'] ?? 0); ?>/mo</span>
                                     </li>
                                     <li class="flex items-center text-gray-600 text-sm">
                                         <i class="fa-solid fa-plus text-indigo-500 mr-3"></i>
-                                        <span class="font-medium">Extra Teacher: ₹<?php echo htmlspecialchars($plan['extra_teacher_price']); ?>/mo</span>
+                                        <span class="font-medium">Extra Teacher: ₹<?php echo htmlspecialchars($plan['extra_teacher_price'] ?? 0); ?>/mo</span>
                                     </li>
+                                    <?php endif; ?>
                                     <?php 
                                         $features = explode("\n", $plan['features']);
                                         foreach($features as $feature): 

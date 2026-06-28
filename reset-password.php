@@ -13,7 +13,7 @@ $database = new Database();
 $conn = $database->getConnection();
 
 // Validate token
-$stmt = $conn->prepare("SELECT id, reset_token_expires_at FROM users WHERE reset_token_hash = :hash LIMIT 1");
+$stmt = $conn->prepare("SELECT id, role, reset_token_expires_at FROM users WHERE reset_token_hash = :hash LIMIT 1");
 $stmt->execute([':hash' => $token_hash]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -47,7 +47,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
         
         $_SESSION['success'] = "Your password has been successfully reset! You can now log in.";
-        header("Location: login.php");
+        
+        $login_url = "index.php";
+        if (isset($user['role'])) {
+            switch ($user['role']) {
+                case 'school_admin':
+                    $login_url = "school-admin/login.php";
+                    break;
+                case 'teacher':
+                    $login_url = "teacher/login.php";
+                    break;
+                case 'student':
+                case 'parent':
+                    $login_url = "student/login.php";
+                    break;
+                case 'office_executive':
+                    $login_url = "office-executive/login.php";
+                    break;
+                case 'super_admin':
+                    $login_url = "Super admin/login.php";
+                    break;
+            }
+        }
+        
+        header("Location: " . $login_url);
         exit;
     }
 }

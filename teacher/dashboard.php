@@ -32,9 +32,11 @@ if ($conn) {
 
         // 2. Get Total Students in those classes
         $stmt = $conn->prepare("SELECT COUNT(DISTINCT s.id) FROM students s 
-                                JOIN teacher_subjects ts ON s.class_id = ts.class_id 
-                                WHERE ts.teacher_id = :tid AND s.status = 'active'");
+                                LEFT JOIN teacher_subjects ts ON s.class_id = ts.class_id AND ts.teacher_id = :tid
+                                LEFT JOIN class_teachers ct ON s.class_id = ct.class_id AND (ct.section_id = s.section_id OR ct.section_id = '' OR ct.section_id IS NULL) AND ct.teacher_id = :tid
+                                WHERE s.school_id = :sid AND s.status = 'active' AND (ts.teacher_id IS NOT NULL OR ct.teacher_id IS NOT NULL)");
         $stmt->bindParam(':tid', $teacher_id);
+        $stmt->bindParam(':sid', $school_id);
         $stmt->execute();
         $totalStudents = $stmt->fetchColumn();
 

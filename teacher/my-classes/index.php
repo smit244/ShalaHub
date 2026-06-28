@@ -18,14 +18,16 @@ $myClasses = [];
 if ($conn) {
     try {
         $stmt = $conn->prepare("
-            SELECT c.id as class_id, c.class_name, '' as section_name,
+            SELECT c.id as class_id, c.class_name, IFNULL(ct.section_id, '') as section_name,
                    (SELECT COUNT(*) FROM students st WHERE st.class_id = c.id AND st.school_id = :sid AND st.status = 'active') as student_count,
-                   GROUP_CONCAT(DISTINCT sub.subject_name SEPARATOR ', ') as subject_name
-            FROM teacher_subjects ts
-            JOIN classes c ON ts.class_id = c.id
-            JOIN subjects sub ON ts.subject_id = sub.id
-            WHERE ts.teacher_id = :tid
-            GROUP BY c.id
+                   (SELECT GROUP_CONCAT(DISTINCT sub.subject_name SEPARATOR ', ') FROM teacher_subjects ts JOIN subjects sub ON ts.subject_id = sub.id WHERE ts.teacher_id = :tid AND ts.class_id = c.id) as subject_name
+            FROM classes c
+            LEFT JOIN class_teachers ct ON c.id = ct.class_id AND ct.teacher_id = :tid
+            WHERE c.school_id = :sid AND (
+                ct.teacher_id IS NOT NULL OR 
+                EXISTS (SELECT 1 FROM teacher_subjects ts2 WHERE ts2.teacher_id = :tid AND ts2.class_id = c.id)
+            )
+            GROUP BY c.id, ct.section_id
         ");
         $stmt->bindParam(':tid', $teacher_id);
         $stmt->bindParam(':sid', $school_id);

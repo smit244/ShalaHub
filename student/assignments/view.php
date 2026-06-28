@@ -29,7 +29,7 @@ if ($conn && $student_profile_id && $assignment_id) {
                             FROM assignments a
                             LEFT JOIN subjects sub ON a.subject_id = sub.id
                             LEFT JOIN teachers tch ON a.teacher_id = tch.id
-                            WHERE a.id = :id AND a.class_id = :cid AND a.section_id = :secid AND a.school_id = :sid AND a.status = 'Published'");
+                            WHERE a.id = :id AND a.class_id = :cid AND (a.section_id = :secid OR a.section_id IS NULL OR a.section_id = 0 OR a.section_id = '') AND a.school_id = :sid AND a.status = 'Published'");
     $stmt->execute([
         ':id' => $assignment_id,
         ':cid' => $class_id,

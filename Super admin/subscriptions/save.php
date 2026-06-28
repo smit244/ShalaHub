@@ -10,6 +10,7 @@ if (!isset($_SESSION['admin_id'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $school_id = $_POST['school_id'] ?? '';
     $plan_name = $_POST['plan_name'] ?? '';
+    $student_capacity = $_POST['student_capacity'] ?? 0;
     $amount = $_POST['amount'] ?? 0;
     $start_date = $_POST['start_date'] ?? '';
     $end_date = $_POST['end_date'] ?? '';
@@ -25,11 +26,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $conn = $database->getConnection();
 
     try {
-        $query = "INSERT INTO subscriptions (school_id, plan_name, start_date, end_date, amount, status) 
-                  VALUES (:sid, :plan, :sdate, :edate, :amt, :status)";
+        $query = "INSERT INTO subscriptions (school_id, plan_name, student_capacity, start_date, end_date, amount, status) 
+                  VALUES (:sid, :plan, :cap, :sdate, :edate, :amt, :status)";
         $stmt = $conn->prepare($query);
         $stmt->bindParam(':sid', $school_id);
         $stmt->bindParam(':plan', $plan_name);
+        $stmt->bindParam(':cap', $student_capacity);
         $stmt->bindParam(':sdate', $start_date);
         $stmt->bindParam(':edate', $end_date);
         $stmt->bindParam(':amt', $amount);

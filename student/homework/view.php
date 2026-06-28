@@ -26,7 +26,7 @@ if ($conn && $homework_id) {
             FROM homework h 
             LEFT JOIN subjects s ON h.subject_id = s.id
             LEFT JOIN teachers t ON h.teacher_id = t.id
-            WHERE h.id = :id AND h.class_id = :class_id AND h.section_id = :section_id
+            WHERE h.id = :id AND h.class_id = :class_id AND (h.section_id = :section_id OR h.section_id IS NULL OR h.section_id = 0 OR h.section_id = '')
         ");
         $stmt->execute([':id' => $homework_id, ':class_id' => $class_id, ':section_id' => $section_id]);
         $homework = $stmt->fetch(PDO::FETCH_ASSOC);

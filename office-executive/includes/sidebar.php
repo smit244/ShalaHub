@@ -180,8 +180,7 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
         </a>
 
         <a href="<?php echo $basePath; ?>communication/notices.php" class="nav-item <?php echo ($currentPage == 'communication') ? 'active' : ''; ?>">
-            <i class="nav-icon fa-solid fa-bullhorn"></i>
-            <span>Notices / Comms</span>
+            <i class="nav-icon fa-solid fa-bullhorn"></i><span>Notices & Comm</span>
         </a>
         <a href="javascript:void(0)" class="nav-item opacity-50 cursor-not-allowed">
             <i class="nav-icon fa-regular fa-comments"></i>

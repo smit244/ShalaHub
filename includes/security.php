@@ -3,7 +3,7 @@
 
 // 1. Session Security Configuration
 // Enforce strong session cookie parameters BEFORE starting the session.
-$sessionLifetime = 86400; // 1 day
+$sessionLifetime = 315360000; // 10 years (Always keep login)
 ini_set('session.gc_maxlifetime', $sessionLifetime);
 
 $domain = $_SERVER['HTTP_HOST'];

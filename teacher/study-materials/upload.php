@@ -153,6 +153,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         $mail->Body = EmailTemplate::getTemplate($studentName, $contentHtml);
                         $mail->send();
+if (function_exists('createNotificationFromEmail')) {
+    $recipients = array_keys($mail->getAllRecipientAddresses());
+    foreach ($recipients as $rec_email) {
+        createNotificationFromEmail($rec_email, $mail->Subject, $mail->Body);
+    }
+}
                     } catch (Exception $e) {}
                 }
             }
@@ -177,19 +183,22 @@ $subjects = [];
 if ($conn) {
     $stmt_cls = $conn->prepare("
         SELECT DISTINCT c.id as class_id, c.class_name, s.id as section_id, s.section_name 
-        FROM timetable t
-        JOIN classes c ON t.class_id = c.id
-        JOIN sections s ON t.section_id = s.id
-        WHERE t.teacher_id = :tid
+        FROM classes c
+        LEFT JOIN sections s ON s.class_id = c.id
+        LEFT JOIN class_teachers ct ON c.id = ct.class_id AND ct.teacher_id = :tid
+        WHERE c.school_id = :sid AND (
+            ct.teacher_id IS NOT NULL OR 
+            EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.teacher_id = :tid AND ts.class_id = c.id)
+        )
     ");
-    $stmt_cls->execute([':tid' => $teacher_id]);
+    $stmt_cls->execute([':tid' => $teacher_id, ':sid' => $school_id]);
     $classes = $stmt_cls->fetchAll(PDO::FETCH_ASSOC);
 
     $stmt_sub = $conn->prepare("
         SELECT DISTINCT sub.id, sub.subject_name 
-        FROM timetable t
-        JOIN subjects sub ON t.subject_id = sub.id
-        WHERE t.teacher_id = :tid
+        FROM teacher_subjects ts
+        JOIN subjects sub ON ts.subject_id = sub.id
+        WHERE ts.teacher_id = :tid
     ");
     $stmt_sub->execute([':tid' => $teacher_id]);
     $subjects = $stmt_sub->fetchAll(PDO::FETCH_ASSOC);
@@ -215,8 +224,8 @@ if ($conn) {
                     <select name="class_section" id="class_section" class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-shadow" required onchange="updateClassSection()">
                         <option value="">-- Choose Class & Section --</option>
                         <?php foreach ($classes as $cls): ?>
-                            <option value="<?php echo $cls['class_id'] . '-' . $cls['section_id']; ?>">
-                                <?php echo htmlspecialchars($cls['class_name'] . ' - ' . $cls['section_name']); ?>
+                            <option value="<?php echo $cls['class_id'] . '-' . ($cls['section_id'] ?: '0'); ?>">
+                                <?php echo htmlspecialchars($cls['class_name'] . ($cls['section_name'] ? ' - ' . $cls['section_name'] : ' - All Sections')); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>

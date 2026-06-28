@@ -94,8 +94,14 @@ if ($receipt && $conn) {
             $html = $row['html_content'];
             $css = $row['css_content'];
             $is_custom = true;
+        } else {
+            echo "<main class='flex-1 p-6'><div style='padding:40px;text-align:center;background:white;border-radius:8px;'><h2>Template Not Found</h2><p>Please go to the Template Builder and save a design for the Fee Receipt first.</p></div></main>";
+            require_once __DIR__ . '/../includes/footer.php';
+            exit;
         }
-    } catch (PDOException $e) {}
+    } catch (PDOException $e) {
+        die("Error fetching template: " . $e->getMessage());
+    }
 }
 
 if ($receipt) {
@@ -131,107 +137,35 @@ if ($receipt) {
 <style>
     @media print {
         @page { margin: 0; size: auto; }
-        body { margin: 1.5cm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        html, body { height: auto !important; overflow: visible !important; min-height: 100% !important; margin: 0 !important; padding: 0 !important; background: white !important; }
         .print-hidden, .print\:hidden, aside, header { display: none !important; }
-        main { padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+        main, #main-content { padding: 0 !important; margin: 0 !important; overflow: visible !important; height: auto !important; }
     }
-    <?php if ($is_custom) echo $css; ?>
+    <?php if (isset($css)) echo $css; ?>
 </style>
 
 <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6 receipt-body">
-    <div class="max-w-4xl mx-auto fade-up">
+    <div class="max-w-4xl mx-auto fade-up print-container">
         
         <div class="flex items-center justify-between mb-6 print-hidden print:hidden">
             <div>
                 <a href="receipts.php" class="text-xs font-semibold text-indigo-500 hover:text-indigo-700 transition-colors uppercase tracking-wider mb-2 inline-flex items-center"><i class="fa-solid fa-arrow-left mr-1"></i> Back to Receipts</a>
                 <h1 class="text-2xl font-bold text-gray-900">Fee Receipt</h1>
             </div>
-            <div>
-                <button onclick="window.print()" class="bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-sm flex items-center">
+            <div class="flex items-center gap-3">
+                <select id="printSize" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="A4">A4 Size</option>
+                    <option value="A5">A5 Size</option>
+                    <option value="thermal">Thermal (80mm)</option>
+                </select>
+                <button onclick="applyPrintSizeAndPrint()" class="bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-sm flex items-center">
                     <i class="fa-solid fa-print mr-2"></i> Print Receipt
                 </button>
             </div>
         </div>
 
         <?php if ($receipt): ?>
-            <?php if ($is_custom): ?>
-                <?php echo str_replace(array_keys($replacements), array_values($replacements), $html); ?>
-            <?php else: ?>
-                <!-- Fallback template (original hardcoded HTML) -->
-                <div class="bg-white p-10 rounded-2xl shadow-sm border border-gray-100 print:shadow-none print:border-none print:p-0">
-                    <!-- Receipt Header -->
-                    <div class="flex justify-between items-start mb-10 pb-6 border-b border-gray-100">
-                        <div class="flex-1 text-center">
-                            <div class="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center text-white mx-auto mb-4 print:bg-gray-800">
-                                <i class="fa-solid fa-graduation-cap text-2xl"></i>
-                            </div>
-                            <h2 class="text-3xl font-bold text-gray-900 tracking-tight"><?php echo htmlspecialchars($school['school_name'] ?? 'ShalaHub School'); ?></h2>
-                            <p class="text-sm text-gray-500 mt-1">Fee Payment Receipt</p>
-                        </div>
-                        <div class="w-24 text-center">
-                            <?php echo $replacements['[qr_code]']; ?>
-                            <p class="text-[8px] text-gray-400 mt-1 tracking-wider uppercase">Scan to Verify</p>
-                        </div>
-                    </div>
-
-                    <!-- Receipt Details Grid -->
-                    <div class="grid grid-cols-2 gap-x-8 gap-y-6 mb-10">
-                        <div>
-                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Receipt Number</p>
-                            <p class="text-base font-semibold text-gray-900"><?php echo htmlspecialchars($receipt['receipt_no']); ?></p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Payment Date</p>
-                            <p class="text-base font-semibold text-gray-900"><?php echo $replacements['[payment_date]']; ?></p>
-                        </div>
-                        <div>
-                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Student Name</p>
-                            <p class="text-base font-semibold text-gray-900"><?php echo htmlspecialchars($receipt['first_name'] . ' ' . $receipt['last_name']); ?></p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Admission No</p>
-                            <p class="text-base font-semibold text-gray-900"><?php echo htmlspecialchars($receipt['admission_no'] ?? 'N/A'); ?></p>
-                        </div>
-                        <div>
-                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Class</p>
-                            <p class="text-base font-semibold text-gray-900"><?php echo htmlspecialchars($receipt['class_name'] ?? 'N/A'); ?></p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Payment Method</p>
-                            <p class="text-base font-semibold text-gray-900"><?php echo $replacements['[payment_method]']; ?></p>
-                        </div>
-                    </div>
-
-                    <!-- Payment Summary -->
-                    <div class="bg-gray-50 rounded-xl p-6 border border-gray-100">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm font-bold text-gray-900">Total Amount Paid</p>
-                                <p class="text-xs text-gray-500 mt-0.5">Non-refundable fee payment</p>
-                            </div>
-                            <div class="text-right">
-                                <p class="text-3xl font-bold text-indigo-600 tracking-tight">₹<?php echo number_format($receipt['amount'], 2); ?></p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Footer Signatures -->
-                    <div class="mt-16 flex justify-between px-8 text-center pt-8 border-t border-gray-100 print:mt-24">
-                        <div>
-                            <div class="w-32 border-b border-gray-300 mb-2 mx-auto"></div>
-                            <p class="text-xs font-semibold text-gray-500 uppercase">Cashier Signature</p>
-                        </div>
-                        <div>
-                            <div class="w-32 border-b border-gray-300 mb-2 mx-auto"></div>
-                            <p class="text-xs font-semibold text-gray-500 uppercase">Authorized Signatory</p>
-                        </div>
-                    </div>
-                    
-                    <div class="text-center mt-12 text-xs text-gray-400">
-                        <p>This is a computer-generated receipt and does not require a physical signature.</p>
-                    </div>
-                </div>
-            <?php endif; ?>
+            <?php echo str_replace(array_keys($replacements), array_values($replacements), $html); ?>
         <?php else: ?>
             <div class="bg-white p-12 text-center rounded-2xl shadow-sm border border-gray-100">
                 <div class="w-16 h-16 rounded-full bg-rose-50 flex items-center justify-center text-rose-500 mx-auto mb-4">
@@ -244,5 +178,29 @@ if ($receipt) {
         <?php endif; ?>
     </div>
 </main>
+
+<script>
+function applyPrintSizeAndPrint() {
+    const size = document.getElementById('printSize').value;
+    let styleTag = document.getElementById('dynamic-print-size');
+    if (!styleTag) {
+        styleTag = document.createElement('style');
+        styleTag.id = 'dynamic-print-size';
+        document.head.appendChild(styleTag);
+    }
+    
+    if (size === 'A4') {
+        styleTag.innerHTML = '@media print { @page { size: A4 portrait; margin: 0; } .print-container { max-width: 210mm !important; margin: 0 auto; } }';
+    } else if (size === 'A5') {
+        styleTag.innerHTML = '@media print { @page { size: A5 portrait; margin: 0; } .print-container { max-width: 148mm !important; margin: 0 auto; } }';
+    } else if (size === 'thermal') {
+        styleTag.innerHTML = '@media print { @page { size: 80mm auto; margin: 0; } .print-container { max-width: 80mm !important; margin: 0 auto; padding: 0 !important; } }';
+    }
+    
+    setTimeout(() => {
+        window.print();
+    }, 100);
+}
+</script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

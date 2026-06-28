@@ -67,7 +67,7 @@ if ($conn) {
                 SELECT COUNT(DISTINCT a.id) 
                 FROM assignments a
                 LEFT JOIN assignment_submissions s ON a.id = s.assignment_id AND s.student_id = :stid
-                WHERE a.class_id = :cid AND a.section_id = :secid AND a.school_id = :sid AND a.status = 'Published' AND s.id IS NULL
+                WHERE a.class_id = :cid AND (a.section_id = :secid OR a.section_id IS NULL OR a.section_id = 0 OR a.section_id = '') AND a.school_id = :sid AND a.status = 'Published' AND s.id IS NULL
             ");
             $stmtAss->execute([
                 ':stid' => $student_profile_id,

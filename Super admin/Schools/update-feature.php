@@ -37,7 +37,7 @@ try {
         exit;
     }
 
-    $all_features_list = ['student_management', 'hr_payroll', 'exams', 'fees', 'digital_locker', 'homework', 'study_materials', 'attendance'];
+    $all_features_list = ['student_management', 'hr_payroll', 'exams', 'fees', 'digital_locker', 'homework', 'study_materials', 'attendance', 'timetable', 'communication', 'reports', 'teachers', 'office_executives', 'academics'];
     
     if (empty($school['features'])) {
         $current_features = $all_features_list;

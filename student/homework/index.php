@@ -25,7 +25,7 @@ if ($conn) {
             FROM homework h 
             LEFT JOIN subjects s ON h.subject_id = s.id
             LEFT JOIN homework_submissions hs ON h.id = hs.homework_id AND hs.student_id = :student_id
-            WHERE h.class_id = :class_id AND h.section_id = :section_id AND hs.id IS NULL
+            WHERE h.class_id = :class_id AND (h.section_id = :section_id OR h.section_id IS NULL OR h.section_id = 0 OR h.section_id = '') AND hs.id IS NULL
             ORDER BY h.due_date ASC
         ");
         $stmt->execute([':student_id' => $student_id, ':class_id' => $class_id, ':section_id' => $section_id]);
@@ -37,7 +37,7 @@ if ($conn) {
             FROM homework h 
             LEFT JOIN subjects s ON h.subject_id = s.id
             JOIN homework_submissions hs ON h.id = hs.homework_id AND hs.student_id = :student_id
-            WHERE h.class_id = :class_id AND h.section_id = :section_id
+            WHERE h.class_id = :class_id AND (h.section_id = :section_id OR h.section_id IS NULL OR h.section_id = 0 OR h.section_id = '')
             ORDER BY hs.submitted_at DESC
         ");
         $stmt2->execute([':student_id' => $student_id, ':class_id' => $class_id, ':section_id' => $section_id]);

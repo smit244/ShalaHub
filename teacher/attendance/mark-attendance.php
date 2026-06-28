@@ -11,9 +11,6 @@ require_once __DIR__ . '/../../Super admin/config/database.php';
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-require_once __DIR__ . '/../../libs/PHPMailer/src/Exception.php';
-require_once __DIR__ . '/../../libs/PHPMailer/src/PHPMailer.php';
-require_once __DIR__ . '/../../libs/PHPMailer/src/SMTP.php';
 
 $database = new Database();
 $conn = $database->getConnection();
@@ -108,6 +105,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
                                 $mail->Body = EmailTemplate::getTemplate(htmlspecialchars($st['name']), $contentHtml);
                                 
                                 $mail->send();
+if (function_exists('createNotificationFromEmail')) {
+    $recipients = array_keys($mail->getAllRecipientAddresses());
+    foreach ($recipients as $rec_email) {
+        createNotificationFromEmail($rec_email, $mail->Subject, $mail->Body);
+    }
+}
                             }
                         }
                     } catch (Exception $e) {

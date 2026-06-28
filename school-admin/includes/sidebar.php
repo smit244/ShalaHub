@@ -37,19 +37,23 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
 
         <p class="px-4 pt-5 pb-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Academics</p>
 
-        <a href="<?php echo $basePath; ?>academic-years/index.php" class="nav-item <?php echo ($currentPage == 'academic-years') ? 'active' : ''; ?>">
+        <?php $l_acad = !has_feature('academics'); ?>
+        <a href="<?php echo $l_acad ? '/shalahub/locked_feature.php?feature=academics' : $basePath . 'academic-years/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'academic-years') ? 'active' : ''; ?> <?php echo $l_acad ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-calendar-alt"></i>
-            <span>Academic Years</span>
+            <span class="flex-1">Academic Years</span>
+            <?php if($l_acad): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
 
-        <a href="<?php echo $basePath; ?>classes/index.php" class="nav-item <?php echo ($currentPage == 'classes') ? 'active' : ''; ?>">
+        <a href="<?php echo $l_acad ? '/shalahub/locked_feature.php?feature=academics' : $basePath . 'classes/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'classes') ? 'active' : ''; ?> <?php echo $l_acad ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-chalkboard"></i>
-            <span>Classes & Sections</span>
+            <span class="flex-1">Classes & Sections</span>
+            <?php if($l_acad): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
 
-        <a href="<?php echo $basePath; ?>subjects/index.php" class="nav-item <?php echo ($currentPage == 'subjects') ? 'active' : ''; ?>">
+        <a href="<?php echo $l_acad ? '/shalahub/locked_feature.php?feature=academics' : $basePath . 'subjects/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'subjects') ? 'active' : ''; ?> <?php echo $l_acad ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-book-open"></i>
-            <span>Subjects</span>
+            <span class="flex-1">Subjects</span>
+            <?php if($l_acad): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
 
         <?php $l_stu = !has_feature('student_management'); ?>
@@ -66,14 +70,18 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <?php if($l_dig): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
 
-        <a href="<?php echo $basePath; ?>teachers/index.php" class="nav-item <?php echo ($currentPage == 'teachers') ? 'active' : ''; ?>">
+        <?php $l_teach = !has_feature('teachers'); ?>
+        <a href="<?php echo $l_teach ? '/shalahub/locked_feature.php?feature=teachers' : $basePath . 'teachers/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'teachers') ? 'active' : ''; ?> <?php echo $l_teach ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-user-tie"></i>
-            <span>Teachers</span>
+            <span class="flex-1">Teachers</span>
+            <?php if($l_teach): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
 
-        <a href="<?php echo $basePath; ?>timetable/index.php" class="nav-item <?php echo ($currentPage == 'timetable') ? 'active' : ''; ?>">
+        <?php $l_time = !has_feature('timetable'); ?>
+        <a href="<?php echo $l_time ? '/shalahub/locked_feature.php?feature=timetable' : $basePath . 'timetable/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'timetable') ? 'active' : ''; ?> <?php echo $l_time ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-regular fa-clock"></i>
-            <span>Timetable</span>
+            <span class="flex-1">Timetable</span>
+            <?php if($l_time): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
 
         <?php $l_att = !has_feature('attendance'); ?>
@@ -128,19 +136,25 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span>Custom Documents</span>
         </a>
 
-        <a href="<?php echo $basePath; ?>office-executives/index.php" class="nav-item <?php echo ($currentPage == 'office-executives') ? 'active' : ''; ?>">
+        <?php $l_exec = !has_feature('office_executives'); ?>
+        <a href="<?php echo $l_exec ? '/shalahub/locked_feature.php?feature=office_executives' : $basePath . 'office-executives/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'office-executives') ? 'active' : ''; ?> <?php echo $l_exec ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-users-gear"></i>
-            <span>Office Executives</span>
+            <span class="flex-1">Office Executives</span>
+            <?php if($l_exec): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
 
-        <a href="<?php echo $basePath; ?>reports/index.php" class="nav-item <?php echo ($currentPage == 'reports') ? 'active' : ''; ?>">
+        <?php $l_rep = !has_feature('reports'); ?>
+        <a href="<?php echo $l_rep ? '/shalahub/locked_feature.php?feature=reports' : $basePath . 'reports/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'reports') ? 'active' : ''; ?> <?php echo $l_rep ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-chart-pie"></i>
-            <span>Analytics & Reports</span>
+            <span class="flex-1">Analytics & Reports</span>
+            <?php if($l_rep): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
 
-        <a href="<?php echo $basePath; ?>communication/notices.php" class="nav-item <?php echo ($currentPage == 'communication') ? 'active' : ''; ?>">
+        <?php $l_comm = !has_feature('communication'); ?>
+        <a href="<?php echo $l_comm ? '/shalahub/locked_feature.php?feature=communication' : $basePath . 'communication/notices.php'; ?>" class="nav-item <?php echo ($currentPage == 'communication') ? 'active' : ''; ?> <?php echo $l_comm ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-regular fa-bell"></i>
-            <span>Communications</span>
+            <span class="flex-1">Communications</span>
+            <?php if($l_comm): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
 
         <a href="javascript:void(0)" class="nav-item opacity-50 cursor-not-allowed">
@@ -149,9 +163,25 @@ $schoolName = $_SESSION['school_name'] ?? 'School';
             <span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider ml-auto">Soon</span>
         </a>
 
-        <a href="<?php echo $basePath; ?>settings/school-settings.php" class="nav-item <?php echo ($currentPage == 'settings') ? 'active' : ''; ?>">
-            <i class="nav-icon fa-solid fa-sliders"></i>
-            <span>Settings</span>
+        <a href="<?php echo $basePath; ?>settings/school-settings.php" class="nav-item <?php echo ($currentPage == 'settings' && strpos($_SERVER['PHP_SELF'], 'payment.php') === false) ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-gear"></i><span>General Settings</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>settings/payment.php" class="nav-item <?php echo (strpos($_SERVER['PHP_SELF'], 'payment.php') !== false) ? 'active' : ''; ?>">
+            <i class="nav-icon fa-brands fa-cc-amazon-pay"></i>
+            <span>Payment Gateway</span>
+        </a>
+
+        <p class="px-4 pt-5 pb-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Account</p>
+
+        <a href="<?php echo $basePath; ?>subscription/upgrade.php" class="nav-item <?php echo ($currentPage == 'subscription' && strpos($_SERVER['PHP_SELF'], 'billing') === false) ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-crown text-amber-500"></i>
+            <span>My Subscription</span>
+        </a>
+
+        <a href="<?php echo $basePath; ?>subscription/billing.php" class="nav-item <?php echo (strpos($_SERVER['PHP_SELF'], 'billing') !== false) ? 'active' : ''; ?>">
+            <i class="nav-icon fa-solid fa-file-invoice-dollar"></i>
+            <span>Billing History</span>
         </a>
 
     </nav>

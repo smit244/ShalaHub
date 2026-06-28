@@ -135,23 +135,28 @@ $html = str_replace(array_keys($replacements), array_values($replacements), $htm
 <style>
     @media print {
         @page { margin: 0; size: auto; }
-        body { margin: 1.5cm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .print-hidden, aside, header { display: none !important; }
-        main { padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+        html, body { height: auto !important; overflow: visible !important; min-height: 100% !important; margin: 0 !important; padding: 0 !important; background: white !important; }
+        .print-hidden, .print\:hidden, aside, header { display: none !important; }
+        main, #main-content { padding: 0 !important; margin: 0 !important; overflow: visible !important; height: auto !important; }
     }
-    <?php echo $css; ?>
+    <?php if (isset($css)) echo $css; ?>
 </style>
 
 <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6 receipt-body">
-    <div class="max-w-4xl mx-auto fade-up">
+    <div class="max-w-4xl mx-auto fade-up print-container">
         
-        <div class="flex items-center justify-between mb-6 print-hidden">
+        <div class="flex items-center justify-between mb-6 print-hidden print:hidden">
             <div>
                 <a href="receipts.php" class="text-xs font-semibold text-indigo-500 hover:text-indigo-700 transition-colors uppercase tracking-wider mb-2 inline-flex items-center"><i class="fa-solid fa-arrow-left mr-1"></i> Back to Receipts</a>
                 <h1 class="text-2xl font-bold text-gray-900">Fee Receipt</h1>
             </div>
-            <div>
-                <button onclick="window.print()" class="bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-sm flex items-center">
+            <div class="flex items-center gap-3">
+                <select id="printSize" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="A4">A4 Size</option>
+                    <option value="A5">A5 Size</option>
+                    <option value="thermal">Thermal (80mm)</option>
+                </select>
+                <button onclick="applyPrintSizeAndPrint()" class="bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-sm flex items-center">
                     <i class="fa-solid fa-print mr-2"></i> Print Receipt
                 </button>
             </div>
@@ -161,5 +166,29 @@ $html = str_replace(array_keys($replacements), array_values($replacements), $htm
 
     </div>
 </main>
+
+<script>
+function applyPrintSizeAndPrint() {
+    const size = document.getElementById('printSize').value;
+    let styleTag = document.getElementById('dynamic-print-size');
+    if (!styleTag) {
+        styleTag = document.createElement('style');
+        styleTag.id = 'dynamic-print-size';
+        document.head.appendChild(styleTag);
+    }
+    
+    if (size === 'A4') {
+        styleTag.innerHTML = '@media print { @page { size: A4 portrait; margin: 0; } .print-container { max-width: 210mm !important; margin: 0 auto; } }';
+    } else if (size === 'A5') {
+        styleTag.innerHTML = '@media print { @page { size: A5 portrait; margin: 0; } .print-container { max-width: 148mm !important; margin: 0 auto; } }';
+    } else if (size === 'thermal') {
+        styleTag.innerHTML = '@media print { @page { size: 80mm auto; margin: 0; } .print-container { max-width: 80mm !important; margin: 0 auto; padding: 0 !important; } }';
+    }
+    
+    setTimeout(() => {
+        window.print();
+    }, 100);
+}
+</script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

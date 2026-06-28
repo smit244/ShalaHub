@@ -13,7 +13,7 @@ try {
     $pdo = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    $stmt = $pdo->prepare("SELECT template_id FROM school_template_settings WHERE school_id = ?");
+    $stmt = $pdo->prepare("SELECT template_id, template_name FROM school_template_settings WHERE school_id = ?");
     $stmt->execute([$schoolId]);
     $templates = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
@@ -100,13 +100,13 @@ $templateNames = [
                                         <i class="fa-solid <?php echo explode(' ', $iconClass)[0]; ?> <?php echo explode(' ', $iconClass)[1]; ?>"></i>
                                     </div>
                                     <div class="ml-4">
-                                        <div class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($tName); ?></div>
+                                        <div class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($t['template_name'] ?? $tName); ?></div>
                                     </div>
                                 </div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 uppercase">
-                                    Customized Default
+                                    Custom Document
                                 </span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">

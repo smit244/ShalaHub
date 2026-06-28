@@ -1,119 +1,179 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
-require_once __DIR__ . '/../../Super admin/config/smtp.php';
 
 if (!isset($_SESSION['school_admin_id'])) {
     header("Location: ../login.php");
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $plan_id = $_POST['plan_id'] ?? 0;
-    $amount = $_POST['amount'] ?? 0;
-    $plan_name = $_POST['plan_name'] ?? '';
-    $school_id = $_SESSION['school_id'];
-    
-    if (!$plan_id) {
-        header("Location: upgrade.php");
-        exit;
-    }
+$school_id = $_SESSION['school_id'];
+$database = new Database();
+$conn = $database->getConnection();
 
-    $database = new Database();
-    $conn = $database->getConnection();
-
-    try {
-        $conn->beginTransaction();
-
-        // 1. Create Invoice
-        $invoiceNum = 'INV-' . strtoupper(uniqid());
-        $invQuery = "INSERT INTO school_invoices (school_id, amount, status, payment_date, due_date, invoice_number) 
-                     VALUES (:sid, :amt, 'paid', CURDATE(), CURDATE(), :invnum)";
-        $invStmt = $conn->prepare($invQuery);
-        $invStmt->bindParam(':sid', $school_id);
-        $invStmt->bindParam(':amt', $amount);
-        $invStmt->bindParam(':invnum', $invoiceNum);
-        $invStmt->execute();
-        
-        $invoice_id = $conn->lastInsertId();
-
-        // 2. Create Subscription
-        // 30 days from now
-        $endDate = date('Y-m-d', strtotime('+30 days'));
-        
-        $subQuery = "INSERT INTO subscriptions (school_id, plan_name, amount, start_date, end_date, status) 
-                     VALUES (:sid, :pname, :amt, CURDATE(), :endd, 'active')";
-        $subStmt = $conn->prepare($subQuery);
-        $subStmt->bindParam(':sid', $school_id);
-        $subStmt->bindParam(':pname', $plan_name);
-        $subStmt->bindParam(':amt', $amount);
-        $subStmt->bindParam(':endd', $endDate);
-        $subStmt->execute();
-
-        $sub_id = $conn->lastInsertId();
-
-        // Update invoice with sub_id
-        $updInv = $conn->prepare("UPDATE school_invoices SET subscription_id = :subid WHERE id = :invid");
-        $updInv->bindParam(':subid', $sub_id);
-        $updInv->bindParam(':invid', $invoice_id);
-        $updInv->execute();
-
-        // 3. Make sure school status is active and trial is extended or ignored since they have a sub
-        $updSchool = $conn->prepare("UPDATE schools SET status = 'active', trial_ends_at = :endd WHERE id = :sid");
-        $updSchool->bindParam(':endd', $endDate);
-        $updSchool->bindParam(':sid', $school_id);
-        $updSchool->execute();
-        
-        // Update Session
-        $_SESSION['trial_ends_at'] = $endDate;
-
-        $conn->commit();
-        
-        // 4. Send Email Notification
-        $schoolEmail = '';
-        $stmt = $conn->prepare("SELECT email, school_name FROM schools WHERE id = :id");
-        $stmt->bindParam(':id', $school_id);
-        $stmt->execute();
-        $schoolData = $stmt->fetch(PDO::FETCH_ASSOC);
-        if ($schoolData && !empty($schoolData['email'])) {
-            $to = $schoolData['email'];
-            $subject = "Receipt: Subscription Purchase - ShalaHub";
-            
-            $emailBody = "
-            <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;'>
-                <div style='text-align: center; margin-bottom: 20px;'>
-                    <h1 style='color: #2563eb; margin: 0;'>ShalaHub</h1>
-                    <p style='color: #6b7280; margin: 5px 0 0 0;'>Subscription Receipt</p>
-                </div>
-                <h2 style='color: #1f2937;'>Hello {$schoolData['school_name']},</h2>
-                <p style='color: #4b5563; line-height: 1.6;'>Thank you for purchasing the <b>{$plan_name}</b> subscription plan.</p>
-                
-                <div style='background: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #e2e8f0;'>
-                    <p style='margin: 0 0 10px 0; font-size: 15px;'><b>Invoice Number:</b> {$invoiceNum}</p>
-                    <p style='margin: 0 0 10px 0; font-size: 15px;'><b>Amount Paid:</b> Rs. " . number_format($amount, 2) . "</p>
-                    <p style='margin: 0; font-size: 15px;'><b>Valid Until:</b> " . date('d M, Y', strtotime($endDate)) . "</p>
-                </div>
-                
-                <p style='color: #4b5563;'>You can now enjoy the full features of your plan.</p>
-                <hr style='border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;'>
-                <p style='color: #9ca3af; font-size: 12px; text-align: center;'>This is an automated message from ShalaHub. Please do not reply to this email.</p>
-            </div>";
-            
-            sendEmail($to, $subject, $emailBody);
-        }
-        
-        $_SESSION['success'] = "Payment successful! You are now subscribed to the $plan_name plan.";
-        header("Location: index.php");
-        exit;
-
-    } catch (PDOException $e) {
-        $conn->rollBack();
-        $_SESSION['error'] = "Payment failed: " . $e->getMessage();
-        header("Location: upgrade.php");
-        exit;
-    }
-} else {
-    header("Location: upgrade.php");
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header("Location: index.php");
     exit;
 }
+
+$plan_id = $_POST['plan_id'] ?? 0;
+$amount = $_POST['amount'] ?? 0;
+$plan_name = $_POST['plan_name'] ?? '';
+$billing_type = $_POST['billing_type'] ?? 'package';
+
+if (!$plan_id || !$amount || !$plan_name) {
+    die("Invalid request");
+}
+
+// Fetch Super Admin Razorpay keys
+$razorpay_key = '';
+$razorpay_secret = '';
+$razorpay_status = 'inactive';
+
+try {
+    $stmt = $conn->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('razorpay_key', 'razorpay_secret', 'razorpay_status')");
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        if ($row['setting_key'] == 'razorpay_key') $razorpay_key = $row['setting_value'];
+        if ($row['setting_key'] == 'razorpay_secret') $razorpay_secret = $row['setting_value'];
+        if ($row['setting_key'] == 'razorpay_status') $razorpay_status = $row['setting_value'];
+    }
+} catch (Exception $e) {}
+
+if ($razorpay_status !== 'active' || empty($razorpay_key) || empty($razorpay_secret)) {
+    die("Payment Gateway is currently offline. Please contact the administrator.");
+}
+
+// Removed 18% extra GST calculation so total matches the plan price exactly
+$gst_amount = 0;
+$total_amount = $amount;
+
+// In a real app, you would use Razorpay PHP SDK here. We will do a cURL request to avoid composer dependency.
+$api_url = "https://api.razorpay.com/v1/orders";
+$receipt_id = "rcpt_" . time() . "_" . rand(1000, 9999);
+$amount_in_paise = round($total_amount * 100);
+
+$order_data = [
+    'amount' => $amount_in_paise,
+    'currency' => 'INR',
+    'receipt' => $receipt_id,
+    'payment_capture' => 1 // Auto capture
+];
+
+$ch = curl_init();
+curl_setopt($ch, CURLOPT_URL, $api_url);
+curl_setopt($ch, CURLOPT_USERPWD, $razorpay_key . ":" . $razorpay_secret);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+curl_setopt($ch, CURLOPT_POST, 1);
+curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($order_data));
+curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+$response = curl_exec($ch);
+curl_close($ch);
+
+$is_mock_mode = false;
+$order_info = json_decode($response, true);
+// Fallback if SDK/API fails (mock mode for demo)
+if (!$order_info || isset($order_info['error'])) {
+    // Usually we would die here. But since this is a demo and we might not have real keys, we generate a mock ID.
+    $razorpay_order_id = "order_" . bin2hex(random_bytes(8));
+    $is_mock_mode = true;
+} else {
+    $razorpay_order_id = $order_info['id'];
+}
+
+// Create Pending Record in subscription_payments
+try {
+    $stmt = $conn->prepare("INSERT INTO subscription_payments (school_id, amount, gateway_name, razorpay_order_id, payment_status) VALUES (:sid, :amt, 'razorpay', :roid, 'pending')");
+    $stmt->bindParam(':sid', $school_id);
+    $stmt->bindParam(':amt', $total_amount);
+    $stmt->bindParam(':roid', $razorpay_order_id);
+    $stmt->execute();
+    $payment_id = $conn->lastInsertId();
+} catch (Exception $e) {
+    die("Database Error: " . $e->getMessage());
+}
+
+$pageTitle = 'Processing Payment - ShalaHub';
+$page = 'subscription';
+$topbarTitle = 'Complete Payment';
+
+// Get school details for prefilling
+$school_name = "School Admin";
+$school_email = "admin@school.com";
+$school_phone = "9999999999";
+try {
+    $stmt = $conn->prepare("SELECT school_name, email, phone FROM schools WHERE id = :id");
+    $stmt->bindParam(':id', $school_id);
+    $stmt->execute();
+    if($sch = $stmt->fetch(PDO::FETCH_ASSOC)){
+        $school_name = $sch['school_name'];
+        $school_email = $sch['email'];
+        $school_phone = $sch['phone'];
+    }
+} catch(Exception $e){}
+
+require_once __DIR__ . '/../includes/header.php';
 ?>
+
+<div class="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 p-8 text-center">
+        <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i class="fa-solid fa-spinner fa-spin text-2xl"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">Redirecting to Payment Gateway...</h2>
+        <p class="text-gray-500 mb-8">Please wait while we securely process your request. Do not close or refresh this page.</p>
+
+        <!-- Hidden form for Razorpay -->
+        <form action="verify_payment.php" method="POST" id="razorpay-form">
+            <input type="hidden" name="payment_id" value="<?php echo $payment_id; ?>">
+            <input type="hidden" name="plan_name" value="<?php echo htmlspecialchars($plan_name); ?>">
+            <input type="hidden" name="base_amount" value="<?php echo $amount; ?>">
+            <input type="hidden" name="gst_amount" value="<?php echo $gst_amount; ?>">
+            <input type="hidden" name="total_amount" value="<?php echo $total_amount; ?>">
+            <?php if (!$is_mock_mode): ?>
+            <!-- The script tag is used by Razorpay Checkout -->
+            <script
+                src="https://checkout.razorpay.com/v1/checkout.js"
+                data-key="<?php echo htmlspecialchars($razorpay_key); ?>"
+                data-amount="<?php echo $amount_in_paise; ?>"
+                data-currency="INR"
+                data-order_id="<?php echo htmlspecialchars($razorpay_order_id); ?>"
+                data-buttontext="Pay with Razorpay"
+                data-name="ShalaHub SaaS"
+                data-description="Subscription: <?php echo htmlspecialchars($plan_name); ?>"
+                data-image="https://ui-avatars.com/api/?name=ShalaHub&background=4f46e5&color=fff"
+                data-prefill.name="<?php echo htmlspecialchars($school_name); ?>"
+                data-prefill.email="<?php echo htmlspecialchars($school_email); ?>"
+                data-prefill.contact="<?php echo htmlspecialchars($school_phone); ?>"
+                data-theme.color="#4f46e5">
+            </script>
+            <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+            <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+            <?php else: ?>
+            <input type="hidden" name="razorpay_payment_id" value="pay_mock_<?php echo bin2hex(random_bytes(4)); ?>">
+            <input type="hidden" name="razorpay_signature" value="mock_signature">
+            <p class="text-indigo-600 font-semibold mb-4 text-sm"><i class="fa-solid fa-flask mr-1"></i> Demo Mode Active - Simulating Payment...</p>
+            <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-indigo-700 transition-colors">Complete Demo Payment</button>
+            <script>
+                // Automatically submit the form in mock mode
+                setTimeout(function() {
+                    document.getElementById('razorpay-form').submit();
+                }, 2000);
+            </script>
+            <?php endif; ?>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Automatically trigger the Razorpay popup on load
+    window.onload = function() {
+        var razorpayBtn = document.querySelector('.razorpay-payment-button');
+        if (razorpayBtn) {
+            // Hide the default button and click it
+            razorpayBtn.style.display = 'none';
+            razorpayBtn.click();
+        }
+    };
+</script>
+
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

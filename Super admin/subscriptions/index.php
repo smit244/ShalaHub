@@ -88,8 +88,19 @@ require_once __DIR__ . '/../includes/topbar.php';
                                             <p class="text-xs text-gray-500">Start: <?php echo date('d M Y', strtotime($sub['start_date'])); ?></p>
                                             <p class="text-xs font-semibold text-gray-700 mt-1">End: <?php echo date('d M Y', strtotime($sub['end_date'])); ?></p>
                                         </td>
-                                        <td class="px-6 py-4 text-right font-bold text-gray-800">
-                                            ₹<?php echo number_format($sub['amount'], 2); ?>
+                                        <td class="px-6 py-4 text-right">
+                                            <div class="font-bold text-gray-800">₹<?php echo number_format($sub['amount'], 2); ?></div>
+                                            <div class="mt-1">
+                                                <?php if(($sub['gateway_name'] ?? 'offline') == 'razorpay'): ?>
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 uppercase tracking-wider">
+                                                        <i class="fa-brands fa-cc-amazon-pay mr-1"></i> Razorpay
+                                                    </span>
+                                                <?php else: ?>
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-600 uppercase tracking-wider">
+                                                        <i class="fa-solid fa-money-bill mr-1"></i> Offline
+                                                    </span>
+                                                <?php endif; ?>
+                                            </div>
                                         </td>
                                         <td class="px-6 py-4 text-center">
                                             <?php if ($sub['status'] == 'active'): ?>
