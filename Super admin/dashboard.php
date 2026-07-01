@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/config/database.php';
 
 // Check if admin is logged in
@@ -90,7 +90,7 @@ try {
 
 } catch (PDOException $e) {}
 
-$pageTitle = 'Super Admin Dashboard - ShalaHub';
+$pageTitle = 'Super Admin Dashboard - SchoolOS';
 $page = 'dashboard';
 $topbarTitle = 'Dashboard Overview';
 $extraScripts = '<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>';
@@ -135,7 +135,7 @@ require_once __DIR__ . '/includes/topbar.php';
                 <div class="lg:col-span-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                     
                     <!-- Card 1: Schools -->
-                    <a href="/shalahub/Super admin/Schools/index.php" class="kpi-card p-6 flex flex-col justify-between h-48 relative overflow-hidden group">
+                    <a href="/schoolos/Super admin/Schools/index.php" class="kpi-card p-6 flex flex-col justify-between h-48 relative overflow-hidden group">
                         <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50/20 rounded-full translate-x-8 -translate-y-8 group-hover:scale-110 transition-transform duration-300"></div>
                         <div class="flex justify-between items-start relative z-10">
                             <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-blue-400 text-white flex items-center justify-center text-lg shadow-md shadow-blue-200/50">
@@ -154,7 +154,7 @@ require_once __DIR__ . '/includes/topbar.php';
                     </a>
 
                     <!-- Card 2: Revenue -->
-                    <a href="/shalahub/Super admin/revenue/index.php" class="kpi-card p-6 flex flex-col justify-between h-48 relative overflow-hidden group">
+                    <a href="/schoolos/Super admin/revenue/index.php" class="kpi-card p-6 flex flex-col justify-between h-48 relative overflow-hidden group">
                         <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-50/20 rounded-full translate-x-8 -translate-y-8 group-hover:scale-110 transition-transform duration-300"></div>
                         <div class="flex justify-between items-start relative z-10">
                             <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-emerald-400 text-white flex items-center justify-center text-lg shadow-md shadow-emerald-200/50">
@@ -179,7 +179,7 @@ require_once __DIR__ . '/includes/topbar.php';
                     </a>
 
                     <!-- Card 3: Subscriptions -->
-                    <a href="/shalahub/Super admin/subscriptions/index.php" class="kpi-card p-6 flex flex-col justify-between h-48 relative overflow-hidden group">
+                    <a href="/schoolos/Super admin/subscriptions/index.php" class="kpi-card p-6 flex flex-col justify-between h-48 relative overflow-hidden group">
                         <div class="absolute top-0 right-0 w-24 h-24 bg-indigo-50/20 rounded-full translate-x-8 -translate-y-8 group-hover:scale-110 transition-transform duration-300"></div>
                         <div class="flex justify-between items-start relative z-10">
                             <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-400 text-white flex items-center justify-center text-lg shadow-md shadow-indigo-200/50">
@@ -226,7 +226,7 @@ require_once __DIR__ . '/includes/topbar.php';
                 <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm relative min-h-[300px] flex flex-col">
                     <div class="flex justify-between items-center mb-6">
                         <h3 class="text-base font-bold text-gray-800">Recently Onboarded Schools</h3>
-                        <a href="/shalahub/Super admin/Schools/index.php" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">View All Schools</a>
+                        <a href="/schoolos/Super admin/Schools/index.php" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">View All Schools</a>
                     </div>
                     
                     <div class="overflow-x-auto">

@@ -17,7 +17,7 @@ function set_remember_token($user_id) {
     
     if ($stmt->execute()) {
         // Set cookie for 10 years (Always keep login)
-        setcookie('shalahub_remember', $token, time() + 315360000, "/");
+        setcookie('schoolos_remember', $token, time() + 315360000, "/");
     }
 }
 
@@ -32,18 +32,18 @@ function clear_remember_token($user_id) {
     $stmt->bindParam(':id', $user_id);
     $stmt->execute();
     
-    setcookie('shalahub_remember', '', time() - 3600, "/");
+    setcookie('schoolos_remember', '', time() - 3600, "/");
 }
 
 /**
  * Checks for auto-login cookie and logs the user in if valid.
  */
 function check_auto_login($role) {
-    if (!isset($_COOKIE['shalahub_remember'])) {
+    if (!isset($_COOKIE['schoolos_remember'])) {
         return false;
     }
     
-    $token = $_COOKIE['shalahub_remember'];
+    $token = $_COOKIE['schoolos_remember'];
     $hash = hash('sha256', $token);
     
     $db = new Database();
@@ -74,6 +74,8 @@ function check_auto_login($role) {
         
         // Log them in by setting session variables
         $_SESSION['school_id'] = $user['school_id'];
+        unset($_SESSION['saas_check_time']);
+        unset($_SESSION['school_status']);
         
         switch ($role) {
             case 'student':

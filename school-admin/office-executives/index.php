@@ -1,6 +1,6 @@
 <?php
 $page = 'office-executives';
-$pageTitle = 'Manage Office Executives - Shalahub';
+$pageTitle = 'Manage Office Executives - Schoolos';
 $topbarTitle = 'Office Executives Directory';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -87,8 +87,8 @@ if ($conn) {
                             <tr class="hover:bg-gray-50 transition-colors">
                                 <td class="p-4">
                                     <div class="flex items-center">
-                                        <?php if (!empty($executive['photo']) && file_exists(__DIR__ . '/../../uploads/profiles/' . $executive['photo'])): ?>
-                                            <img src="/shalahub/uploads/profiles/<?php echo htmlspecialchars($executive['photo']); ?>" class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-200">
+                                        <?php if (!empty($executive['photo']) && file_exists(__DIR__ . '/../../uploads/school_' . $school_id . '/profiles/' . $executive['photo'])): ?>
+                                            <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/profiles/<?php echo htmlspecialchars($executive['photo']); ?>" class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-200">
                                         <?php else: ?>
                                             <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mr-3 font-bold text-sm border border-blue-200">
                                                 <?php echo strtoupper(substr($executive['name'], 0, 1)); ?>

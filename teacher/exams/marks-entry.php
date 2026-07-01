@@ -1,6 +1,6 @@
 <?php
 $page = 'exams';
-$pageTitle = 'Enter Marks - ShalaHub';
+$pageTitle = 'Enter Marks - SchoolOS';
 $topbarTitle = 'Marks Entry';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -88,7 +88,13 @@ if ($conn) {
     $stmt_classes->execute([':sid' => $school_id]);
     $classes = $stmt_classes->fetchAll(PDO::FETCH_ASSOC);
 
-    $stmt_subs = $conn->prepare("SELECT id, subject_name FROM subjects WHERE school_id = :sid ORDER BY subject_name ASC");
+    $stmt_subs = $conn->prepare("
+        SELECT s.id, s.subject_name, c.class_name 
+        FROM subjects s 
+        LEFT JOIN classes c ON s.class_id = c.id 
+        WHERE s.school_id = :sid 
+        ORDER BY c.class_name ASC, s.subject_name ASC
+    ");
     $stmt_subs->execute([':sid' => $school_id]);
     $subjects = $stmt_subs->fetchAll(PDO::FETCH_ASSOC);
 }
@@ -205,7 +211,7 @@ foreach ($exams as $e) {
                     <option value="">-- Choose --</option>
                     <?php foreach ($subjects as $sub): ?>
                         <option value="<?php echo $sub['id']; ?>" <?php echo $selected_subject == $sub['id'] ? 'selected' : ''; ?>>
-                            <?php echo htmlspecialchars($sub['subject_name']); ?>
+                            <?php echo htmlspecialchars($sub['subject_name'] . ' (' . $sub['class_name'] . ')'); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>

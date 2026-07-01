@@ -1,6 +1,6 @@
 <?php
 $page = 'teachers';
-$pageTitle = 'Add New Teacher - Shalahub';
+$pageTitle = 'Add New Teacher - Schoolos';
 $topbarTitle = 'Teacher Registration';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -89,11 +89,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 
                 // Send Email with credentials
-                $subject = "Welcome to ShalaHub - Your Teacher Account Details";
+                $subject = "Welcome to SchoolOS - Your Teacher Account Details";
                 $emailBody = "
                 <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;'>
                     <div style='text-align: center; margin-bottom: 20px;'>
-                        <h1 style='color: #2563eb; margin: 0;'>ShalaHub</h1>
+                        <h1 style='color: #2563eb; margin: 0;'>SchoolOS</h1>
                         <p style='color: #6b7280; margin: 5px 0 0 0;'>Teacher Portal</p>
                     </div>
                     <h2 style='color: #1f2937;'>Welcome, {$full_name}!</h2>
@@ -104,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                     <p style='color: #dc2626; font-size: 13px; line-height: 1.5;'>⚠️ For security reasons, we strongly recommend changing your password after your first login.</p>
                     <hr style='border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;'>
-                    <p style='color: #9ca3af; font-size: 12px; text-align: center;'>This is an automated message from ShalaHub. Please do not reply to this email.</p>
+                    <p style='color: #9ca3af; font-size: 12px; text-align: center;'>This is an automated message from SchoolOS. Please do not reply to this email.</p>
                 </div>";
                 
                 $emailSent = sendEmail($email, $subject, $emailBody);

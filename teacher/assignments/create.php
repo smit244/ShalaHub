@@ -1,6 +1,6 @@
 <?php
 $page = 'assignments';
-$pageTitle = 'Create Assignment - ShalaHub';
+$pageTitle = 'Create Assignment - SchoolOS';
 $topbarTitle = 'Create New Assignment';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $file_path = null;
 
         if (isset($_FILES['document']) && $_FILES['document']['error'] === UPLOAD_ERR_OK) {
-            $upload_dir = __DIR__ . '/../../uploads/assignments/';
+            $upload_dir = __DIR__ . '/../../uploads/school_' . $school_id . '/assignments/';
             if (!is_dir($upload_dir)) {
                 mkdir($upload_dir, 0777, true);
             }

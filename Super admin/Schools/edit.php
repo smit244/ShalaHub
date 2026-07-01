@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -21,6 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phone = $_POST['phone'] ?? '';
     $address = $_POST['address'] ?? '';
     $status = $_POST['status'] ?? 'active';
+    $institution_type = $_POST['institution_type'] ?? 'school';
+    $trial_ends_at = !empty($_POST['trial_ends_at']) ? $_POST['trial_ends_at'] : null;
     
 
 
@@ -31,13 +33,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        $updateQuery = "UPDATE schools SET school_name = :name, school_code = :code, phone = :phone, address = :address, status = :status WHERE id = :id";
+        $updateQuery = "UPDATE schools SET school_name = :name, school_code = :code, phone = :phone, address = :address, status = :status, institution_type = :institution_type, trial_ends_at = :trial_ends_at WHERE id = :id";
         $stmt = $conn->prepare($updateQuery);
         $stmt->bindParam(':name', $school_name);
         $stmt->bindParam(':code', $school_code);
         $stmt->bindParam(':phone', $phone);
         $stmt->bindParam(':address', $address);
         $stmt->bindParam(':status', $status);
+        $stmt->bindParam(':institution_type', $institution_type);
+        $stmt->bindParam(':trial_ends_at', $trial_ends_at);
         $stmt->bindParam(':id', $id);
         $stmt->execute();
         
@@ -69,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = 'Edit School - ShalaHub';
+$pageTitle = 'Edit School - SchoolOS';
 $page = 'schools';
 $topbarTitle = 'Edit School';
 $backUrl = 'index.php';
@@ -104,6 +108,21 @@ require_once __DIR__ . '/../includes/topbar.php';
                     
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         
+                        <!-- Institution Type -->
+                        <div class="col-span-1 md:col-span-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Institution Type <span class="text-red-500">*</span></label>
+                            <div class="flex gap-4">
+                                <label class="flex items-center space-x-2 cursor-pointer bg-gray-50 border border-gray-200 px-4 py-2 rounded-lg hover:bg-gray-100">
+                                    <input type="radio" name="institution_type" value="school" <?php echo ($school['institution_type'] === 'school') ? 'checked' : ''; ?> class="text-indigo-600 focus:ring-indigo-500">
+                                    <span class="font-medium text-gray-700"><i class="fa-solid fa-school mr-2 text-gray-400"></i>School</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer bg-gray-50 border border-gray-200 px-4 py-2 rounded-lg hover:bg-gray-100">
+                                    <input type="radio" name="institution_type" value="college" <?php echo ($school['institution_type'] === 'college') ? 'checked' : ''; ?> class="text-indigo-600 focus:ring-indigo-500">
+                                    <span class="font-medium text-gray-700"><i class="fa-solid fa-building-columns mr-2 text-gray-400"></i>College</span>
+                                </label>
+                            </div>
+                        </div>
+
                         <!-- School Name -->
                         <div class="col-span-1 md:col-span-2">
                             <label class="block text-sm font-semibold text-gray-700 mb-2">School Name <span class="text-red-500">*</span></label>
@@ -123,6 +142,13 @@ require_once __DIR__ . '/../includes/topbar.php';
                                 <option value="active" <?php echo ($school['status'] == 'active') ? 'selected' : ''; ?>>Active</option>
                                 <option value="inactive" <?php echo ($school['status'] == 'inactive') ? 'selected' : ''; ?>>Inactive</option>
                             </select>
+                        </div>
+                        
+                        <!-- Trial End Date -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Trial End Date (Optional)</label>
+                            <input type="date" name="trial_ends_at" value="<?php echo htmlspecialchars($school['trial_ends_at'] ?? ''); ?>" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                            <p class="text-xs text-gray-500 mt-1">Leave empty if no trial expiration.</p>
                         </div>
 
                         <!-- Email (Read Only - Typically you shouldn't change the main login email easily without extra logic) -->

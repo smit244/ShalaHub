@@ -1,6 +1,6 @@
 <?php
 try {
-    $c = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
+    $c = new PDO('mysql:host=localhost;dbname=schoolos', 'root', '');
     $c->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
     $sql = "CREATE TABLE IF NOT EXISTS documents (

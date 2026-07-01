@@ -1,7 +1,7 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 $page = 'my-subjects';
-$pageTitle = 'Syllabus Tracker - ShalaHub';
+$pageTitle = 'Syllabus Tracker - SchoolOS';
 $topbarTitle = 'Syllabus Management';
 
 $subject_id = $_GET['id'] ?? 1;

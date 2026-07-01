@@ -1,6 +1,6 @@
 <?php
 $page = 'syllabus';
-$pageTitle = 'Syllabus - ShalaHub';
+$pageTitle = 'Syllabus - SchoolOS';
 $topbarTitle = 'Syllabus Management';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -119,7 +119,7 @@ if ($conn) {
                         </button>
                     </div>
                     <?php if (!empty($item['file_path'])): ?>
-                    <a href="/shalahub/uploads/syllabus/<?php echo htmlspecialchars($item['file_path']); ?>" target="_blank" class="text-sm font-bold text-indigo-600 hover:text-indigo-800 transition-colors flex items-center">
+                    <a href="/schoolos/uploads/school_<?php echo $school_id; ?>/syllabus/<?php echo htmlspecialchars($item['file_path']); ?>" target="_blank" class="text-sm font-bold text-indigo-600 hover:text-indigo-800 transition-colors flex items-center">
                         <i class="fa-solid fa-download mr-1"></i> Download
                     </a>
                     <?php endif; ?>

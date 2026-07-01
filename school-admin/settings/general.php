@@ -1,6 +1,6 @@
 <?php
 $page = 'settings';
-$pageTitle = 'General Settings - Shalahub';
+$pageTitle = 'General Settings - Schoolos';
 $topbarTitle = 'School Settings';
 
 require_once __DIR__ . '/../includes/header.php';

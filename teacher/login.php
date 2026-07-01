@@ -1,6 +1,6 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/auth_helper.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/auth_helper.php';
 
 if (check_auto_login('teacher')) {
     header("Location: dashboard.php");
@@ -18,7 +18,7 @@ $theme_color = $_SESSION['theme_color'] ?? '#4f46e5';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Login - Shalahub</title>
+    <title>Teacher Login - Schoolos</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

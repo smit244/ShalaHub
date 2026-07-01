@@ -1,5 +1,5 @@
 <?php
-$url = 'http://localhost/shalahub/office-executive/document-templates/edit-default.php?id=fee_receipt';
+$url = 'http://localhost/schoolos/office-executive/document-templates/edit-default.php?id=fee_receipt';
 $data = ['action' => 'save_template', 'html' => '<p>Test html</p>', 'css' => 'p { color: red; }'];
 $options = [
     'http' => [

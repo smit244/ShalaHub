@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 if (!isset($_SESSION['teacher_id'])) {
@@ -24,7 +24,7 @@ if ($conn && $id > 0) {
             $stmt = $conn->prepare("DELETE FROM study_materials WHERE id = :id AND school_id = :sid");
             $stmt->execute([':id' => $id, ':sid' => $school_id]);
             
-            $file_path = __DIR__ . '/../../uploads/study_materials/' . $row['file_path'];
+            $file_path = __DIR__ . '/../../uploads/school_' . $school_id . '/study_materials/' . $row['file_path'];
             if (file_exists($file_path)) {
                 unlink($file_path);
             }

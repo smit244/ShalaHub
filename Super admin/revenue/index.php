@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -31,7 +31,7 @@ try {
     $error = "Error fetching revenue data: " . $e->getMessage();
 }
 
-$pageTitle = 'Revenue Overview - ShalaHub';
+$pageTitle = 'Revenue Overview - SchoolOS';
 $page = 'revenue'; // Set page for active sidebar highlight
 $topbarTitle = 'Revenue';
 $breadcrumbs = [

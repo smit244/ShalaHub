@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
@@ -143,7 +143,7 @@ try {
                 $headers = "MIME-Version: 1.0\r\n";
                 $headers .= "Content-type: text/html; charset=UTF-8\r\n";
                 $schoolName = isset($_SESSION['school_name']) ? $_SESSION['school_name'] : 'School Administration';
-                $headers .= "From: {$schoolName} <noreply@shalahub.com>\r\n";
+                $headers .= "From: {$schoolName} <noreply@schoolos.com>\r\n";
                 $sent = @mail($r['email'], $subject, nl2br(htmlspecialchars($message)), $headers);
             }
 

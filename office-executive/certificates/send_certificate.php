@@ -1,6 +1,6 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
-    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 }
 
 require_once __DIR__ . '/../../Super admin/config/database.php';
@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             if ($request_id) {
                 // Update existing request
-                $file_path = "/shalahub/student/certificates/view.php?id=" . $request_id;
+                $file_path = "/schoolos/student/certificates/view.php?id=" . $request_id;
                 $stmt = $conn->prepare("UPDATE certificates SET file_path = :file_path, issue_date = CURDATE() WHERE id = :id");
                 $stmt->execute([':file_path' => $file_path, ':id' => $request_id]);
             } else {
@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->execute([':student_id' => $student_id, ':type' => $certificate_type]);
                 $new_id = $conn->lastInsertId();
                 
-                $file_path = "/shalahub/student/certificates/view.php?id=" . $new_id;
+                $file_path = "/schoolos/student/certificates/view.php?id=" . $new_id;
                 $updateStmt = $conn->prepare("UPDATE certificates SET file_path = :file_path WHERE id = :id");
                 $updateStmt->execute([':file_path' => $file_path, ':id' => $new_id]);
             }

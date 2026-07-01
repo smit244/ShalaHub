@@ -1,6 +1,6 @@
 <?php
 $page = 'exams';
-$pageTitle = 'Report Card - Shalahub';
+$pageTitle = 'Report Card - Schoolos';
 $topbarTitle = 'Student Report Card';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -15,13 +15,13 @@ $error = '';
 $database = new Database();
 $conn = $database->getConnection();
 
-$school_name = "ShalaHub School";
+$school_name = "SchoolOS School";
 $exams = [];
 $classes = [];
 
 if ($conn) {
     try {
-        $stmt_sch = $conn->prepare("SELECT school_name FROM schools WHERE id = :id");
+        $stmt_sch = $conn->prepare("SELECT school_name, address, phone, email, logo FROM schools WHERE id = :id");
         $stmt_sch->execute([':id' => $school_id]);
         $sch = $stmt_sch->fetch(PDO::FETCH_ASSOC);
         if ($sch) $school_name = $sch['school_name'];
@@ -175,17 +175,24 @@ if ($student_id && $report_data) {
             $marks_html .= '</tbody></table>
 </div>';
 
-            $photoPath = !empty($report_data['student']['doc_passport']) ? "/shalahub/" . htmlspecialchars($report_data['student']['doc_passport']) : "/shalahub/assets/images/default-avatar.png";
+            $photoPath = !empty($report_data['student']['doc_passport']) ? "/schoolos/" . htmlspecialchars($report_data['student']['doc_passport']) : "/schoolos/assets/images/default-avatar.png";
             $photoHtml = '<img src="' . $photoPath . '" alt="Student Photo" style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;">';
 
             $verifyString = "marksheet-" . $student_id . "-" . $selected_exam;
             $verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
-            $verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=marksheet&student_id=" . $student_id . "&exam_id=" . $selected_exam . "&hash=" . $verifyHash;
+            $verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/schoolos/verify.php?type=marksheet&student_id=" . $student_id . "&exam_id=" . $selected_exam . "&hash=" . $verifyHash;
             $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($verifyUrl);
             $qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . '" alt="Verify QR Code" style="width: 100px; height: 100px; mix-blend-mode: multiply;">';
 
+            $schoolLogoPath = (!empty($sch) && !empty($sch['logo'])) ? "/schoolos/uploads/school_" . $school_id . "/logos/" . htmlspecialchars($sch['logo']) : "";
+            $schoolLogoHtml = $schoolLogoPath ? '<img src="' . $schoolLogoPath . '" alt="School Logo" style="max-height: 100px; width: auto; object-fit: contain;">' : '';
+
             $replacements = [
                 '[school_name]' => htmlspecialchars($school_name),
+                '[school_address]' => htmlspecialchars($sch['address'] ?? ''),
+                '[school_phone]' => htmlspecialchars($sch['phone'] ?? ''),
+                '[school_email]' => htmlspecialchars($sch['email'] ?? ''),
+                '[school_logo]' => $schoolLogoHtml,
                 '[student_name]' => htmlspecialchars($report_data['student']['first_name'] . ' ' . $report_data['student']['last_name']),
                 '[class]' => htmlspecialchars($report_data['student']['class_name']),
                 '[roll_no]' => htmlspecialchars($report_data['student']['roll_no'] ?: '-'),

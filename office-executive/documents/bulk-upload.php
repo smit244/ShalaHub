@@ -1,6 +1,6 @@
 <?php
 $page = 'bulk_upload';
-$pageTitle = 'Bulk Upload Documents - Shalahub';
+$pageTitle = 'Bulk Upload Documents - Schoolos';
 $topbarTitle = 'Bulk Document Upload';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_bulk'])) {
     $successCount = 0;
     
     if (isset($_FILES['bulk_files']) && is_array($_FILES['bulk_files']['name'])) {
-        $uploadDir = __DIR__ . '/../../uploads/documents/';
+        $uploadDir = __DIR__ . '/../../uploads/school_' . $school_id . '/documents/';
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0777, true);
         }

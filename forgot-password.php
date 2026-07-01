@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/Super admin/config/database.php';
 require_once __DIR__ . '/PHPMailer-master/src/Exception.php';
 require_once __DIR__ . '/PHPMailer-master/src/PHPMailer.php';
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $mail->addCustomHeader('X-Auto-Response-Suppress', 'All');
                 $mail->addCustomHeader('Auto-Submitted', 'auto-generated');
 
-                $mail->setFrom(SMTP_FROM_EMAIL, 'ShalaHub Support');
+                $mail->setFrom(SMTP_FROM_EMAIL, 'SchoolOS Support');
                 $mail->addAddress($email, $user['name']);
 
                 $mail->isHTML(true);
@@ -103,7 +103,7 @@ if (function_exists('createNotificationFromEmail')) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Forgot Password - ShalaHub</title>
+    <title>Forgot Password - SchoolOS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>

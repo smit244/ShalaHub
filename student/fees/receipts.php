@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../Super admin/config/database.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 
 $database = new Database();
 $conn = $database->getConnection();
@@ -99,13 +99,13 @@ if ($conn) {
 // Generate QR Code
 $verifyString = "feeslip-" . $receipt['id'];
 $verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
-$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=feeslip&receipt_id=" . $receipt['id'] . "&hash=" . $verifyHash;
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/schoolos/verify.php?type=feeslip&receipt_id=" . $receipt['id'] . "&hash=" . $verifyHash;
 $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urlencode($verifyUrl);
 $qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . '" alt="Verify QR Code" style="width: 80px; height: 80px; mix-blend-mode: multiply;">';
 
 // Prepare Shortcode Replacements
 $replacements = [
-    '[school_name]' => htmlspecialchars($receipt['school_name'] ?? 'ShalaHub School'),
+    '[school_name]' => htmlspecialchars($receipt['school_name'] ?? 'SchoolOS School'),
     '[school_address]' => htmlspecialchars($receipt['school_address'] ?? 'School Address'),
     '[school_phone]' => htmlspecialchars($receipt['school_phone'] ?? 'School Phone'),
     '[school_email]' => htmlspecialchars($receipt['school_email'] ?? 'School Email'),

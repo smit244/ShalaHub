@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         
         if (in_array(strtolower($filetype), $allowed)) {
             $newName = uniqid('gallery_') . '.' . $filetype;
-            $uploadDir = __DIR__ . '/../../uploads/gallery/';
+            $uploadDir = __DIR__ . '/../../uploads/school_' . $school_id . '/gallery/';
             
             if (move_uploaded_file($_FILES['photo']['tmp_name'], $uploadDir . $newName)) {
                 $stmt = $conn->prepare("INSERT INTO school_gallery (school_id, title, image_path, uploaded_by, uploaded_role) VALUES (?, ?, ?, ?, 'Office Executive')");
@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $photo = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if ($photo) {
-        $filePath = __DIR__ . '/../../uploads/gallery/' . $photo['image_path'];
+        $filePath = __DIR__ . '/../../uploads/school_' . $school_id . '/gallery/' . $photo['image_path'];
         if (file_exists($filePath)) {
             unlink($filePath);
         }
@@ -72,7 +72,7 @@ if ($conn) {
 }
 
 $page = 'gallery';
-$pageTitle = 'School Gallery - ShalaHub';
+$pageTitle = 'School Gallery - SchoolOS';
 $topbarTitle = 'Gallery';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -139,7 +139,7 @@ require_once __DIR__ . '/../includes/topbar.php';
             <?php foreach ($photos as $photo): ?>
                 <div class="border border-gray-100 shadow-sm rounded-2xl bg-white overflow-hidden group">
                     <div class="aspect-video relative overflow-hidden bg-gray-100">
-                        <img src="/shalahub/uploads/gallery/<?php echo htmlspecialchars($photo['image_path']); ?>" alt="<?php echo htmlspecialchars($photo['title']); ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/gallery/<?php echo htmlspecialchars($photo['image_path']); ?>" alt="<?php echo htmlspecialchars($photo['title']); ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </div>
                     <div class="p-4 flex items-start justify-between gap-3">

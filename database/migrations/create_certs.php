@@ -1,5 +1,5 @@
 <?php
-$base = file_get_contents('c:/xampp/htdocs/shalahub/office-executive/certificates/character.php');
+$base = file_get_contents('c:/xampp/htdocs/schoolos/office-executive/certificates/character.php');
 
 $study = str_replace(
     ['Character Certificate', 'has been a bonafide student', 'During his/her stay in the school, his/her conduct and character have been found to be <strong class="uppercase italic px-2">Excellent / Good / Satisfactory</strong>.', 'He/She has not taken part in any activity subversive of school discipline.'],
@@ -7,7 +7,7 @@ $study = str_replace(
     $base
 );
 $study = str_replace('name="certificate_type" value="Character"', 'name="certificate_type" value="Study"', $study);
-file_put_contents('c:/xampp/htdocs/shalahub/office-executive/certificates/study.php', $study);
+file_put_contents('c:/xampp/htdocs/schoolos/office-executive/certificates/study.php', $study);
 
 $scholarship = str_replace(
     ['Character Certificate', 'has been a bonafide student of this school from year', 'He/She has passed / is studying in Class', 'During his/her stay in the school, his/her conduct and character have been found to be <strong class="uppercase italic px-2">Excellent / Good / Satisfactory</strong>.', 'He/She has not taken part in any activity subversive of school discipline.'],
@@ -15,7 +15,7 @@ $scholarship = str_replace(
     $base
 );
 $scholarship = str_replace('name="certificate_type" value="Character"', 'name="certificate_type" value="Scholarship"', $scholarship);
-file_put_contents('c:/xampp/htdocs/shalahub/office-executive/certificates/scholarship.php', $scholarship);
+file_put_contents('c:/xampp/htdocs/schoolos/office-executive/certificates/scholarship.php', $scholarship);
 
 $participation = str_replace(
     ['Character Certificate', 'has been a bonafide student of this school from year <span class="font-bold border-b border-gray-400 px-4">________</span> to <span class="font-bold border-b border-gray-400 px-4"><?php echo date(\'Y\'); ?></span>.', 'He/She has passed / is studying in Class', 'During his/her stay in the school, his/her conduct and character have been found to be <strong class="uppercase italic px-2">Excellent / Good / Satisfactory</strong>.', 'He/She has not taken part in any activity subversive of school discipline.'],
@@ -23,6 +23,6 @@ $participation = str_replace(
     $base
 );
 $participation = str_replace('name="certificate_type" value="Character"', 'name="certificate_type" value="Participation"', $participation);
-file_put_contents('c:/xampp/htdocs/shalahub/office-executive/certificates/participation.php', $participation);
+file_put_contents('c:/xampp/htdocs/schoolos/office-executive/certificates/participation.php', $participation);
 
 echo "Certificates created.";

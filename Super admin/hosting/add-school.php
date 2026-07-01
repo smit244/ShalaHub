@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/services/HostingService.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Fetch schools without hosting
 $available_schools = $service->getSchoolsWithoutHosting();
 
-$pageTitle = 'Add Hosting to School - ShalaHub';
+$pageTitle = 'Add Hosting to School - SchoolOS';
 $page = 'hosting_add';
 $topbarTitle = 'Assign Hosting to School';
 $breadcrumbs = [
@@ -101,7 +101,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                 <label class="block text-sm font-semibold text-indigo-900 mb-2">Subdomain Prefix *</label>
                 <div class="flex items-center">
                     <input type="text" name="subdomain" id="subdomain" class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="e.g. greenfield">
-                    <span class="px-4 py-2 bg-indigo-100 text-indigo-800 border border-l-0 border-indigo-200 rounded-r-lg font-medium">.shalahub.in</span>
+                    <span class="px-4 py-2 bg-indigo-100 text-indigo-800 border border-l-0 border-indigo-200 rounded-r-lg font-medium">.schoolos.mandaliyatechnologies.in</span>
                 </div>
                 <p class="text-xs text-indigo-600 mt-2"><i class="fa-solid fa-circle-check mr-1"></i> SSL and DNS will be automatically provisioned instantly.</p>
             </div>

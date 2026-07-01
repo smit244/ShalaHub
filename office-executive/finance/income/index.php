@@ -1,6 +1,6 @@
 <?php
 $page = 'finance_income';
-$pageTitle = 'Income Management - Shalahub';
+$pageTitle = 'Income Management - Schoolos';
 $topbarTitle = 'Manage Income (Avak)';
 
 require_once __DIR__ . '/../../includes/header.php';
@@ -169,7 +169,7 @@ $categories = $catStmt->fetchAll(PDO::FETCH_ASSOC);
                                     </td>
                                     <td class="px-6 py-4">
                                         <?php if (!empty($tx['receipt_file'])): ?>
-                                            <a href="/shalahub/uploads/finance/receipts/<?php echo htmlspecialchars($tx['receipt_file']); ?>" target="_blank" class="text-blue-500 hover:text-blue-700" title="View Uploaded Receipt">
+                                            <a href="/schoolos/uploads/school_<?php echo $school_id; ?>/finance/receipts/<?php echo htmlspecialchars($tx['receipt_file']); ?>" target="_blank" class="text-blue-500 hover:text-blue-700" title="View Uploaded Receipt">
                                                 <i class="fa-solid fa-file-invoice"></i>
                                             </a>
                                         <?php elseif (!empty($tx['reference_no']) && strpos($tx['reference_no'], 'REC-') === 0): ?>

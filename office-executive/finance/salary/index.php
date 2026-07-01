@@ -1,6 +1,6 @@
 <?php
 $page = 'finance_salary';
-$pageTitle = 'Salary Management - Shalahub';
+$pageTitle = 'Salary Management - Schoolos';
 $topbarTitle = 'Manage Staff Salaries';
 
 require_once __DIR__ . '/../../includes/header.php';

@@ -1,6 +1,6 @@
 <?php
 $page = 'finance_salary';
-$pageTitle = 'Pay Salary - Shalahub';
+$pageTitle = 'Pay Salary - Schoolos';
 $topbarTitle = 'Process Salary Payment';
 
 require_once __DIR__ . '/../../includes/header.php';

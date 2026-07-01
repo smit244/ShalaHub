@@ -1,11 +1,11 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 if (!isset($_SESSION['admin_id'])) {
     header("Location: ../login.php");
     exit;
 }
 
-$pageTitle = 'Create Plan - ShalaHub';
+$pageTitle = 'Create Plan - SchoolOS';
 $page = 'plans';
 $topbarTitle = 'Create New Plan';
 $backUrl = 'index.php';

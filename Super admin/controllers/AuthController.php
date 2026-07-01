@@ -1,8 +1,8 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../config/smtp.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/auth_helper.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/auth_helper.php';
 
 class AuthController {
     private $userModel;
@@ -51,7 +51,7 @@ class AuthController {
 
         if ($this->userModel->create($name, $email, $password)) {
             // ઈમેલ મોકલો
-            $subject = "Welcome to Shalahub Super Admin";
+            $subject = "Welcome to Schoolos Super Admin";
             $message = "
                 <h2>રજીસ્ટ્રેશન સફળ રહ્યું!</h2>
                 <p>નમસ્કાર $name,</p>

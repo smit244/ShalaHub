@@ -8,7 +8,7 @@ class Database {
 
     public function __construct() {
         if (!defined('APP_SECRET')) {
-            define('APP_SECRET', 'SHALAHUB_SECURE_QR_VERIFY_2026_KEY_998234');
+            define('APP_SECRET', 'SCHOOLOS_SECURE_QR_VERIFY_2026_KEY_998234');
         }
     }
 

@@ -1,6 +1,6 @@
 <?php
 $page = 'timetable';
-$pageTitle = 'Add Period - Shalahub';
+$pageTitle = 'Add Period - Schoolos';
 $topbarTitle = 'Schedule Period';
 
 require_once __DIR__ . '/../includes/header.php';

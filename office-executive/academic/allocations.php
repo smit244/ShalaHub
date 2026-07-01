@@ -1,6 +1,6 @@
 <?php
 $page = 'allocations';
-$pageTitle = 'Class & Subject Allocation - Shalahub';
+$pageTitle = 'Class & Subject Allocation - Schoolos';
 $topbarTitle = 'Allocations Overview';
 
 require_once __DIR__ . '/../includes/header.php';

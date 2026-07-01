@@ -1,7 +1,7 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 $page = 'leave-requests';
-$pageTitle = 'Leave Requests - Shalahub';
+$pageTitle = 'Leave Requests - Schoolos';
 $topbarTitle = 'Leave Requests';
 
 require_once __DIR__ . '/../../Super admin/config/database.php';

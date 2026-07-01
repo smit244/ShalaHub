@@ -1,6 +1,6 @@
 <?php
 $page = 'gallery';
-$pageTitle = 'School Gallery - ShalaHub';
+$pageTitle = 'School Gallery - SchoolOS';
 $topbarTitle = 'Gallery';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -44,7 +44,7 @@ if ($conn) {
             <?php foreach ($photos as $photo): ?>
                 <div class="border border-gray-100 shadow-sm rounded-2xl bg-white overflow-hidden group">
                     <div class="aspect-video relative overflow-hidden bg-gray-100">
-                        <img src="/shalahub/uploads/gallery/<?php echo htmlspecialchars($photo['image_path']); ?>" alt="<?php echo htmlspecialchars($photo['title']); ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/gallery/<?php echo htmlspecialchars($photo['image_path']); ?>" alt="<?php echo htmlspecialchars($photo['title']); ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </div>
                     <div class="p-4">

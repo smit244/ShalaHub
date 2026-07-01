@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             
             if (in_array(strtolower($filetype), $allowed)) {
                 $newName = uniqid('banner_') . '.' . $filetype;
-                $uploadDir = __DIR__ . '/../../uploads/banners/';
+                $uploadDir = __DIR__ . '/../../uploads/school_' . $school_id . '/banners/';
                 
                 if (move_uploaded_file($_FILES['banner']['tmp_name'], $uploadDir . $newName)) {
                     // Make all other banners inactive if this is the first one, or we can just leave it inactive by default.
@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $banner = $stmt->fetch(PDO::FETCH_ASSOC);
         
         if ($banner) {
-            $filePath = __DIR__ . '/../../uploads/banners/' . $banner['image_path'];
+            $filePath = __DIR__ . '/../../uploads/school_' . $school_id . '/banners/' . $banner['image_path'];
             if (file_exists($filePath)) {
                 unlink($filePath);
             }
@@ -96,7 +96,7 @@ if ($conn) {
 }
 
 $page = 'banners';
-$pageTitle = 'Manage Banners - ShalaHub';
+$pageTitle = 'Manage Banners - SchoolOS';
 $topbarTitle = 'Banners';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -160,7 +160,7 @@ require_once __DIR__ . '/../includes/topbar.php';
             <?php foreach ($banners as $banner): ?>
                 <div class="border border-gray-200 shadow-sm rounded-2xl bg-white overflow-hidden flex flex-col <?php echo $banner['is_active'] ? 'ring-2 ring-indigo-500' : ''; ?>">
                     <div class="aspect-video relative overflow-hidden bg-gray-100">
-                        <img src="/shalahub/uploads/banners/<?php echo htmlspecialchars($banner['image_path']); ?>" alt="Banner" class="w-full h-full object-cover">
+                        <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/banners/<?php echo htmlspecialchars($banner['image_path']); ?>" alt="Banner" class="w-full h-full object-cover">
                         <?php if ($banner['is_active']): ?>
                             <div class="absolute top-2 right-2 bg-indigo-600 text-white text-[10px] font-bold px-2 py-1 rounded-md uppercase tracking-wide">
                                 Active Banner

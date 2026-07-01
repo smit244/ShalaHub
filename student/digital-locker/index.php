@@ -1,6 +1,6 @@
 <?php
 $page = 'digital-locker';
-$pageTitle = 'View Digital Locker - ShalaHub';
+$pageTitle = 'View Digital Locker - SchoolOS';
 $topbarTitle = 'Digital Locker';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -229,7 +229,7 @@ try {
                                     
                                     <div class="mt-3">
                                         <?php if ($doc['path']): ?>
-                                            <a href="/shalahub/<?php echo htmlspecialchars($doc['path']); ?>" target="_blank" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center">
+                                            <a href="/schoolos/<?php echo htmlspecialchars($doc['path']); ?>" target="_blank" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center">
                                                 <i class="fa-solid fa-eye mr-1"></i> View Document
                                             </a>
                                         <?php else: ?>
@@ -251,7 +251,7 @@ try {
                                     <p class="text-xs text-gray-500 mt-1">Uploaded: <?php echo date('d M Y', strtotime($edoc['uploaded_at'])); ?></p>
                                     
                                     <div class="mt-3">
-                                        <a href="/shalahub/<?php echo htmlspecialchars($edoc['file_path']); ?>" target="_blank" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center">
+                                        <a href="/schoolos/<?php echo htmlspecialchars($edoc['file_path']); ?>" target="_blank" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center">
                                             <i class="fa-solid fa-eye mr-1"></i> View Document
                                         </a>
                                     </div>
@@ -310,10 +310,10 @@ try {
                         <div class="space-y-6">
                             <?php foreach ($reportCards as $rc): ?>
                                 <div class="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-                                    <div class="bg-indigo-50/50 px-6 py-4 flex justify-between items-center border-b border-gray-200">
+                                    <div class="bg-gray-50 px-6 py-4 flex justify-between items-center border-b border-gray-200">
                                         <div>
-                                            <h4 class="font-bold text-indigo-900"><?php echo htmlspecialchars($rc['exam']['exam_name']); ?></h4>
-                                            <p class="text-xs text-indigo-600 font-medium">Date: <?php echo date('d M Y', strtotime($rc['exam']['start_date'])); ?></p>
+                                            <h4 class="font-bold text-gray-900"><?php echo htmlspecialchars($rc['exam']['exam_name']); ?></h4>
+                                            <p class="text-xs text-gray-500 font-medium">Date: <?php echo date('d M Y', strtotime($rc['exam']['start_date'])); ?></p>
                                         </div>
                                         <div class="text-right">
                                             <p class="text-xs text-gray-500 mb-1">Total Marks</p>
@@ -341,7 +341,7 @@ try {
 </div>
                                     </div>
                                     <div class="bg-gray-50 px-6 py-3 border-t border-gray-100 flex justify-end">
-                                        <a href="print-marksheet.php?student_id=<?php echo $student_id; ?>&exam_id=<?php echo $rc['exam']['exam_id']; ?>" target="_blank" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center bg-indigo-50 px-4 py-2 rounded-lg border border-indigo-100 transition-colors">
+                                        <a href="print-marksheet.php?student_id=<?php echo $student_id; ?>&exam_id=<?php echo $rc['exam']['exam_id']; ?>" target="_blank" class="text-sm font-semibold text-blue-600 hover:text-blue-800 flex items-center bg-blue-50 px-4 py-2 rounded-lg border border-blue-100 transition-colors">
                                             <i class="fa-solid fa-print mr-1.5"></i> Print Official Marksheet
                                         </a>
                                     </div>

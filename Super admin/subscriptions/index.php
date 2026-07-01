@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 
 // Check if admin is logged in
@@ -24,7 +24,7 @@ try {
     $error = "Error fetching subscriptions: " . $e->getMessage();
 }
 
-$pageTitle = 'Manage Subscriptions - ShalaHub';
+$pageTitle = 'Manage Subscriptions - SchoolOS';
 $page = 'subscriptions';
 $topbarTitle = 'Manage Subscriptions';
 $breadcrumbs = [

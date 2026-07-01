@@ -1,6 +1,6 @@
 <?php
 $page = 'my-profile';
-$pageTitle = 'Edit Profile - ShalaHub';
+$pageTitle = 'Edit Profile - SchoolOS';
 $topbarTitle = 'Edit Profile';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -66,8 +66,8 @@ if (!$executive) {
                 <!-- Profile Picture Upload Block -->
                 <div class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-slate-100">
                     <div class="w-24 h-24 rounded-2xl bg-slate-100 overflow-hidden shrink-0 border border-slate-200/80 flex items-center justify-center">
-                        <?php if (!empty($executive['photo']) && file_exists($_SERVER['DOCUMENT_ROOT'] . '/shalahub/uploads/profiles/' . $executive['photo'])): ?>
-                            <img id="photo-preview" src="/shalahub/uploads/profiles/<?php echo htmlspecialchars($executive['photo']); ?>" alt="Current Avatar" class="w-full h-full object-cover">
+                        <?php if (!empty($executive['photo']) && file_exists($_SERVER['DOCUMENT_ROOT'] . '/schoolos/uploads/school_' . $school_id . '/profiles/' . $executive['photo'])): ?>
+                            <img id="photo-preview" src="/schoolos/uploads/school_<?php echo $school_id; ?>/profiles/<?php echo htmlspecialchars($executive['photo']); ?>" alt="Current Avatar" class="w-full h-full object-cover">
                         <?php else: ?>
                             <div id="photo-placeholder" class="w-full h-full bg-gradient-to-br from-indigo-50 to-indigo-100/50 flex flex-col items-center justify-center text-indigo-400">
                                 <i class="fa-solid fa-user text-3xl"></i>

@@ -1,7 +1,7 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 $page = 'payroll-setup';
-$pageTitle = 'Add Salary - Shalahub';
+$pageTitle = 'Add Salary - Schoolos';
 $topbarTitle = 'Add Salary';
 
 require_once __DIR__ . '/../../Super admin/config/database.php';

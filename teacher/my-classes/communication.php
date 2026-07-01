@@ -1,6 +1,6 @@
 <?php
 $page = 'my-classes';
-$pageTitle = 'Class Communication - ShalaHub';
+$pageTitle = 'Class Communication - SchoolOS';
 $topbarTitle = 'Communication Hub';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -45,8 +45,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     if (!empty($message)) {
         $subject = ($target === 'class') ? "Class Announcement from Teacher" : "Personal Message from Teacher";
-        $headers = "From: noreply@shalahub.com\r\n";
-        $headers .= "Reply-To: noreply@shalahub.com\r\n";
+        $headers = "From: noreply@schoolos.com\r\n";
+        $headers .= "Reply-To: noreply@schoolos.com\r\n";
         $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
 
         $sent_count = 0;
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $mail->addCustomHeader('X-Auto-Response-Suppress', 'All');
                 $mail->addCustomHeader('Auto-Submitted', 'auto-generated');
 
-                $mail->setFrom(SMTP_FROM_EMAIL, 'ShalaHub Teacher');
+                $mail->setFrom(SMTP_FROM_EMAIL, 'SchoolOS Teacher');
                 $mail->isHTML(true);
 
                 if (isset($_FILES['attachment']) && $_FILES['attachment']['error'] === UPLOAD_ERR_OK) {
@@ -154,7 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $mail->addCustomHeader('X-Auto-Response-Suppress', 'All');
                     $mail->addCustomHeader('Auto-Submitted', 'auto-generated');
 
-                    $mail->setFrom(SMTP_FROM_EMAIL, 'ShalaHub Teacher');
+                    $mail->setFrom(SMTP_FROM_EMAIL, 'SchoolOS Teacher');
                     $mail->isHTML(true);
 
                     if (isset($_FILES['attachment']) && $_FILES['attachment']['error'] === UPLOAD_ERR_OK) {

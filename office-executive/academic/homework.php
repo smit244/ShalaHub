@@ -1,6 +1,6 @@
 <?php
 $page = 'homework';
-$pageTitle = 'Homework Monitoring - Shalahub';
+$pageTitle = 'Homework Monitoring - Schoolos';
 $topbarTitle = 'Homework Overview';
 
 require_once __DIR__ . '/../includes/header.php';

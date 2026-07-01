@@ -1,6 +1,6 @@
 <?php
 $page = 'profile';
-$pageTitle = 'My Profile - ShalaHub';
+$pageTitle = 'My Profile - SchoolOS';
 $topbarTitle = 'My Profile';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -79,8 +79,8 @@ $fullName = trim($student['first_name'] . ' ' . $student['last_name']);
                 <div class="flex flex-col md:flex-row items-center md:items-end -mt-20 md:-mt-24 mb-10 gap-6">
                     <div class="relative group">
                         <div class="w-36 h-36 rounded-3xl border-4 border-white shadow-lg bg-white overflow-hidden flex items-center justify-center">
-                            <?php if (!empty($student['photo']) && file_exists($_SERVER['DOCUMENT_ROOT'] . '/shalahub/uploads/students/' . $student['photo'])): ?>
-                                <img src="/shalahub/uploads/students/<?php echo htmlspecialchars($student['photo']); ?>" alt="Profile Picture" class="w-full h-full object-cover">
+                            <?php if (!empty($student['photo']) && file_exists($_SERVER['DOCUMENT_ROOT'] . '/schoolos/uploads/school_' . $school_id . '/students/' . $student['photo'])): ?>
+                                <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/students/<?php echo htmlspecialchars($student['photo']); ?>" alt="Profile Picture" class="w-full h-full object-cover">
                             <?php else: ?>
                                 <div class="w-full h-full bg-gradient-to-br from-indigo-50 to-indigo-100/50 flex flex-col items-center justify-center text-indigo-400">
                                     <i class="fa-solid fa-user-graduate text-5xl"></i>

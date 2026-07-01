@@ -1,6 +1,6 @@
 <?php
 $page = 'profile';
-$pageTitle = 'My Profile - ShalaHub';
+$pageTitle = 'My Profile - SchoolOS';
 $topbarTitle = 'My Profile';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -80,9 +80,9 @@ if (!$student) {
                         <div class="w-36 h-36 rounded-3xl border-4 border-white shadow-lg bg-white overflow-hidden flex items-center justify-center">
                             <?php 
                             $photoPath = !empty($student['photo']) ? $student['photo'] : $student['user_photo'];
-                            if (!empty($photoPath) && file_exists($_SERVER['DOCUMENT_ROOT'] . '/shalahub/uploads/profiles/' . $photoPath)): 
+                            if (!empty($photoPath) && file_exists($_SERVER['DOCUMENT_ROOT'] . '/schoolos/uploads/school_' . $school_id . '/profiles/' . $photoPath)): 
                             ?>
-                                <img src="/shalahub/uploads/profiles/<?php echo htmlspecialchars($photoPath); ?>" alt="Profile Picture" class="w-full h-full object-cover">
+                                <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/profiles/<?php echo htmlspecialchars($photoPath); ?>" alt="Profile Picture" class="w-full h-full object-cover">
                             <?php else: ?>
                                 <div class="w-full h-full bg-gradient-to-br from-indigo-50 to-indigo-100/50 flex flex-col items-center justify-center text-indigo-400">
                                     <i class="fa-solid fa-graduation-cap text-5xl"></i>

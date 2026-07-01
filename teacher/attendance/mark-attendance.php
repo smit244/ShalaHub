@@ -1,6 +1,6 @@
 <?php
 $page = 'attendance';
-$pageTitle = 'Mark Attendance - ShalaHub';
+$pageTitle = 'Mark Attendance - SchoolOS';
 $topbarTitle = 'Mark Attendance';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
                         $mail->addCustomHeader('X-Auto-Response-Suppress', 'All');
                         $mail->addCustomHeader('Auto-Submitted', 'auto-generated');
 
-                        $mail->setFrom(SMTP_FROM_EMAIL, 'ShalaHub Attendance');
+                        $mail->setFrom(SMTP_FROM_EMAIL, 'SchoolOS Attendance');
                         $mail->isHTML(true);
                         
                         $subject = "Absence Notification - " . date('d M Y', strtotime($attendance_date));

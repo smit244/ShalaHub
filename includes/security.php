@@ -22,7 +22,7 @@ session_set_cookie_params([
 
 // Define Application Secret for crypto/hashes
 if (!defined('APP_SECRET')) {
-    define('APP_SECRET', 'SHALAHUB_SECURE_QR_VERIFY_2026_KEY_998234');
+    define('APP_SECRET', 'SCHOOLOS_SECURE_QR_VERIFY_2026_KEY_998234');
 }
 
 // Start session if not already started

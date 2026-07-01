@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 if (!isset($_SESSION['school_admin_id'])) {
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $school_id) {
         $logoParams = [];
         
         if (isset($_FILES['logo']) && $_FILES['logo']['error'] === UPLOAD_ERR_OK) {
-            $uploadDir = __DIR__ . '/../../uploads/logos/';
+            $uploadDir = __DIR__ . '/../../uploads/school_' . $school_id . '/logos/';
             
             // Create dir if not exists
             if (!file_exists($uploadDir)) {

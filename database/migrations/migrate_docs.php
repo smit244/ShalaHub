@@ -1,6 +1,6 @@
 <?php
 try {
-    $c = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
+    $c = new PDO('mysql:host=localhost;dbname=schoolos', 'root', '');
     $c->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
     $s = $c->query("SELECT id, school_id, doc_passport, doc_passport_date, doc_aadhar, doc_aadhar_date, doc_lc, doc_lc_date, doc_birth, doc_birth_date FROM students");

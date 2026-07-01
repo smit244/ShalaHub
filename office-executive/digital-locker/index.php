@@ -1,6 +1,6 @@
 <?php
 $page = 'digital-locker';
-$pageTitle = 'Digital Locker - ShalaHub';
+$pageTitle = 'Digital Locker - SchoolOS';
 $topbarTitle = 'Digital Locker';
 
 require_once __DIR__ . '/../includes/header.php';

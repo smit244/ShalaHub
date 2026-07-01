@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/services/HostingService.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -10,7 +10,7 @@ if (!isset($_SESSION['admin_id'])) {
 $service = new HostingService();
 $records = $service->getHostingRecords();
 
-$pageTitle = 'Manage Hosting - ShalaHub';
+$pageTitle = 'Manage Hosting - SchoolOS';
 $page = 'hosting_manage';
 $topbarTitle = 'Hosting Management';
 $breadcrumbs = [
@@ -61,8 +61,8 @@ require_once __DIR__ . '/../includes/topbar.php';
                                 </td>
                                 <td class="px-6 py-4">
                                     <?php if ($record['hosting_type'] === 'free_subdomain'): ?>
-                                        <a href="http://<?php echo htmlspecialchars($record['subdomain']); ?>.shalahub.in" target="_blank" class="text-indigo-600 font-medium hover:underline flex items-center">
-                                            <?php echo htmlspecialchars($record['subdomain']); ?>.shalahub.in <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-1"></i>
+                                        <a href="http://<?php echo htmlspecialchars($record['subdomain']); ?>.schoolos.mandaliyatechnologies.in" target="_blank" class="text-indigo-600 font-medium hover:underline flex items-center">
+                                            <?php echo htmlspecialchars($record['subdomain']); ?>.schoolos.mandaliyatechnologies.in <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-1"></i>
                                         </a>
                                     <?php else: ?>
                                         <a href="https://<?php echo htmlspecialchars($record['custom_domain']); ?>" target="_blank" class="text-orange-600 font-medium hover:underline flex items-center">

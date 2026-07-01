@@ -1,6 +1,6 @@
 <?php
 $page = 'dashboard';
-$pageTitle = 'School Dashboard - ShalaHub';
+$pageTitle = 'School Dashboard - SchoolOS';
 $topbarTitle = 'Overview';
 
 require_once __DIR__ . '/includes/header.php';
@@ -92,7 +92,7 @@ $todayFormatted = date('l, F j, Y');
         <div class="panel border border-amber-200/50 bg-amber-50/30 dark:bg-amber-900/10 dark:border-amber-700/30 p-4 mb-6 flex justify-between items-center fade-up">
             <div class="flex items-center">
                 <div class="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-600 mr-4">
-                    <i class="fa-solid fa-clock-rotate-left text-lg animate-pulse"></i>
+                    <i data-lucide="history" class=" text-lg animate-pulse"></i>
                 </div>
                 <div>
                     <p class="text-[var(--text-main)] font-bold text-sm">Trial Expiring Soon</p>
@@ -120,7 +120,7 @@ $todayFormatted = date('l, F j, Y');
             </div>
             <div>
                 <a href="subscription/index.php" class="bg-[var(--bg-app)] hover:bg-slate-100 dark:hover:bg-slate-800 text-[var(--text-main)] font-semibold py-2 px-4 rounded-xl text-sm transition-all border border-[var(--border-color)] flex items-center shadow-sm">
-                    <i class="fa-solid fa-credit-card mr-2 text-primary-500"></i> Manage Subscription
+                    <i data-lucide="credit-card" class=" mr-2 text-primary-500"></i> Manage Subscription
                 </a>
             </div>
         </div>
@@ -133,10 +133,10 @@ $todayFormatted = date('l, F j, Y');
         <a href="students/index.php" class="kpi-card p-6 fade-up stagger-1 block group">
             <div class="flex justify-between items-start mb-4">
                 <div class="w-10 h-10 rounded-xl bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center text-primary-600 group-hover:scale-110 transition-transform">
-                    <i class="fa-solid fa-user-graduate"></i>
+                    <i data-lucide="graduation-cap" class=""></i>
                 </div>
                 <span class="badge badge-success flex items-center gap-1">
-                    <i class="fa-solid fa-arrow-trend-up text-[10px]"></i> 12%
+                    <i data-lucide="trending-up" class=" text-[10px]"></i> 12%
                 </span>
             </div>
             <h3 class="text-3xl font-bold text-[var(--text-main)]"><?php echo number_format($totalStudents); ?></h3>
@@ -147,7 +147,7 @@ $todayFormatted = date('l, F j, Y');
         <a href="teachers/index.php" class="kpi-card p-6 fade-up stagger-2 block group">
             <div class="flex justify-between items-start mb-4">
                 <div class="w-10 h-10 rounded-xl bg-secondary-50 dark:bg-secondary-900/20 flex items-center justify-center text-secondary-600 group-hover:scale-110 transition-transform">
-                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <i data-lucide="book-open" class=""></i>
                 </div>
                 <span class="badge badge-primary flex items-center gap-1">
                     Stable
@@ -161,10 +161,10 @@ $todayFormatted = date('l, F j, Y');
         <a href="fees/index.php" class="kpi-card p-6 fade-up stagger-3 block group">
             <div class="flex justify-between items-start mb-4">
                 <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
-                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                    <i data-lucide="indian-rupee" class=""></i>
                 </div>
                 <span class="badge badge-success flex items-center gap-1">
-                    <i class="fa-solid fa-arrow-trend-up text-[10px]"></i> 4%
+                    <i data-lucide="trending-up" class=" text-[10px]"></i> 4%
                 </span>
             </div>
             <h3 class="text-3xl font-bold text-[var(--text-main)]">₹<?php echo number_format($feeCollectionToday); ?></h3>
@@ -175,7 +175,7 @@ $todayFormatted = date('l, F j, Y');
         <div class="kpi-card p-6 fade-up stagger-4 group">
             <div class="flex justify-between items-start mb-4">
                 <div class="w-10 h-10 rounded-xl bg-accent-50 dark:bg-accent-900/20 flex items-center justify-center text-accent-600 group-hover:scale-110 transition-transform">
-                    <i class="fa-solid fa-wallet"></i>
+                    <i data-lucide="wallet" class=""></i>
                 </div>
             </div>
             <h3 class="text-3xl font-bold text-[var(--text-main)]">₹<?php echo number_format($monthlyRevenue); ?></h3>
@@ -212,8 +212,9 @@ $todayFormatted = date('l, F j, Y');
                     <h3 class="text-sm font-bold text-[var(--text-main)]">Faculty Performance</h3>
                     <a href="teachers/index.php" class="text-xs font-bold text-primary-500 hover:text-primary-600 transition-colors">View All →</a>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full premium-table">
+                <div class="p-6">
+                    <div class="premium-table-container">
+                        <table class="w-full premium-table">
                         <thead>
                             <tr>
                                 <th class="text-left">Teacher</th>
@@ -257,7 +258,7 @@ $todayFormatted = date('l, F j, Y');
                                 <td class="text-center"><span class="font-medium text-[var(--text-main)]"><?php echo $att; ?>%</span></td>
                                 <td class="text-center">
                                     <div class="flex items-center justify-center gap-1">
-                                        <i class="fa-solid fa-star text-[10px] text-amber-400"></i>
+                                        <i data-lucide="star" class=" text-[10px] text-amber-400"></i>
                                         <span class="text-xs font-semibold text-[var(--text-main)]"><?php echo $rating; ?></span>
                                     </div>
                                 </td>
@@ -276,6 +277,7 @@ $todayFormatted = date('l, F j, Y');
                             <?php endif; ?>
                         </tbody>
                     </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -283,11 +285,40 @@ $todayFormatted = date('l, F j, Y');
         <!-- ════ RIGHT COLUMN (1/3) ════ -->
         <div class="space-y-6">
 
+            <!-- AI Insights Widget -->
+            <div class="panel p-6 relative overflow-hidden bg-gradient-to-br from-indigo-900 to-slate-900 border-indigo-500/30">
+                <!-- Glowing orb effect -->
+                <div class="absolute -top-10 -right-10 w-32 h-32 bg-indigo-500/40 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-accent-500/30 rounded-full blur-2xl"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="sparkles" class="text-indigo-400 w-5 h-5"></i>
+                            <h3 class="text-sm font-bold text-white tracking-wide">AI Insights</h3>
+                        </div>
+                        <span class="flex h-2 w-2 relative">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+                        </span>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/10">
+                            <p class="text-xs text-indigo-100 font-medium leading-relaxed">Fee collection for Class 10 is <strong class="text-white">12% lower</strong> than last month. Consider sending automated reminders.</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/10">
+                            <p class="text-xs text-indigo-100 font-medium leading-relaxed">Student attendance has improved by <strong class="text-emerald-400">4%</strong> this week. Science classes show the highest engagement.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Activity Feed -->
             <div class="panel p-6">
                 <div class="flex items-center justify-between mb-6">
                     <h3 class="text-sm font-bold text-[var(--text-main)]">Activity Log</h3>
-                    <button class="text-xs text-[var(--text-muted)] hover:text-[var(--text-main)]"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                    <button class="text-xs text-[var(--text-muted)] hover:text-[var(--text-main)]"><i data-lucide="more-vertical" class=""></i></button>
                 </div>
                 
                 <div class="space-y-5 relative before:absolute before:inset-0 before:ml-[11px] before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-[var(--border-color)] before:to-transparent">
@@ -339,7 +370,7 @@ $todayFormatted = date('l, F j, Y');
                         <?php foreach($latestNotices as $notice): ?>
                         <div class="group cursor-pointer">
                             <p class="text-xs font-semibold text-[var(--text-main)] group-hover:text-primary-500 transition-colors leading-tight"><?php echo htmlspecialchars($notice['title']); ?></p>
-                            <p class="text-[10px] text-[var(--text-muted)] mt-1"><i class="fa-regular fa-calendar mr-1"></i> <?php echo date('M d, Y', strtotime($notice['date'])); ?></p>
+                            <p class="text-[10px] text-[var(--text-muted)] mt-1"><i data-lucide="calendar" class=" mr-1"></i> <?php echo date('M d, Y', strtotime($notice['date'])); ?></p>
                         </div>
                         <?php endforeach; ?>
                     <?php else: ?>

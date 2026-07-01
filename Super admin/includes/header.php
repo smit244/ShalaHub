@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $pageTitle ?? 'Super Admin - ShalaHub'; ?></title>
+    <title><?php echo $pageTitle ?? 'Super Admin - SchoolOS'; ?></title>
     
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -32,13 +32,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <?php if(isset($extraScripts)) echo $extraScripts; ?>
     <!-- PWA Setup -->
-    <link rel="manifest" href="/shalahub/manifest.php?start=super-admin">
+    <link rel="manifest" href="/schoolos/manifest.php?start=super-admin&v=1.1">
     <meta name="theme-color" content="<?php echo $_SESSION['theme_color'] ?? '#2563eb'; ?>">
-    <link rel="stylesheet" href="/shalahub/assets/css/pwa-mobile.css">
-    <script src="/shalahub/assets/js/pwa-app.js" defer></script>
+    <link rel="stylesheet" href="/schoolos/assets/css/pwa-mobile.css">
+    <script src="/schoolos/assets/js/pwa-app.js?v=1.2" defer></script>
 
     <!-- Global Premium SaaS Design System -->
-    <link rel="stylesheet" href="/shalahub/assets/css/saas-theme.css?v=1.1">
-    <script src="/shalahub/assets/js/saas-ui.js" defer></script>
+    <link rel="stylesheet" href="/schoolos/assets/css/saas-theme.css?v=<?php echo time(); ?>">
+    <script src="/schoolos/assets/js/saas-ui.js" defer></script>
 </head>
 <body class="flex h-screen overflow-hidden text-gray-800">

@@ -2,7 +2,7 @@
 <nav class="flex text-sm text-gray-500 mb-6" aria-label="Breadcrumb">
     <ol class="inline-flex items-center space-x-1 md:space-x-3">
         <li class="inline-flex items-center">
-            <a href="/shalahub/Super admin/dashboard.php" class="inline-flex items-center text-gray-500 hover:text-indigo-600 font-medium">
+            <a href="/schoolos/Super admin/dashboard.php" class="inline-flex items-center text-gray-500 hover:text-indigo-600 font-medium">
                 <i class="fa-solid fa-house mr-2"></i> Dashboard
             </a>
         </li>

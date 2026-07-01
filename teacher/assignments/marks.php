@@ -1,6 +1,6 @@
 <?php
 $page = 'assignments';
-$pageTitle = 'Evaluate Assignment - ShalaHub';
+$pageTitle = 'Evaluate Assignment - SchoolOS';
 $topbarTitle = 'Enter Marks & Results';
 
 require_once __DIR__ . '/../includes/header.php';

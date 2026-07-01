@@ -1,4 +1,4 @@
-/* Global UI Interactions for ShalaHub */
+/* Global UI Interactions for SchoolOS */
 
 document.addEventListener('DOMContentLoaded', () => {
     
@@ -12,6 +12,29 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     
     initTheme(); // Run on load
+
+    // Initialize Lucide Icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+    
+    // Ripple Effect for buttons
+    document.querySelectorAll('.role-btn, .btn, button, .nav-item').forEach(btn => {
+        btn.addEventListener('mousedown', function (e) {
+            const x = e.clientX - e.target.getBoundingClientRect().left;
+            const y = e.clientY - e.target.getBoundingClientRect().top;
+            
+            const ripple = document.createElement('span');
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+            ripple.classList.add('ripple');
+            
+            this.appendChild(ripple);
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+    });
 
     window.toggleTheme = function() {
         if (document.documentElement.classList.contains('dark')) {

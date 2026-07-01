@@ -1,6 +1,6 @@
 <?php
 $page = 'reports';
-$pageTitle = 'Custom Report - Shalahub';
+$pageTitle = 'Custom Report - Schoolos';
 $topbarTitle = 'Custom Report Builder';
 
 require_once __DIR__ . '/../includes/header.php';

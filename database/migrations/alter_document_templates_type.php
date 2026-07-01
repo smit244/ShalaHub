@@ -1,6 +1,6 @@
 <?php
 try {
-    $pdo = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
+    $pdo = new PDO('mysql:host=localhost;dbname=schoolos', 'root', '');
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
     // Change template_type from ENUM to VARCHAR(50)

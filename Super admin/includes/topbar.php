@@ -1,5 +1,5 @@
 <?php
-$basePath = (isset($base_url)) ? $base_url : '/shalahub/Super admin/';
+$basePath = (isset($base_url)) ? $base_url : '/schoolos/Super admin/';
 $adminName = $_SESSION['admin_name'] ?? 'Super Admin';
 ?>
 <!-- ═══ Main Content Wrapper ═══ -->

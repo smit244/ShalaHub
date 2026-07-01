@@ -1,6 +1,6 @@
 <?php
 $page = 'my-profile';
-$pageTitle = 'My Profile - ShalaHub';
+$pageTitle = 'My Profile - SchoolOS';
 $topbarTitle = 'My Profile';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -73,8 +73,8 @@ if (!$executive) {
                 <!-- Photo & Basic Info -->
                 <div class="flex flex-col sm:flex-row items-center sm:items-end -mt-16 sm:-mt-20 mb-8 gap-6">
                     <div class="w-32 h-32 rounded-3xl border-4 border-white shadow-lg bg-white overflow-hidden flex items-center justify-center">
-                        <?php if (!empty($executive['photo']) && file_exists($_SERVER['DOCUMENT_ROOT'] . '/shalahub/uploads/profiles/' . $executive['photo'])): ?>
-                            <img src="/shalahub/uploads/profiles/<?php echo htmlspecialchars($executive['photo']); ?>" alt="Profile Picture" class="w-full h-full object-cover">
+                        <?php if (!empty($executive['photo']) && file_exists($_SERVER['DOCUMENT_ROOT'] . '/schoolos/uploads/school_' . $school_id . '/profiles/' . $executive['photo'])): ?>
+                            <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/profiles/<?php echo htmlspecialchars($executive['photo']); ?>" alt="Profile Picture" class="w-full h-full object-cover">
                         <?php else: ?>
                             <div class="w-full h-full bg-slate-50 flex flex-col items-center justify-center text-slate-400">
                                 <i class="fa-solid fa-user text-4xl"></i>

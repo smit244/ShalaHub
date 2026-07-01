@@ -1,6 +1,6 @@
 <?php
 $page = 'students';
-$pageTitle = 'Edit Student - Shalahub';
+$pageTitle = 'Edit Student - Schoolos';
 $topbarTitle = 'Edit Student Registration';
 
 require_once __DIR__ . '/../includes/header.php';

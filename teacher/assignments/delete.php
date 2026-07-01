@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 if (!isset($_SESSION['school_id']) || !isset($_SESSION['teacher_id'])) {
@@ -24,7 +24,7 @@ if ($assignment_id) {
         if ($assignment) {
             // Delete file if exists
             if (!empty($assignment['file_path'])) {
-                $file = __DIR__ . '/../../uploads/assignments/' . $assignment['file_path'];
+                $file = __DIR__ . '/../../uploads/school_' . $school_id . '/assignments/' . $assignment['file_path'];
                 if (file_exists($file)) {
                     unlink($file);
                 }

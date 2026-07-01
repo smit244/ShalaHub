@@ -1,6 +1,6 @@
 <?php
 $page = 'students';
-$pageTitle = 'Student Documents - Shalahub';
+$pageTitle = 'Student Documents - Schoolos';
 $topbarTitle = 'Manage Documents';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -24,8 +24,8 @@ if (!$student) {
     exit;
 }
 
-$uploadDir = __DIR__ . '/../../uploads/students/' . $student_id . '/';
-$mandatoryUploadDir = __DIR__ . '/../../uploads/documents/';
+$uploadDir = __DIR__ . '/../../uploads/school_' . $school_id . '/students/' . $student_id . '/';
+$mandatoryUploadDir = __DIR__ . '/../../uploads/school_' . $school_id . '/documents/';
 
 // Handle Upload
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['document'])) {

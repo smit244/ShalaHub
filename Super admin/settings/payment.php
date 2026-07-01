@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -53,7 +53,7 @@ try {
     }
 } catch (PDOException $e) {}
 
-$pageTitle = 'Payment Gateway Settings - ShalaHub';
+$pageTitle = 'Payment Gateway Settings - SchoolOS';
 $page = 'settings';
 $topbarTitle = 'Payment Settings';
 $breadcrumbs = [

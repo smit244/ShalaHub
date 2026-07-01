@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['signature_data']) && isset($_POST['document_id'])) {
@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['signature_data']) && 
     list(, $data)      = explode(',', $data);
     $data = base64_decode($data);
     
-    $uploadDir = __DIR__ . '/../../uploads/signatures/';
+    $uploadDir = __DIR__ . '/../../uploads/school_' . $school_id . '/signatures/';
     if (!is_dir($uploadDir)) {
         mkdir($uploadDir, 0777, true);
     }

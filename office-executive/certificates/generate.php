@@ -1,6 +1,6 @@
 <?php
 $page = 'certificates';
-$pageTitle = 'Generate Certificate - Shalahub';
+$pageTitle = 'Generate Certificate - Schoolos';
 $topbarTitle = 'Generate Certificate';
 
 require_once __DIR__ . '/../includes/header.php';

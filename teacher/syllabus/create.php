@@ -1,6 +1,6 @@
 <?php
 $page = 'syllabus';
-$pageTitle = 'Add Syllabus - ShalaHub';
+$pageTitle = 'Add Syllabus - SchoolOS';
 $topbarTitle = 'Add New Syllabus';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         // Handle file upload
         if (isset($_FILES['document']) && $_FILES['document']['error'] === UPLOAD_ERR_OK) {
-            $upload_dir = __DIR__ . '/../../uploads/syllabus/';
+            $upload_dir = __DIR__ . '/../../uploads/school_' . $school_id . '/syllabus/';
             if (!is_dir($upload_dir)) {
                 mkdir($upload_dir, 0777, true);
             }

@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_complaint'])) 
                     $mail->addCustomHeader('Auto-Submitted', 'auto-generated');
                     
                     $mail->isHTML(true);
-                    $mail->setFrom(SMTP_FROM_EMAIL, 'Shalahub School System');
+                    $mail->setFrom(SMTP_FROM_EMAIL, 'Schoolos School System');
                     $mail->addAddress($student_data['email'], $student_data['first_name'] . ' ' . $student_data['last_name']);
                     
                     $mail->Subject = "Disciplinary Notice: " . $subject;

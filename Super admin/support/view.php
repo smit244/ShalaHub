@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -41,7 +41,7 @@ try {
     exit;
 }
 
-$pageTitle = 'View Ticket - ShalaHub';
+$pageTitle = 'View Ticket - SchoolOS';
 $page = 'support';
 $topbarTitle = 'Ticket Details';
 $backUrl = 'index.php';

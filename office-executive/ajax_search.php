@@ -39,7 +39,7 @@ if ($conn) {
                 'subtext' => 'Student · Admission No: ' . $student['admission_no'],
                 'type' => 'Student',
                 'icon' => '<i class="fa-solid fa-user-graduate text-primary-500"></i>',
-                'url' => '/shalahub/office-executive/students/view.php?id=' . $student['id']
+                'url' => '/schoolos/office-executive/students/view.php?id=' . $student['id']
             ];
         }
 
@@ -56,7 +56,7 @@ if ($conn) {
                 'subtext' => 'Teacher',
                 'type' => 'Teacher',
                 'icon' => '<i class="fa-solid fa-chalkboard-user text-amber-500"></i>',
-                'url' => '/shalahub/office-executive/teachers/view.php?id=' . $teacher['id']
+                'url' => '/schoolos/office-executive/teachers/view.php?id=' . $teacher['id']
             ];
         }
 

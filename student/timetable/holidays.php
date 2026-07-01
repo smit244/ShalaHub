@@ -1,6 +1,6 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
-    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 }
 $page = 'holidays';
 $pageTitle = 'Holiday List - Student Portal';

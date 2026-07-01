@@ -1,6 +1,6 @@
 <?php
 $page = 'finance_income';
-$pageTitle = 'Add Income - Shalahub';
+$pageTitle = 'Add Income - Schoolos';
 $topbarTitle = 'Add New Income (Avak)';
 
 require_once __DIR__ . '/../../includes/header.php';
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $receipt_file = null;
         if (isset($_FILES['receipt_file']) && $_FILES['receipt_file']['error'] === UPLOAD_ERR_OK) {
-            $upload_dir = __DIR__ . '/../../../uploads/finance/receipts/';
+            $upload_dir = __DIR__ . '/../../../uploads/school_' . $school_id . '/finance/receipts/';
             if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true);
             
             $file_ext = strtolower(pathinfo($_FILES['receipt_file']['name'], PATHINFO_EXTENSION));

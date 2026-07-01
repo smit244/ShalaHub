@@ -2,14 +2,14 @@
 header('Content-Type: application/json');
 require_once __DIR__ . '/includes/security.php';
 
-$appName = "ShalaHub";
-$shortName = "ShalaHub";
+$appName = "SchoolOS";
+$shortName = "SchoolOS";
 $themeColor = $_SESSION['theme_color'] ?? "#4f46e5";
 $bgColor = "#f8f9fa"; 
-$logoPath = "/shalahub/uploads/logos/logo_2_1780591996.png"; // Use an existing valid logo as default
+$logoPath = "/schoolos/uploads/logos/logo_2_1780591996.png"; // Use an existing valid logo as default
 
 if (isset($_SESSION['school_id'])) {
-    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/Super admin/config/database.php';
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/Super admin/config/database.php';
     $database = new Database();
     $conn = $database->getConnection();
     
@@ -20,25 +20,25 @@ if (isset($_SESSION['school_id'])) {
         $school = $stmt->fetch(PDO::FETCH_ASSOC);
         
         if ($school) {
-            $appName = !empty($school['school_name']) ? $school['school_name'] : "ShalaHub";
+            $appName = !empty($school['school_name']) ? $school['school_name'] : "SchoolOS";
             $shortName = (strlen($appName) > 12) ? trim(substr($appName, 0, 12)) : $appName;
             
             if (!empty($school['logo'])) {
                 // Ensure correct path based on how uploads are handled
-                $logoPath = "/shalahub/uploads/logos/" . $school['logo'];
+                $logoPath = "/schoolos/uploads/school_" . $_SESSION['school_id'] . "/logos/" . $school['logo'];
             }
         }
     } catch (PDOException $e) {}
 }
 
-$startUrl = "/shalahub/";
+$startUrl = "/schoolos/";
 if (isset($_GET['start'])) {
     $role = $_GET['start'];
-    if ($role === 'student') $startUrl = "/shalahub/student/login.php";
-    elseif ($role === 'teacher') $startUrl = "/shalahub/teacher/login.php";
-    elseif ($role === 'school-admin') $startUrl = "/shalahub/school-admin/login.php";
-    elseif ($role === 'office-executive') $startUrl = "/shalahub/office-executive/login.php";
-    elseif ($role === 'super-admin') $startUrl = "/shalahub/Super admin/login.php";
+    if ($role === 'student') $startUrl = "/schoolos/student/login.php";
+    elseif ($role === 'teacher') $startUrl = "/schoolos/teacher/login.php";
+    elseif ($role === 'school-admin') $startUrl = "/schoolos/school-admin/login.php";
+    elseif ($role === 'office-executive') $startUrl = "/schoolos/office-executive/login.php";
+    elseif ($role === 'super-admin') $startUrl = "/schoolos/Super%20admin/login.php";
 }
 
 $manifest = [

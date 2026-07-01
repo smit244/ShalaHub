@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/smtp.php';
 
@@ -61,8 +61,8 @@ try {
     $updateStmt->execute();
 
     // Send Email to School Admin
-    $login_url = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/school-admin/login.php";
-    $subject = "ShalaHub - Your New Login Credentials";
+    $login_url = "http://" . $_SERVER['HTTP_HOST'] . "/schoolos/school-admin/login.php";
+    $subject = "SchoolOS - Your New Login Credentials";
     $emailBody = "
     <!DOCTYPE html>
     <html>
@@ -89,7 +89,7 @@ try {
             <div class='content'>
                 <p>Hello <strong>{$school_name}</strong>,</p>
                 
-                <p>Your login credentials have been reset by the ShalaHub Super Admin.</p>
+                <p>Your login credentials have been reset by the SchoolOS Super Admin.</p>
                 <p>You can login to your school admin panel using the new credentials below:</p>
 
                 <div class='section-title'>New Login Credentials</div>
@@ -102,7 +102,7 @@ try {
                 </div>
                 
                 <div class='button-container'>
-                    <a href='{$login_url}' class='btn' style='color: #ffffff !important;'>Login to ShalaHub</a>
+                    <a href='{$login_url}' class='btn' style='color: #ffffff !important;'>Login to SchoolOS</a>
                 </div>
                 
                 <p style='color: #ef4444; font-size: 14px; text-align: center; font-weight: bold;'>For security, please change your password immediately after your first login.</p>

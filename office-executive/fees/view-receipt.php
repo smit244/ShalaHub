@@ -1,6 +1,6 @@
 <?php
 $page = 'fees';
-$pageTitle = 'Print Receipt - Shalahub';
+$pageTitle = 'Print Receipt - Schoolos';
 $topbarTitle = 'View Receipt';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -105,13 +105,13 @@ function convertNumberToWord($num = false) {
 // Generate QR Code
 $verifyString = "feeslip-" . $receipt['id'];
 $verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
-$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=feeslip&receipt_id=" . $receipt['id'] . "&hash=" . $verifyHash;
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/schoolos/verify.php?type=feeslip&receipt_id=" . $receipt['id'] . "&hash=" . $verifyHash;
 $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urlencode($verifyUrl);
 $qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . '" alt="Verify QR Code" style="width: 80px; height: 80px; mix-blend-mode: multiply;">';
 
 // Replace Shortcodes
 $replacements = [
-    '[school_name]' => htmlspecialchars($school['school_name'] ?? 'ShalaHub School'),
+    '[school_name]' => htmlspecialchars($school['school_name'] ?? 'SchoolOS School'),
     '[school_address]' => htmlspecialchars($school['address'] ?? 'School Address'),
     '[school_phone]' => htmlspecialchars($school['phone'] ?? 'School Phone'),
     '[school_email]' => htmlspecialchars($school['email'] ?? 'School Email'),

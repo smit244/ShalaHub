@@ -1,6 +1,6 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
-    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 }
 if (!isset($_SESSION['student_id'])) {
     header("Location: " . (isset($base_url) ? $base_url : '') . "login.php");
@@ -11,7 +11,7 @@ $base_url = (isset($base_url)) ? $base_url : '';
 $student_status = 'active';
 if (isset($_SESSION['student_profile_id'])) {
     try {
-        require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/Super admin/config/database.php';
+        require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/Super admin/config/database.php';
         $database_check = new Database();
         $conn_check = $database_check->getConnection();
         if ($conn_check) {
@@ -20,7 +20,7 @@ if (isset($_SESSION['student_profile_id'])) {
             $stmt_user_check->execute([':uid' => $_SESSION['student_id']]);
             if ($stmt_user_check->rowCount() == 0) {
                 // The user has been deleted from the database!
-                require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/auth_helper.php';
+                require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/auth_helper.php';
                 clear_remember_token($_SESSION['student_id']);
                 
                 $_SESSION = array();
@@ -32,7 +32,7 @@ if (isset($_SESSION['student_profile_id'])) {
                     );
                 }
                 session_destroy();
-                header("Location: /shalahub/student/login.php");
+                header("Location: /schoolos/student/login.php");
                 exit;
             }
 
@@ -61,7 +61,7 @@ if ($student_status === 'inactive') {
         }
     }
     if (!$is_allowed) {
-        header("Location: /shalahub/student/digital-locker/index.php");
+        header("Location: /schoolos/student/digital-locker/index.php");
         exit;
     }
 }
@@ -70,7 +70,7 @@ if (!isset($_SESSION['student_photo'])) {
     $_SESSION['student_photo'] = '';
     if (isset($_SESSION['student_profile_id'])) {
         try {
-            require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/Super admin/config/database.php';
+            require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/Super admin/config/database.php';
             $database = new Database();
             $conn = $database->getConnection();
             if ($conn) {
@@ -92,7 +92,17 @@ if (!isset($_SESSION['student_photo'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo isset($pageTitle) ? htmlspecialchars($pageTitle) : 'Student Portal - ShalaHub'; ?></title>
+    <title><?php 
+        $prefix = !empty($_SESSION['school_name']) ? htmlspecialchars($_SESSION['school_name']) . ' - ' : '';
+        echo $prefix . (isset($pageTitle) ? htmlspecialchars($pageTitle) : 'Student Portal - SchoolOS'); 
+    ?></title>
+    <?php
+    $faviconPath = '/schoolos/assets/images/default-logo.png';
+    if (!empty($_SESSION['school_logo']) && !empty($_SESSION['school_id'])) {
+        $faviconPath = '/schoolos/uploads/school_' . $_SESSION['school_id'] . '/logos/' . htmlspecialchars($_SESSION['school_logo']);
+    }
+    ?>
+    <link rel="icon" type="image/png" href="<?php echo $faviconPath; ?>">
     
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -121,13 +131,13 @@ if (!isset($_SESSION['student_photo'])) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- PWA Setup -->
-    <link rel="manifest" href="/shalahub/manifest.php?start=student">
+    <link rel="manifest" href="/schoolos/manifest.php?start=student&v=1.1">
     <meta name="theme-color" content="<?php echo $_SESSION['theme_color'] ?? '#2563eb'; ?>">
-    <link rel="stylesheet" href="/shalahub/assets/css/pwa-mobile.css">
-    <script src="/shalahub/assets/js/pwa-app.js" defer></script>
+    <link rel="stylesheet" href="/schoolos/assets/css/pwa-mobile.css">
+    <script src="/schoolos/assets/js/pwa-app.js" defer></script>
 
     <!-- Global Premium SaaS Design System -->
-    <link rel="stylesheet" href="/shalahub/assets/css/saas-theme.css?v=1.1">
-    <script src="/shalahub/assets/js/saas-ui.js" defer></script>
+    <link rel="stylesheet" href="/schoolos/assets/css/saas-theme.css?v=<?php echo time(); ?>">
+    <script src="/schoolos/assets/js/saas-ui.js" defer></script>
 </head>
 <body class="flex h-screen overflow-hidden text-gray-800">

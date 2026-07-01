@@ -1,6 +1,6 @@
 <?php
 $page = 'students';
-$pageTitle = 'Student ID Card - Shalahub';
+$pageTitle = 'Student ID Card - Schoolos';
 $topbarTitle = 'Generate ID Card';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -48,7 +48,7 @@ $initial = strtoupper(substr($student['first_name'], 0, 1));
 
 $verifyString = "idcard-" . $student['id'];
 $verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
-$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=idcard&student_id=" . $student['id'] . "&hash=" . $verifyHash;
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/schoolos/verify.php?type=idcard&student_id=" . $student['id'] . "&hash=" . $verifyHash;
 $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($verifyUrl);
 ?>
 

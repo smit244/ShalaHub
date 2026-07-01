@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 $_SESSION['teacher_id'] = 2; // Hardcode for testing based on data
 $_SESSION['school_id'] = 1;
 require_once __DIR__ . '/Super admin/config/database.php';

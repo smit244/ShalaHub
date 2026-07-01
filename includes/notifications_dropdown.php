@@ -22,7 +22,7 @@ $latest_notifications = [];
 
 if ($notif_user_id > 0) {
     if (!isset($conn)) {
-        require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/Super admin/config/database.php';
+        require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/Super admin/config/database.php';
         $db = new Database();
         $notif_conn = $db->getConnection();
     } else {

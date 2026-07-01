@@ -1,6 +1,6 @@
 <?php
 $page = 'dashboard';
-$pageTitle = 'Office Executive Dashboard - ShalaHub';
+$pageTitle = 'Office Executive Dashboard - SchoolOS';
 $topbarTitle = 'Overview';
 
 require_once __DIR__ . '/includes/header.php';

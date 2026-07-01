@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 if (!isset($_SESSION['school_admin_id'])) {
@@ -29,7 +29,7 @@ try {
     $invoices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {}
 
-$pageTitle = 'Billing History - ShalaHub';
+$pageTitle = 'Billing History - SchoolOS';
 $page = 'subscription';
 $topbarTitle = 'Billing & Invoices';
 $breadcrumbs = [

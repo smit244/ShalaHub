@@ -1,6 +1,6 @@
 <?php
 $page = 'office-executives';
-$pageTitle = 'Edit Office Executive - Shalahub';
+$pageTitle = 'Edit Office Executive - Schoolos';
 $topbarTitle = 'Edit Office Executive';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $photo_name = $executive['photo'];
             if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
-                $upload_dir = __DIR__ . '/../../uploads/profiles/';
+                $upload_dir = __DIR__ . '/../../uploads/school_' . $school_id . '/profiles/';
                 if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true);
                 
                 $file_ext = strtolower(pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION));
@@ -116,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <label class="block text-sm font-medium text-gray-700 mb-1">Profile Photo</label>
                         <div class="flex items-center">
                             <?php if(!empty($executive['photo'])): ?>
-                                <img src="/shalahub/uploads/profiles/<?php echo htmlspecialchars($executive['photo']); ?>" class="w-10 h-10 rounded-full mr-3 object-cover">
+                                <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/profiles/<?php echo htmlspecialchars($executive['photo']); ?>" class="w-10 h-10 rounded-full mr-3 object-cover">
                             <?php endif; ?>
                             <input type="file" name="photo" accept="image/*" class="w-full px-4 py-1.5 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
                         </div>

@@ -1,8 +1,8 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 require_once __DIR__ . '/../../Super admin/config/smtp.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/auth_helper.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/auth_helper.php';
 
 if (!isset($_SESSION['school_admin_id'])) {
     header("Location: ../login.php");
@@ -71,18 +71,18 @@ try {
     }
 
     // 5. Send email
-    $subject = "Your Password Has Been Reset - ShalaHub";
+    $subject = "Your Password Has Been Reset - SchoolOS";
     $message = "
     <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>
         <h2 style='color: #4f46e5;'>Hello {$name},</h2>
-        <p>Your password for the ShalaHub {$role} portal has been successfully reset by your school administrator.</p>
+        <p>Your password for the SchoolOS {$role} portal has been successfully reset by your school administrator.</p>
         <p>Your new login credentials are:</p>
         <div style='background: #f3f4f6; padding: 15px; border-radius: 8px; margin: 20px 0;'>
             <p style='margin: 5px 0;'><strong>Email/ID:</strong> {$email}</p>
             <p style='margin: 5px 0;'><strong>New Password:</strong> {$raw_password}</p>
         </div>
         <p>For your security, we strongly recommend logging in and changing this password as soon as possible.</p>
-        <p>Best regards,<br>ShalaHub Admin Team</p>
+        <p>Best regards,<br>SchoolOS Admin Team</p>
     </div>";
 
     if (sendEmail($email, $subject, $message)) {

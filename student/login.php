@@ -1,6 +1,6 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/auth_helper.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/auth_helper.php';
 
 if (check_auto_login('student')) {
     header("Location: dashboard.php");
@@ -20,7 +20,7 @@ $school_id = $_SESSION['school_id'] ?? 0;
 // Fetch active banner
 $active_banner = null;
 if ($school_id) {
-    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/Super admin/config/database.php';
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/Super admin/config/database.php';
     try {
         $db = new Database();
         $conn = $db->getConnection();
@@ -37,7 +37,7 @@ if ($school_id) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Login - Shalahub</title>
+    <title>Student Login - Schoolos</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -96,9 +96,18 @@ if ($school_id) {
 
     <div class="glass-card p-8 rounded-3xl w-full max-w-md relative z-10 mx-4">
         <div class="text-center mb-8">
-            <?php if (!empty($_SESSION['school_logo'])): ?>
+            <?php 
+                $logo_path = "";
+                if (!empty($_SESSION['school_logo']) && !empty($school_id)) {
+                    $physical_path = __DIR__ . "/../uploads/school_{$school_id}/logos/" . $_SESSION['school_logo'];
+                    if (file_exists($physical_path)) {
+                        $logo_path = "../uploads/school_{$school_id}/logos/" . htmlspecialchars($_SESSION['school_logo']) . "?v=" . time();
+                    }
+                }
+            ?>
+            <?php if (!empty($logo_path)): ?>
                 <div class="w-24 h-24 mx-auto mb-4 bg-white rounded-2xl shadow-lg p-2 flex items-center justify-center border border-gray-100">
-                    <img src="/shalahub/uploads/logos/<?php echo htmlspecialchars($_SESSION['school_logo']); ?>" alt="School Logo" class="max-w-full max-h-full object-contain">
+                    <img src="<?php echo $logo_path; ?>" alt="School Logo" class="max-w-full max-h-full object-contain">
                 </div>
             <?php else: ?>
                 <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 dynamic-bg text-white shadow-lg" style="box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--theme-color) 40%, transparent);">
@@ -219,7 +228,7 @@ if ($school_id) {
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <div class="aspect-video w-full bg-gray-100 flex items-center justify-center">
-                <img src="/shalahub/uploads/banners/<?php echo htmlspecialchars($active_banner); ?>" alt="Welcome Banner" class="w-full h-full object-cover">
+                <img src="../uploads/school_<?php echo $school_id; ?>/banners/<?php echo htmlspecialchars($active_banner); ?>" alt="Welcome Banner" class="w-full h-full object-cover">
             </div>
         </div>
     </div>

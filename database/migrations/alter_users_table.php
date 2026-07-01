@@ -1,6 +1,6 @@
 <?php
 try {
-    $c = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
+    $c = new PDO('mysql:host=localhost;dbname=schoolos', 'root', '');
     $c->exec("ALTER TABLE users 
               ADD COLUMN employee_id VARCHAR(50) NULL AFTER mobile,
               ADD COLUMN designation VARCHAR(100) NULL AFTER employee_id,

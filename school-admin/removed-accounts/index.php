@@ -1,6 +1,6 @@
 <?php
 $page = 'removed-accounts';
-$pageTitle = 'Removed Accounts Directory - Shalahub';
+$pageTitle = 'Removed Accounts Directory - Schoolos';
 $topbarTitle = 'Removed Accounts Directory';
 
 require_once __DIR__ . '/../includes/header.php';

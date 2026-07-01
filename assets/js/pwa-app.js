@@ -4,7 +4,7 @@ const installBtnId = 'pwa-install-btn';
 // Register Service Worker
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/shalahub/service-worker.js')
+        navigator.serviceWorker.register('/schoolos/service-worker.js')
             .then((registration) => {
                 console.log('[PWA] Service Worker registered with scope:', registration.scope);
             })
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (window.location.protocol === 'http:' && window.location.hostname !== 'localhost') {
                     alert("App Installation requires a secure connection (HTTPS). Since you are testing on a local IP (" + window.location.hostname + "), direct install is blocked by your browser. Please install via your browser's menu -> 'Add to Home screen'.");
                 } else {
-                    alert("PWA is already installed or your browser doesn't support direct installation. Please install via your browser menu (Add to Home screen).");
+                    alert("Install App button failed. This usually means:\n1. The app is ALREADY installed on your phone (Check your app drawer).\n2. Your browser needs to be completely closed and reopened to fetch the new manifest.\n\nTry checking if SchoolOS is already in your apps, or install it manually via the browser menu (3 dots -> Add to Home screen).");
                 }
             }
         });
@@ -44,5 +44,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
 window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
-    console.log('[PWA] ShalaHub was installed.');
+    console.log('[PWA] SchoolOS was installed.');
 });

@@ -1,6 +1,6 @@
 <?php
 $page = 'finance_reports';
-$pageTitle = 'Financial Reports - Shalahub';
+$pageTitle = 'Financial Reports - Schoolos';
 $topbarTitle = 'Financial Reporting & Analytics';
 
 require_once __DIR__ . '/../../includes/header.php';
@@ -200,7 +200,7 @@ elseif ($report_type == 'profit_loss') {
             
             <!-- Report Footer -->
             <div class="mt-16 text-center text-xs text-gray-400 hidden print:block">
-                <p>Generated on <?php echo date('d M Y, h:i A'); ?> via ShalaHub</p>
+                <p>Generated on <?php echo date('d M Y, h:i A'); ?> via SchoolOS</p>
                 <p>This is a computer-generated report.</p>
             </div>
 

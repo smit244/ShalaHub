@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -25,7 +25,7 @@ try {
     $error = "Error fetching data: " . $e->getMessage();
 }
 
-$pageTitle = 'School Reports - ShalaHub';
+$pageTitle = 'School Reports - SchoolOS';
 $page = 'reports'; // Will highlight if there's a reports link
 $topbarTitle = 'School Reports';
 $breadcrumbs = [

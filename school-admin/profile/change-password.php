@@ -1,6 +1,6 @@
 <?php
 $page = 'profile';
-$pageTitle = 'Change Password - ShalaHub';
+$pageTitle = 'Change Password - SchoolOS';
 $topbarTitle = 'Change Password';
 
 require_once __DIR__ . '/../includes/header.php';

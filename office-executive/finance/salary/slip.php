@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../../Super admin/config/database.php';
 
 if (!isset($_SESSION['office_executive_id'])) {
@@ -63,7 +63,7 @@ $totalDeductions = $slip['deductions'];
             <div class="flex justify-between items-start border-b border-gray-200 pb-8 mb-8">
                 <div class="flex items-center gap-4">
                     <?php if (!empty($_SESSION['school_logo'])): ?>
-                        <img src="/shalahub/uploads/logos/<?php echo htmlspecialchars($_SESSION['school_logo']); ?>" alt="Logo" class="w-16 h-16 object-contain">
+                        <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/logos/<?php echo htmlspecialchars($_SESSION['school_logo']); ?>" alt="Logo" class="w-16 h-16 object-contain">
                     <?php else: ?>
                         <div class="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg shadow-indigo-200 print:bg-gray-800 print:shadow-none">
                             <i class="fa-solid fa-graduation-cap"></i>

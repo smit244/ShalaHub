@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 // Check if school admin is logged in
@@ -85,7 +85,7 @@ $totalMaxTeachers = $maxTeachers + $extraTeachers;
 $stuPercent = min(100, ($totalStudents / max(1, $totalMaxStudents)) * 100);
 $tchPercent = min(100, ($totalTeachers / max(1, $totalMaxTeachers)) * 100);
 
-$pageTitle = 'Subscription & Billing - ShalaHub';
+$pageTitle = 'Subscription & Billing - SchoolOS';
 $page = 'subscription';
 $topbarTitle = 'Subscription Details';
 $breadcrumbs = [

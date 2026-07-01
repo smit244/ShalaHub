@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 $school_id = $_SESSION['school_id'] ?? 0;
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $page = 'document_templates';
-$pageTitle = 'Drag & Drop Builder - Shalahub';
+$pageTitle = 'Drag & Drop Builder - Schoolos';
 $topbarTitle = 'Template Builder';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -76,7 +76,7 @@ $allowed_templates = [
     'report_card' => [
         'name' => 'Report Card',
         'type' => 'exam',
-        'shortcodes' => ['[school_name]', '[student_name]', '[class]', '[roll_no]', '[exam_name]', '[marks_table]', '[total_max]', '[total_obtained]', '[percentage]', '[result]', '[date]', '[qr_code]', '[student_photo]']
+        'shortcodes' => ['[school_name]', '[school_address]', '[school_phone]', '[school_email]', '[school_logo]', '[student_name]', '[class]', '[roll_no]', '[exam_name]', '[marks_table]', '[total_max]', '[total_obtained]', '[percentage]', '[result]', '[date]', '[qr_code]', '[student_photo]']
     ],
     'bonafide_cert' => [
         'name' => 'Bonafide Certificate',

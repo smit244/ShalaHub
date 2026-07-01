@@ -1,6 +1,6 @@
 <?php
 $page = 'document-templates';
-$pageTitle = 'Create Document Template - Shalahub';
+$pageTitle = 'Create Document Template - Schoolos';
 $topbarTitle = 'Create Template';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Handle Image Upload
     if (isset($_FILES['bg_image']) && $_FILES['bg_image']['error'] === UPLOAD_ERR_OK) {
-        $uploadDir = __DIR__ . '/../../uploads/templates/';
+        $uploadDir = __DIR__ . '/../../uploads/school_' . $school_id . '/templates/';
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0777, true);
         }
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors)) {
         try {
-            $pdo = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
+            $pdo = new PDO('mysql:host=localhost;dbname=schoolos', 'root', '');
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
             $stmt = $pdo->prepare("INSERT INTO document_templates (school_id, template_name, template_type, background_image, content, is_active) VALUES (?, ?, ?, ?, ?, ?)");

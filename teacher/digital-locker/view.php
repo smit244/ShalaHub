@@ -1,6 +1,6 @@
 <?php
 $page = 'digital-locker';
-$pageTitle = 'View Digital Locker - ShalaHub';
+$pageTitle = 'View Digital Locker - SchoolOS';
 $topbarTitle = 'Digital Locker';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -179,7 +179,7 @@ try {
                                     
                                     <div class="mt-3">
                                         <?php if ($doc['path']): ?>
-                                            <a href="/shalahub/<?php echo htmlspecialchars($doc['path']); ?>" target="_blank" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center">
+                                            <a href="/schoolos/<?php echo htmlspecialchars($doc['path']); ?>" target="_blank" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center">
                                                 <i class="fa-solid fa-eye mr-1"></i> View Document
                                             </a>
                                         <?php else: ?>
@@ -201,7 +201,7 @@ try {
                                     <p class="text-xs text-gray-500 mt-1">Uploaded: <?php echo date('d M Y', strtotime($edoc['uploaded_at'])); ?></p>
                                     
                                     <div class="mt-3">
-                                        <a href="/shalahub/<?php echo htmlspecialchars($edoc['file_path']); ?>" target="_blank" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center">
+                                        <a href="/schoolos/<?php echo htmlspecialchars($edoc['file_path']); ?>" target="_blank" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center">
                                             <i class="fa-solid fa-eye mr-1"></i> View Document
                                         </a>
                                     </div>

@@ -1,6 +1,6 @@
 <?php
 $page = 'my-classes';
-$pageTitle = 'Class Students - ShalaHub';
+$pageTitle = 'Class Students - SchoolOS';
 $topbarTitle = 'Students List';
 
 require_once __DIR__ . '/../includes/header.php';

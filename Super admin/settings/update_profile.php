@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             // Update with password
             $hashed_password = password_hash($new_password, PASSWORD_BCRYPT);
-            $query = "UPDATE admins SET name = :name, email = :email, password = :pass WHERE id = :id";
+            $query = "UPDATE users SET name = :name, email = :email, password = :pass WHERE id = :id AND role = 'super_admin'";
             $stmt = $conn->prepare($query);
             $stmt->bindParam(':name', $name);
             $stmt->bindParam(':email', $email);
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bindParam(':id', $admin_id);
         } else {
             // Update without password
-            $query = "UPDATE admins SET name = :name, email = :email WHERE id = :id";
+            $query = "UPDATE users SET name = :name, email = :email WHERE id = :id AND role = 'super_admin'";
             $stmt = $conn->prepare($query);
             $stmt->bindParam(':name', $name);
             $stmt->bindParam(':email', $email);

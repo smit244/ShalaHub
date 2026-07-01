@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 // Include PHPMailer
@@ -116,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             } catch (PDOException $e) {}
             
-            $pageTitle = 'Processing Payment - ShalaHub';
+            $pageTitle = 'Processing Payment - SchoolOS';
             require_once __DIR__ . '/../includes/header.php';
             ?>
             <div class="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">

@@ -10,7 +10,7 @@ if (!isset($_SESSION['office_executive_id']) || !$school_id) {
     exit;
 }
 
-$upload_dir = __DIR__ . '/../../uploads/templates/';
+$upload_dir = __DIR__ . '/../../uploads/school_' . $school_id . '/templates/';
 if (!is_dir($upload_dir)) {
     mkdir($upload_dir, 0755, true);
 }
@@ -62,7 +62,7 @@ if (isset($_FILES['files'])) {
                         if (move_uploaded_file($tmp_name, $dest)) {
                             $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http";
                             $host = $_SERVER['HTTP_HOST'];
-                            $url = $protocol . '://' . $host . '/shalahub/uploads/templates/' . $new_name;
+                            $url = $protocol . '://' . $host . '/schoolos/uploads/school_' . $school_id . '/templates/' . $new_name;
                             $response['data'][] = ['src' => $url];
                         }
                     }

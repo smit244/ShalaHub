@@ -1,6 +1,6 @@
 <?php
 $page = 'planner';
-$pageTitle = 'Personal Study Planner - Shalahub';
+$pageTitle = 'Personal Study Planner - Schoolos';
 $topbarTitle = 'Personal Study Planner';
 
 require_once __DIR__ . '/../includes/header.php';

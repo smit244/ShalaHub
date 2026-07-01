@@ -1,6 +1,6 @@
 <?php
 $page = 'teachers';
-$pageTitle = 'Assign Subjects - Shalahub';
+$pageTitle = 'Assign Subjects - Schoolos';
 $topbarTitle = 'Assign Subjects';
 
 require_once __DIR__ . '/../includes/header.php';

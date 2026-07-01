@@ -1,6 +1,6 @@
 <?php
 $page = 'attendance';
-$pageTitle = 'Monthly Attendance Summary - Shalahub';
+$pageTitle = 'Monthly Attendance Summary - Schoolos';
 $topbarTitle = 'Monthly Attendance Summary';
 
 require_once __DIR__ . '/../includes/header.php';

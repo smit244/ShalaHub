@@ -1,6 +1,6 @@
 <?php
 $page = 'dashboard';
-$pageTitle = 'Student Dashboard - Shalahub';
+$pageTitle = 'Student Dashboard - Schoolos';
 $topbarTitle = 'My Overview';
 
 require_once __DIR__ . '/includes/header.php';
@@ -371,7 +371,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <i class="fa-solid fa-xmark"></i>
         </button>
         <div class="aspect-video w-full bg-gray-100 flex items-center justify-center">
-            <img src="/shalahub/uploads/banners/<?php echo htmlspecialchars($active_banner); ?>" alt="Welcome Banner" class="w-full h-full object-cover">
+            <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/banners/<?php echo htmlspecialchars($active_banner); ?>" alt="Welcome Banner" class="w-full h-full object-cover">
         </div>
     </div>
 </div>

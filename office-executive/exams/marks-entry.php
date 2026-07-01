@@ -1,6 +1,6 @@
 <?php
 $page = 'exams';
-$pageTitle = 'Marks Entry - Shalahub';
+$pageTitle = 'Marks Entry - Schoolos';
 $topbarTitle = 'Enter Marks';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -89,7 +89,13 @@ if ($conn) {
     $stmt_classes = $conn->query("SELECT id, class_name FROM classes WHERE school_id = $school_id ORDER BY class_name ASC");
     if ($stmt_classes) $classes = $stmt_classes->fetchAll(PDO::FETCH_ASSOC);
 
-    $stmt_subs = $conn->query("SELECT id, subject_name FROM subjects WHERE school_id = $school_id ORDER BY subject_name ASC");
+    $stmt_subs = $conn->query("
+        SELECT s.id, s.subject_name, c.class_name 
+        FROM subjects s 
+        LEFT JOIN classes c ON s.class_id = c.id 
+        WHERE s.school_id = $school_id 
+        ORDER BY c.class_name ASC, s.subject_name ASC
+    ");
     if ($stmt_subs) $subjects = $stmt_subs->fetchAll(PDO::FETCH_ASSOC);
 }
 
@@ -171,7 +177,7 @@ if ($conn && $selected_exam && $selected_class && $selected_subject) {
                         <option value="">-- Select Subject --</option>
                         <?php foreach ($subjects as $sub): ?>
                             <option value="<?php echo $sub['id']; ?>" <?php echo $selected_subject == $sub['id'] ? 'selected' : ''; ?>>
-                                <?php echo htmlspecialchars($sub['subject_name']); ?>
+                                <?php echo htmlspecialchars($sub['subject_name'] . ' (' . $sub['class_name'] . ')'); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>

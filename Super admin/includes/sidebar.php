@@ -1,7 +1,7 @@
 <?php
     $adminName = $_SESSION['admin_name'] ?? 'Super Admin';
     $currentPage = $page ?? 'dashboard';
-    $basePath = '/shalahub/Super admin/';
+    $basePath = '/schoolos/Super admin/';
 ?>
 <!-- Mobile Overlay -->
 <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 hidden md:hidden transition-opacity" onclick="toggleMobileSidebar()"></div>
@@ -11,11 +11,9 @@
 
     <!-- Logo -->
     <div class="h-20 flex items-center px-6 border-b border-[var(--border-color)]">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white shadow-md mr-3 ring-1 ring-slate-900/5">
-            <i class="fa-solid fa-layer-group text-sm"></i>
-        </div>
+        <img src="../assets/images/schoolos-logo.png" alt="SchoolOS Logo" class="w-10 h-10 rounded-xl object-contain bg-white shadow-sm ring-1 ring-slate-900/5 mr-3 p-1">
         <div class="overflow-hidden flex-1">
-            <h1 class="text-sm font-bold var(--text-main) leading-none tracking-tight truncate">ShalaHub</h1>
+            <h1 class="text-sm font-bold text-[var(--text-main)] leading-none tracking-tight truncate">SchoolOS</h1>
             <p class="text-[10px] text-[var(--text-muted)] font-semibold uppercase tracking-widest mt-1.5">Super Admin</p>
         </div>
     </div>

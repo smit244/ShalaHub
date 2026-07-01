@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 require_once __DIR__ . '/../../Super admin/config/smtp.php';
 
@@ -56,16 +56,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $schoolData = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($schoolData && !empty($schoolData['email'])) {
             $to = $schoolData['email'];
-            $subject = "Receipt: Extra Capacity Purchase - ShalaHub";
+            $subject = "Receipt: Extra Capacity Purchase - SchoolOS";
             
             $emailBody = "
             <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;'>
                 <div style='text-align: center; margin-bottom: 20px;'>
-                    <h1 style='color: #2563eb; margin: 0;'>ShalaHub</h1>
+                    <h1 style='color: #2563eb; margin: 0;'>SchoolOS</h1>
                     <p style='color: #6b7280; margin: 5px 0 0 0;'>Add-on Receipt</p>
                 </div>
                 <h2 style='color: #1f2937;'>Hello {$schoolData['school_name']},</h2>
-                <p style='color: #4b5563; line-height: 1.6;'>Thank you for purchasing extra capacity for your ShalaHub subscription.</p>
+                <p style='color: #4b5563; line-height: 1.6;'>Thank you for purchasing extra capacity for your SchoolOS subscription.</p>
                 
                 <div style='background: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #e2e8f0;'>
                     <p style='margin: 0 0 10px 0; font-size: 15px;'><b>Invoice Number:</b> {$invoiceNum}</p>
@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 <p style='color: #4b5563;'>Your new limits are now active.</p>
                 <hr style='border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;'>
-                <p style='color: #9ca3af; font-size: 12px; text-align: center;'>This is an automated message from ShalaHub. Please do not reply to this email.</p>
+                <p style='color: #9ca3af; font-size: 12px; text-align: center;'>This is an automated message from SchoolOS. Please do not reply to this email.</p>
             </div>";
             
             sendEmail($to, $subject, $emailBody);

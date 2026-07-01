@@ -60,7 +60,7 @@ $totalDeductions = $payslip['deductions'] + $payslip['pf_deduction'] + $payslip[
 
 $verifyString = "payslip-" . $payslip['id'];
 $verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
-$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=payslip&payslip_id=" . $payslip['id'] . "&hash=" . $verifyHash;
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/schoolos/verify.php?type=payslip&payslip_id=" . $payslip['id'] . "&hash=" . $verifyHash;
 $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" . urlencode($verifyUrl);
 ?>
 <!DOCTYPE html>
@@ -95,7 +95,7 @@ $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" . 
             <div class="flex justify-between items-start border-b border-gray-200 pb-8 mb-8">
                 <div class="flex items-center gap-4">
                     <?php if (!empty($school['logo'])): ?>
-                        <img src="/shalahub/uploads/logos/<?php echo htmlspecialchars($school['logo']); ?>" alt="Logo" class="w-16 h-16 object-contain">
+                        <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/logos/<?php echo htmlspecialchars($school['logo']); ?>" alt="Logo" class="w-16 h-16 object-contain">
                     <?php else: ?>
                         <div class="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg shadow-indigo-200 print:bg-gray-800 print:shadow-none">
                             <i class="fa-solid fa-graduation-cap"></i>

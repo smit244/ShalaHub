@@ -1,10 +1,10 @@
-<?php require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php'; ?>
+<?php require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Super Admin Registration - Shalahub</title>
+    <title>Super Admin Registration - Schoolos</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -101,7 +101,7 @@
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class="fa-regular fa-envelope text-gray-400"></i>
                     </div>
-                    <input type="email" id="email" name="email" class="wm-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="admin@shalahub.com" required>
+                    <input type="email" id="email" name="email" class="wm-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="admin@schoolos.com" required>
                 </div>
             </div>
 

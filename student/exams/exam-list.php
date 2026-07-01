@@ -1,6 +1,6 @@
 <?php
 $page = 'exams';
-$pageTitle = 'My Exams & Timetable - ShalaHub';
+$pageTitle = 'My Exams & Timetable - SchoolOS';
 $topbarTitle = 'Exam Timetable';
 
 require_once __DIR__ . '/../includes/header.php';

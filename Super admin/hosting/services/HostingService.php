@@ -72,7 +72,7 @@ class HostingService {
             $initial_log = "[" . date('Y-m-d H:i:s') . "] Initialized hosting configuration for {$school_name}.\n";
             $initial_log .= "[" . date('Y-m-d H:i:s') . "] Hosting Type: {$hosting_type}.\n";
             if ($hosting_type === 'free_subdomain') {
-                $initial_log .= "[" . date('Y-m-d H:i:s') . "] Subdomain configured: {$final_subdomain}.shalahub.in\n";
+                $initial_log .= "[" . date('Y-m-d H:i:s') . "] Subdomain configured: {$final_subdomain}.schoolos.mandaliyatechnologies.in\n";
                 $initial_log .= "[" . date('Y-m-d H:i:s') . "] Auto-provisioned SSL. DNS verified via wildcard.\n";
             } else {
                 $initial_log .= "[" . date('Y-m-d H:i:s') . "] Custom domain requested: {$final_custom}\n";
@@ -98,8 +98,8 @@ class HostingService {
             // Try sending email notification about hosting
             try {
                 require_once __DIR__ . '/../../config/smtp.php';
-                $subject = "ShalaHub - Hosting Configured";
-                $domain_url = ($hosting_type === 'free_subdomain') ? "{$final_subdomain}.shalahub.in" : $final_custom;
+                $subject = "SchoolOS - Hosting Configured";
+                $domain_url = ($hosting_type === 'free_subdomain') ? "{$final_subdomain}.schoolos.mandaliyatechnologies.in" : $final_custom;
                 $emailBody = "
                     <html>
                     <body style='font-family: Arial, sans-serif;'>

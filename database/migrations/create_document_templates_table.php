@@ -1,7 +1,7 @@
 <?php
 try {
     // Assuming root / empty password for XAMPP default
-    $pdo = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
+    $pdo = new PDO('mysql:host=localhost;dbname=schoolos', 'root', '');
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
     $sql = "CREATE TABLE IF NOT EXISTS document_templates (

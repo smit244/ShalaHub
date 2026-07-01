@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 if (!isset($_SESSION['student_profile_id']) && !isset($_SESSION['student_id'])) {
@@ -112,7 +112,7 @@ $_SESSION['pending_fee_payment'] = [
     'razorpay_order_id' => $razorpay_order_id
 ];
 
-$pageTitle = 'Processing Payment - ShalaHub';
+$pageTitle = 'Processing Payment - SchoolOS';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 

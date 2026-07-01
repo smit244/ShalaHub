@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-$pageTitle = 'Feature Locked - ShalaHub';
+$pageTitle = 'Feature Locked - SchoolOS';
 $themeColor = $_SESSION['theme_color'] ?? '#4f46e5';
 
 $feature = $_GET['feature'] ?? 'Premium Feature';
@@ -81,7 +81,7 @@ $featureName = $featureNames[$feature] ?? 'Premium Module';
 
             <div class="flex flex-col space-y-3">
                 <?php if ($isSchoolAdmin): ?>
-                    <a href="/shalahub/school-admin/subscription/index.php" class="w-full py-3.5 px-4 bg-[var(--primary-color)] hover:opacity-90 text-white font-bold rounded-xl transition-all shadow-md flex items-center justify-center group relative overflow-hidden">
+                    <a href="/schoolos/school-admin/subscription/index.php" class="w-full py-3.5 px-4 bg-[var(--primary-color)] hover:opacity-90 text-white font-bold rounded-xl transition-all shadow-md flex items-center justify-center group relative overflow-hidden">
                         <div class="absolute inset-0 w-full h-full bg-white opacity-0 group-hover:opacity-10 transition-opacity"></div>
                         <i class="fa-solid fa-crown mr-2 text-yellow-300"></i> Upgrade Plan
                     </a>
@@ -93,7 +93,7 @@ $featureName = $featureNames[$feature] ?? 'Premium Module';
                         <i class="fa-solid fa-arrow-left mr-2"></i> Go Back
                     </button>
                     <?php if ($isLoggedIn): ?>
-                        <a href="/shalahub/index.php" class="w-full py-3 px-4 border border-gray-300 text-gray-700 font-bold rounded-xl hover:bg-gray-50 transition-all">
+                        <a href="/schoolos/index.php" class="w-full py-3 px-4 border border-gray-300 text-gray-700 font-bold rounded-xl hover:bg-gray-50 transition-all">
                             Return to Dashboard
                         </a>
                     <?php endif; ?>

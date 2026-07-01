@@ -1,6 +1,6 @@
 <?php
 $page = 'exams';
-$pageTitle = 'Configure Exam Timetable & Subjects - Shalahub';
+$pageTitle = 'Configure Exam Timetable & Subjects - Schoolos';
 $topbarTitle = 'Exam Timetable';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -97,6 +97,9 @@ $exams = [];
 $classes = [];
 $subjects_list = [];
 
+$selected_exam = isset($_GET['exam_id']) ? intval($_GET['exam_id']) : 0;
+$selected_class = isset($_GET['class_id']) ? intval($_GET['class_id']) : 0;
+
 if ($conn) {
     $stmt_exams = $conn->query("SELECT id, exam_name FROM exams WHERE school_id = $school_id ORDER BY id DESC");
     if($stmt_exams) $exams = $stmt_exams->fetchAll(PDO::FETCH_ASSOC);
@@ -104,12 +107,12 @@ if ($conn) {
     $stmt_classes = $conn->query("SELECT id, class_name FROM classes WHERE school_id = $school_id ORDER BY class_name ASC");
     if ($stmt_classes) $classes = $stmt_classes->fetchAll(PDO::FETCH_ASSOC);
 
-    $stmt_subs = $conn->query("SELECT id, subject_name, subject_code FROM subjects WHERE school_id = $school_id ORDER BY subject_name ASC");
-    if ($stmt_subs) $subjects_list = $stmt_subs->fetchAll(PDO::FETCH_ASSOC);
+    if ($selected_class) {
+        $stmt_subs = $conn->prepare("SELECT id, subject_name, subject_code FROM subjects WHERE school_id = :sid AND class_id = :cid ORDER BY subject_name ASC");
+        $stmt_subs->execute([':sid' => $school_id, ':cid' => $selected_class]);
+        $subjects_list = $stmt_subs->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
-
-$selected_exam = isset($_GET['exam_id']) ? intval($_GET['exam_id']) : 0;
-$selected_class = isset($_GET['class_id']) ? intval($_GET['class_id']) : 0;
 
 $configured_subjects = [];
 if ($conn && $selected_exam && $selected_class) {

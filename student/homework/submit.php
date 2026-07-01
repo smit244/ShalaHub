@@ -1,6 +1,6 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
-    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 }
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Max 5MB
             if ($fileSize <= 5 * 1024 * 1024) {
                 // Ensure directory exists
-                $uploadDir = __DIR__ . '/../../uploads/homework_submissions/';
+                $uploadDir = __DIR__ . '/../../uploads/school_' . $school_id . '/homework_submissions/';
                 if (!is_dir($uploadDir)) {
                     mkdir($uploadDir, 0777, true);
                 }
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $destPath = $uploadDir . $newFileName;
 
                 if (move_uploaded_file($fileTmpPath, $destPath)) {
-                    $filePath = '/shalahub/uploads/homework_submissions/' . $newFileName;
+                    $filePath = '/schoolos/uploads/school_' . $school_id . '/homework_submissions/' . $newFileName;
                 } else {
                     $_SESSION['error'] = "There was an error moving the uploaded file.";
                     header("Location: view.php?id=" . $homework_id);

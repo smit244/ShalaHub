@@ -5,7 +5,7 @@ $templateId = $_GET['id'] ?? 0;
 
 if ($schoolId && $templateId) {
     try {
-        $pdo = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
+        $pdo = new PDO('mysql:host=localhost;dbname=schoolos', 'root', '');
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
         $stmt = $pdo->prepare("DELETE FROM document_templates WHERE id = ? AND school_id = ?");

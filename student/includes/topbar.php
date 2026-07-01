@@ -33,7 +33,7 @@ $studentName = $_SESSION['student_name'] ?? 'Student';
             </button>
 
             <!-- Notifications -->
-            <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/notifications_dropdown.php'; ?>
+            <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/notifications_dropdown.php'; ?>
 
             <div class="w-px h-6 bg-[var(--border-color)] mx-1"></div>
 
@@ -45,7 +45,7 @@ $studentName = $_SESSION['student_name'] ?? 'Student';
                         <p class="text-[10px] font-semibold text-[var(--text-muted)] mt-1 tracking-wide">Class <?php echo htmlspecialchars(($_SESSION['class_name'] ?? '-') . (!empty($_SESSION['section_name']) ? ' - ' . $_SESSION['section_name'] : '')); ?></p>
                     </div>
                     <?php if (!empty($_SESSION['student_photo'])): ?>
-                        <img src="/shalahub/<?php echo htmlspecialchars($_SESSION['student_photo']); ?>" alt="Profile" class="w-8 h-8 rounded-full object-cover border border-[var(--border-color)] shadow-sm">
+                        <img src="/schoolos/<?php echo htmlspecialchars($_SESSION['student_photo']); ?>" alt="Profile" class="w-8 h-8 rounded-full object-cover border border-[var(--border-color)] shadow-sm">
                     <?php else: ?>
                         <div class="w-8 h-8 rounded-full bg-gradient-to-r from-secondary-500 to-primary-500 flex items-center justify-center text-white text-xs font-extrabold shadow-inner">
                             <?php echo strtoupper(substr($studentName, 0, 1)); ?>

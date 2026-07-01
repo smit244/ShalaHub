@@ -1,6 +1,6 @@
 <?php
 $page = 'study-materials';
-$pageTitle = 'Upload Material - ShalaHub';
+$pageTitle = 'Upload Material - SchoolOS';
 $topbarTitle = 'Upload Study Material';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -147,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>
                             <p style='color:#555;font-size:15px;line-height:1.6;'>Please log in to your student portal to download and review the material.</p>
                             <div style='text-align:center;margin-top:30px;'>
-                                <a href='http://localhost/shalahub/student/login.php' style='display:inline-block;padding:12px 25px;background-color:#4f46e5;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;'>View Study Material</a>
+                                <a href='http://localhost/schoolos/student/login.php' style='display:inline-block;padding:12px 25px;background-color:#4f46e5;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;'>View Study Material</a>
                             </div>
                         ";
 
@@ -188,10 +188,10 @@ if ($conn) {
         LEFT JOIN class_teachers ct ON c.id = ct.class_id AND ct.teacher_id = :tid
         WHERE c.school_id = :sid AND (
             ct.teacher_id IS NOT NULL OR 
-            EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.teacher_id = :tid AND ts.class_id = c.id)
+            EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.teacher_id = :tid2 AND ts.class_id = c.id)
         )
     ");
-    $stmt_cls->execute([':tid' => $teacher_id, ':sid' => $school_id]);
+    $stmt_cls->execute([':tid' => $teacher_id, ':sid' => $school_id, ':tid2' => $teacher_id]);
     $classes = $stmt_cls->fetchAll(PDO::FETCH_ASSOC);
 
     $stmt_sub = $conn->prepare("

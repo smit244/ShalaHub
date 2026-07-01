@@ -1,8 +1,8 @@
-const CACHE_NAME = 'shalahub-pwa-v2';
+const CACHE_NAME = 'schoolos-pwa-v3';
 const STATIC_ASSETS = [
-    '/shalahub/offline.html',
-    '/shalahub/assets/css/pwa-mobile.css',
-    '/shalahub/assets/js/pwa-app.js'
+    '/schoolos/offline.html',
+    '/schoolos/assets/css/pwa-mobile.css',
+    '/schoolos/assets/js/pwa-app.js'
     // Add other critical static assets here (Bootstrap, generic logos, etc.)
 ];
 
@@ -63,7 +63,7 @@ self.addEventListener('fetch', (event) => {
     if (event.request.mode === 'navigate') {
         event.respondWith(
             fetch(event.request).catch(() => {
-                return caches.match('/shalahub/offline.html');
+                return caches.match('/schoolos/offline.html');
             })
         );
         return;
@@ -80,7 +80,7 @@ self.addEventListener('sync', (event) => {
 
 // Push Notifications Architecture
 self.addEventListener('push', (event) => {
-    let data = { title: 'ShalaHub Notification', body: 'You have a new message.' };
+    let data = { title: 'SchoolOS Notification', body: 'You have a new message.' };
     
     if (event.data) {
         data = event.data.json();
@@ -88,10 +88,10 @@ self.addEventListener('push', (event) => {
 
     const options = {
         body: data.body,
-        icon: '/shalahub/assets/icons/icon-192x192.png',
-        badge: '/shalahub/assets/icons/icon-192x192.png',
+        icon: '/schoolos/assets/icons/icon-192x192.png',
+        badge: '/schoolos/assets/icons/icon-192x192.png',
         data: {
-            url: data.url || '/shalahub/'
+            url: data.url || '/schoolos/'
         }
     };
 

@@ -1,6 +1,6 @@
 <?php
 $page = 'syllabus';
-$pageTitle = 'Manage Topics - ShalaHub';
+$pageTitle = 'Manage Topics - SchoolOS';
 $topbarTitle = 'Manage Chapters & Topics';
 
 require_once __DIR__ . '/../includes/header.php';

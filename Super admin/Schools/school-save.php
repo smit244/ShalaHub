@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -14,6 +14,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phone = $_POST['phone'] ?? '';
     $address = $_POST['address'] ?? '';
     $status = $_POST['status'] ?? 'active';
+    $institution_type = $_POST['institution_type'] ?? 'school';
+    $trial_ends_at = !empty($_POST['trial_ends_at']) ? $_POST['trial_ends_at'] : null;
     
 
 
@@ -31,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $conn->beginTransaction();
 
         // 1. Insert into schools table
-        $schoolQuery = "INSERT INTO schools (school_name, school_code, email, phone, address, status) VALUES (:name, :code, :email, :phone, :address, :status)";
+        $schoolQuery = "INSERT INTO schools (school_name, school_code, email, phone, address, status, institution_type, trial_ends_at) VALUES (:name, :code, :email, :phone, :address, :status, :institution_type, :trial_ends_at)";
         $schoolStmt = $conn->prepare($schoolQuery);
         $schoolStmt->bindParam(':name', $school_name);
         $schoolStmt->bindParam(':code', $school_code);
@@ -39,9 +41,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $schoolStmt->bindParam(':phone', $phone);
         $schoolStmt->bindParam(':address', $address);
         $schoolStmt->bindParam(':status', $status);
+        $schoolStmt->bindParam(':institution_type', $institution_type);
+        $schoolStmt->bindParam(':trial_ends_at', $trial_ends_at);
         $schoolStmt->execute();
 
         $school_id = $conn->lastInsertId();
+
+        // 1.5 Create physical folders for the new school
+        $base_upload_dir = $_SERVER['DOCUMENT_ROOT'] . '/schoolos/uploads/school_' . $school_id;
+        $subfolders = ['gallery', 'banners', 'documents', 'study_materials', 'homework_submissions', 'assignments', 'submissions', 'teachers', 'students', 'profiles', 'logos', 'finance/bills', 'finance/receipts', 'signatures', 'templates', 'syllabus'];
+        foreach ($subfolders as $sub) {
+            $dir = $base_upload_dir . '/' . $sub;
+            if (!is_dir($dir)) {
+                mkdir($dir, 0777, true);
+            }
+        }
 
         // 2. Automatically create School Admin user in `users` table
         // Generate random password
@@ -64,9 +78,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Send Email to School Admin
         require_once __DIR__ . '/../config/smtp.php';
-        $login_url = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/school-admin/login.php";
+        $login_url = "http://" . $_SERVER['HTTP_HOST'] . "/schoolos/school-admin/login.php";
 
-        $subject = "Welcome to ShalaHub - Your School Account";
+        $subject = "Welcome to SchoolOS - Your School Account";
         $emailBody = "
         <!DOCTYPE html>
         <html>
@@ -93,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class='content'>
                     <p>Dear <strong>{$admin_name}</strong>,</p>
                     
-                    <p>Welcome to <strong>ShalaHub</strong>!</p>
+                    <p>Welcome to <strong>SchoolOS</strong>!</p>
                     
                     <p>Your school has been successfully registered on our platform.</p>
 
@@ -115,13 +129,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                     
                     <div class='button-container'>
-                        <a href='{$login_url}' class='btn' style='color: #ffffff !important;'>Login to ShalaHub</a>
+                        <a href='{$login_url}' class='btn' style='color: #ffffff !important;'>Login to SchoolOS</a>
                     </div>
                     
                     <p style='color: #ef4444; font-size: 14px; text-align: center; font-weight: bold;'>For security, please change your password after your first login.</p>
                     
                     <p style='margin-top: 30px;'>If you need any assistance, feel free to contact our support team.</p>
-                    <p>Welcome to the ShalaHub family!</p>
+                    <p>Welcome to the SchoolOS family!</p>
 
                     <div class='footer'>
                         <p style='margin: 0;'>Best Regards,</p>

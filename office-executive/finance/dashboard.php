@@ -1,6 +1,6 @@
 <?php
 $page = 'finance_dashboard';
-$pageTitle = 'Finance Dashboard - Shalahub';
+$pageTitle = 'Finance Dashboard - Schoolos';
 $topbarTitle = 'Expenses & Financial Management';
 
 require_once __DIR__ . '/../includes/header.php';

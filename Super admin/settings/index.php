@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -14,7 +14,7 @@ $admin_id = $_SESSION['admin_id'];
 $admin = null;
 
 try {
-    $stmt = $conn->prepare("SELECT * FROM admins WHERE id = :id LIMIT 1");
+    $stmt = $conn->prepare("SELECT * FROM users WHERE id = :id AND role = 'super_admin' LIMIT 1");
     $stmt->bindParam(':id', $admin_id);
     $stmt->execute();
     $admin = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -22,7 +22,7 @@ try {
     // Handle error
 }
 
-$pageTitle = 'Settings - ShalaHub';
+$pageTitle = 'Settings - SchoolOS';
 $page = 'settings';
 $topbarTitle = 'System Settings';
 $breadcrumbs = [

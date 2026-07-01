@@ -1,6 +1,6 @@
 <?php
 $page = 'study-materials';
-$pageTitle = 'Study Materials - ShalaHub';
+$pageTitle = 'Study Materials - SchoolOS';
 $topbarTitle = 'Study Materials';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -37,7 +37,7 @@ if ($conn) {
         }
         
         // Ensure upload directory exists
-        $upload_dir = __DIR__ . '/../../uploads/study_materials/';
+        $upload_dir = __DIR__ . '/../../uploads/school_' . $school_id . '/study_materials/';
         if (!is_dir($upload_dir)) {
             mkdir($upload_dir, 0755, true);
         }

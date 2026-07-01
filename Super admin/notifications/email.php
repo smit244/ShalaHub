@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -16,7 +16,7 @@ try {
     if($stmt) $schools = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {}
 
-$pageTitle = 'Email Notifications - ShalaHub';
+$pageTitle = 'Email Notifications - SchoolOS';
 $page = 'notifications'; 
 $topbarTitle = 'Send Notifications';
 $breadcrumbs = [
@@ -74,7 +74,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                             
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-2">Subject Line</label>
-                                <input type="text" name="subject" required class="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-3" placeholder="Important Update from ShalaHub">
+                                <input type="text" name="subject" required class="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-3" placeholder="Important Update from SchoolOS">
                             </div>
 
                             <div>

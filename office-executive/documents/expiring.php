@@ -1,6 +1,6 @@
 <?php
 $page = 'expiring_documents';
-$pageTitle = 'Expiring Documents - Shalahub';
+$pageTitle = 'Expiring Documents - Schoolos';
 $topbarTitle = 'Document Expiry Tracking';
 
 require_once __DIR__ . '/../includes/header.php';

@@ -1,11 +1,11 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 if (!isset($_SESSION['admin_id'])) {
     header("Location: ../login.php");
     exit;
 }
 
-$pageTitle = 'Add New School - ShalaHub';
+$pageTitle = 'Add New School - SchoolOS';
 $page = 'schools';
 $topbarTitle = 'Add New School';
 $backUrl = 'index.php';
@@ -40,6 +40,21 @@ require_once __DIR__ . '/../includes/topbar.php';
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         
+                        <!-- Institution Type -->
+                        <div class="col-span-1 md:col-span-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Institution Type <span class="text-red-500">*</span></label>
+                            <div class="flex gap-4">
+                                <label class="flex items-center space-x-2 cursor-pointer bg-gray-50 border border-gray-200 px-4 py-2 rounded-lg hover:bg-gray-100">
+                                    <input type="radio" name="institution_type" value="school" checked class="text-indigo-600 focus:ring-indigo-500">
+                                    <span class="font-medium text-gray-700"><i class="fa-solid fa-school mr-2 text-gray-400"></i>School</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer bg-gray-50 border border-gray-200 px-4 py-2 rounded-lg hover:bg-gray-100">
+                                    <input type="radio" name="institution_type" value="college" class="text-indigo-600 focus:ring-indigo-500">
+                                    <span class="font-medium text-gray-700"><i class="fa-solid fa-building-columns mr-2 text-gray-400"></i>College</span>
+                                </label>
+                            </div>
+                        </div>
+
                         <!-- School Name -->
                         <div class="col-span-1 md:col-span-2">
                             <label class="block text-sm font-semibold text-gray-700 mb-2">School Name <span class="text-red-500">*</span></label>
@@ -70,6 +85,13 @@ require_once __DIR__ . '/../includes/topbar.php';
                                 <option value="active">Active</option>
                                 <option value="inactive">Inactive</option>
                             </select>
+                        </div>
+                        
+                        <!-- Trial End Date -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Trial End Date (Optional)</label>
+                            <input type="date" name="trial_ends_at" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                            <p class="text-xs text-gray-500 mt-1">Leave empty if no trial expiration.</p>
                         </div>
 
                         <!-- Email -->

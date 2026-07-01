@@ -1,6 +1,6 @@
 <?php
 $page = 'document-templates';
-$pageTitle = 'Document Templates - Shalahub';
+$pageTitle = 'Document Templates - Schoolos';
 $topbarTitle = 'Document Templates';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -9,11 +9,12 @@ require_once __DIR__ . '/../includes/topbar.php';
 
 $schoolId = $_SESSION['school_id'] ?? 0;
 
-try {
-    $pdo = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+require_once __DIR__ . '/../../Super admin/config/database.php';
+$database = new Database();
+$conn = $database->getConnection();
 
-    $stmt = $pdo->prepare("SELECT template_id, template_name FROM school_template_settings WHERE school_id = ?");
+try {
+    $stmt = $conn->prepare("SELECT template_id, template_name FROM school_template_settings WHERE school_id = ?");
     $stmt->execute([$schoolId]);
     $templates = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {

@@ -56,7 +56,7 @@ if (!$student) {
 }
 
 // Compile Template Data
-$bgImageUrl = $template['background_image'] ? "/shalahub/uploads/templates/" . $template['background_image'] : "";
+$bgImageUrl = $template['background_image'] ? "/schoolos/uploads/school_' . $school_id . '/templates/" . $template['background_image'] : "";
 $elementsJson = $template['content'];
 $elements = json_decode($elementsJson, true);
 
@@ -67,11 +67,11 @@ if (!is_array($elements)) {
 // Generate Verification QR Code
 $verifyString = "document-" . $templateId . "-" . $studentId;
 $verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
-$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=document&template_id=" . $templateId . "&student_id=" . $studentId . "&hash=" . $verifyHash;
+$verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/schoolos/verify.php?type=document&template_id=" . $templateId . "&student_id=" . $studentId . "&hash=" . $verifyHash;
 $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($verifyUrl);
 $qrCodeImg = "<img src='" . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . "' alt='Verify QR Code' style='width: 5em; height: 5em; mix-blend-mode: multiply;'>";
 
-$photoPath = !empty($student['doc_passport']) ? "/shalahub/" . htmlspecialchars($student['doc_passport']) : "/shalahub/assets/images/default-avatar.png";
+$photoPath = !empty($student['doc_passport']) ? "/schoolos/" . htmlspecialchars($student['doc_passport']) : "/schoolos/assets/images/default-avatar.png";
 $photoImg = "<img src='" . $photoPath . "' alt='Student Photo' style='width: 5em; height: 5em; object-fit: cover; border-radius: 4px;'>";
 
 // Placeholders Map

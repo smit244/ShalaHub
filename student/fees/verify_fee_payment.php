@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
@@ -138,7 +138,7 @@ if ($is_verified) {
                 $mail->Port       = SMTP_PORT;
                 $mail->CharSet    = 'UTF-8';
 
-                $mail->setFrom(SMTP_FROM_EMAIL, 'ShalaHub Payments');
+                $mail->setFrom(SMTP_FROM_EMAIL, 'SchoolOS Payments');
                 $mail->addAddress($student_email, $student_name);
                 $mail->isHTML(true);
                 $mail->Subject = 'Payment Receipt - ' . $receipt_no;

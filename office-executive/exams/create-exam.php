@@ -1,6 +1,6 @@
 <?php
 $page = 'exams';
-$pageTitle = 'Create Exam - Shalahub';
+$pageTitle = 'Create Exam - Schoolos';
 $topbarTitle = 'Create Exam';
 
 require_once __DIR__ . '/../includes/header.php';

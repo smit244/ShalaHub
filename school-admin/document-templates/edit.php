@@ -1,6 +1,6 @@
 <?php
 $page = 'document-templates';
-$pageTitle = 'Edit Document Template - Shalahub';
+$pageTitle = 'Edit Document Template - Schoolos';
 $topbarTitle = 'Edit Template';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -11,7 +11,7 @@ $schoolId = $_SESSION['school_id'] ?? 0;
 $templateId = $_GET['id'] ?? 0;
 
 try {
-    $pdo = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
+    $pdo = new PDO('mysql:host=localhost;dbname=schoolos', 'root', '');
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
     // Fetch existing template
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Handle Image Upload (Optional on edit)
     if (isset($_FILES['bg_image']) && $_FILES['bg_image']['error'] === UPLOAD_ERR_OK) {
-        $uploadDir = __DIR__ . '/../../uploads/templates/';
+        $uploadDir = __DIR__ . '/../../uploads/school_' . $school_id . '/templates/';
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0777, true);
         }
@@ -89,7 +89,7 @@ if (!is_array($decodedContent)) {
     $decodedContent = [];
 }
 $elementsJson = json_encode($decodedContent, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
-$bgImageUrl = $template['background_image'] ? "/shalahub/uploads/templates/" . $template['background_image'] : "";
+$bgImageUrl = $template['background_image'] ? "/schoolos/uploads/school_' . $school_id . '/templates/" . $template['background_image'] : "";
 ?>
 
 <style>

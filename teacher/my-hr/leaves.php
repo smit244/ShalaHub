@@ -1,7 +1,7 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 $page = 'my-leaves';
-$pageTitle = 'My Leaves - Shalahub';
+$pageTitle = 'My Leaves - Schoolos';
 $topbarTitle = 'My Leaves';
 
 require_once __DIR__ . '/../../Super admin/config/database.php';

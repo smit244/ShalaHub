@@ -1,6 +1,6 @@
 <?php
 $page = 'subjects';
-$pageTitle = 'Edit Subject - ShalaHub';
+$pageTitle = 'Edit Subject - SchoolOS';
 $topbarTitle = 'Edit Subject';
 
 require_once __DIR__ . '/../includes/header.php';

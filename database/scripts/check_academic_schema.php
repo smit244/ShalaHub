@@ -1,6 +1,6 @@
 <?php
 try {
-    $c = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
+    $c = new PDO('mysql:host=localhost;dbname=schoolos', 'root', '');
     $tables = $c->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);
     $check_tables = ['timetable', 'homework', 'events', 'holidays', 'subjects', 'class_subjects', 'teacher_subjects'];
     

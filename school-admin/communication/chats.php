@@ -1,6 +1,6 @@
 <?php
 $page = 'communication';
-$pageTitle = 'Messaging - ShalaHub';
+$pageTitle = 'Messaging - SchoolOS';
 $topbarTitle = 'Chats';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         searchTimeout = setTimeout(() => {
-            fetch(`/shalahub/ajax/chat_search_users.php?q=${encodeURIComponent(q)}`)
+            fetch(`/schoolos/ajax/chat_search_users.php?q=${encodeURIComponent(q)}`)
                 .then(res => res.json())
                 .then(data => {
                     if(data.status === 'success' && data.data.length > 0) {
@@ -229,7 +229,7 @@ window.selectUser = function(id, name, role) {
 };
 
 function loadChatList() {
-    fetch('/shalahub/ajax/chat_list.php')
+    fetch('/schoolos/ajax/chat_list.php')
         .then(res => res.json())
         .then(data => {
             const container = document.getElementById('chatListContainer');
@@ -315,7 +315,7 @@ function openChat(role, id, name, subtitle) {
 }
 
 function fetchMessages(role, id, scroll = true) {
-    fetch(`/shalahub/ajax/chat_messages.php?role=${role}&id=${id}`)
+    fetch(`/schoolos/ajax/chat_messages.php?role=${role}&id=${id}`)
         .then(res => res.json())
         .then(data => {
             if(data.status === 'success') {
@@ -420,7 +420,7 @@ function sendPost(role, id, msg, callback) {
     formData.append('receiver_id', id);
     formData.append('message', msg);
     
-    fetch('/shalahub/ajax/chat_send.php', {
+    fetch('/schoolos/ajax/chat_send.php', {
         method: 'POST',
         body: formData
     })

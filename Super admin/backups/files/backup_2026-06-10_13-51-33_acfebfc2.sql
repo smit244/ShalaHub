@@ -1,6 +1,6 @@
 -- MariaDB dump 10.19  Distrib 10.4.32-MariaDB, for Win64 (AMD64)
 --
--- Host: localhost    Database: shalahub
+-- Host: localhost    Database: schoolos
 -- ------------------------------------------------------
 -- Server version	10.4.32-MariaDB
 
@@ -245,7 +245,7 @@ CREATE TABLE `certificates` (
 
 LOCK TABLES `certificates` WRITE;
 /*!40000 ALTER TABLE `certificates` DISABLE KEYS */;
-INSERT INTO `certificates` VALUES (1,2,'Bonafide','2026-06-07','/Shalahub/student/certificates/view.php?id=1'),(2,2,'Fee',NULL,NULL),(3,2,'Character','2026-06-07','/Shalahub/student/certificates/view.php?id=3'),(4,2,'Bonafide','2026-06-07','/Shalahub/student/certificates/view.php?id=4'),(5,2,'',NULL,NULL);
+INSERT INTO `certificates` VALUES (1,2,'Bonafide','2026-06-07','/Schoolos/student/certificates/view.php?id=1'),(2,2,'Fee',NULL,NULL),(3,2,'Character','2026-06-07','/Schoolos/student/certificates/view.php?id=3'),(4,2,'Bonafide','2026-06-07','/Schoolos/student/certificates/view.php?id=4'),(5,2,'',NULL,NULL);
 /*!40000 ALTER TABLE `certificates` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -719,7 +719,7 @@ CREATE TABLE `homework_submissions` (
 
 LOCK TABLES `homework_submissions` WRITE;
 /*!40000 ALTER TABLE `homework_submissions` DISABLE KEYS */;
-INSERT INTO `homework_submissions` VALUES (1,3,2,'/Shalahub/uploads/homework_submissions/60e7d1a22ad17327004cdc21e1422a3c.png','dfsfaf',NULL,NULL,'submitted','2026-06-07 17:10:22'),(2,4,2,'/Shalahub/uploads/homework_submissions/254bb8c8ff8f92ef92e6558018d5e68e.png','GHHRRYRF','Done !! Grate',20.00,'graded','2026-06-07 17:14:03');
+INSERT INTO `homework_submissions` VALUES (1,3,2,'/Schoolos/uploads/homework_submissions/60e7d1a22ad17327004cdc21e1422a3c.png','dfsfaf',NULL,NULL,'submitted','2026-06-07 17:10:22'),(2,4,2,'/Schoolos/uploads/homework_submissions/254bb8c8ff8f92ef92e6558018d5e68e.png','GHHRRYRF','Done !! Grate',20.00,'graded','2026-06-07 17:14:03');
 /*!40000 ALTER TABLE `homework_submissions` ENABLE KEYS */;
 UNLOCK TABLES;
 

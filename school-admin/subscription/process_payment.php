@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 if (!isset($_SESSION['school_admin_id'])) {
@@ -92,7 +92,7 @@ try {
     die("Database Error: " . $e->getMessage());
 }
 
-$pageTitle = 'Processing Payment - ShalaHub';
+$pageTitle = 'Processing Payment - SchoolOS';
 $page = 'subscription';
 $topbarTitle = 'Complete Payment';
 
@@ -138,9 +138,9 @@ require_once __DIR__ . '/../includes/header.php';
                 data-currency="INR"
                 data-order_id="<?php echo htmlspecialchars($razorpay_order_id); ?>"
                 data-buttontext="Pay with Razorpay"
-                data-name="ShalaHub SaaS"
+                data-name="SchoolOS SaaS"
                 data-description="Subscription: <?php echo htmlspecialchars($plan_name); ?>"
-                data-image="https://ui-avatars.com/api/?name=ShalaHub&background=4f46e5&color=fff"
+                data-image="https://ui-avatars.com/api/?name=SchoolOS&background=4f46e5&color=fff"
                 data-prefill.name="<?php echo htmlspecialchars($school_name); ?>"
                 data-prefill.email="<?php echo htmlspecialchars($school_email); ?>"
                 data-prefill.contact="<?php echo htmlspecialchars($school_phone); ?>"

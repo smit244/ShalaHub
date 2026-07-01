@@ -15,7 +15,7 @@ if (!defined('SMTP_USERNAME')) define('SMTP_USERNAME', 'ssm07.tdec@gmail.com');
 if (!defined('SMTP_PASSWORD')) define('SMTP_PASSWORD', 'wnkwpzzrukmcgoxw');
 if (!defined('SMTP_SECURE')) define('SMTP_SECURE', PHPMailer::ENCRYPTION_STARTTLS);
 if (!defined('SMTP_FROM_EMAIL')) define('SMTP_FROM_EMAIL', 'ssm07.tdec@gmail.com');
-if (!defined('SMTP_FROM_NAME')) define('SMTP_FROM_NAME', 'ShalaHub Admin');
+if (!defined('SMTP_FROM_NAME')) define('SMTP_FROM_NAME', 'SchoolOS Admin');
 
 function sendEmail($to, $subject, $message, $fromName = null, $replyTo = null) {
     $mail = new PHPMailer(true);

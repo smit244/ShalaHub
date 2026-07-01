@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 require_once __DIR__ . '/../../Super admin/config/smtp.php';
 
@@ -63,8 +63,8 @@ try {
         $due_amount = max(0, $total_fee - $paid_amount);
         
         if ($due_amount > 0 && !empty($student['email'])) {
-            $subject = "Fee Payment Reminder - ShalaHub";
-            $paymentLink = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/student/login.php"; // Pointing them to login to pay
+            $subject = "Fee Payment Reminder - SchoolOS";
+            $paymentLink = "http://" . $_SERVER['HTTP_HOST'] . "/schoolos/student/login.php"; // Pointing them to login to pay
             
             $emailBody = "
             <!DOCTYPE html>

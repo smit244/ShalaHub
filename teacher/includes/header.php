@@ -1,19 +1,29 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
-    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 }
 if (!isset($_SESSION['teacher_id'])) {
-    header("Location: " . (isset($basePath) ? $basePath : '/shalahub/teacher/') . "login.php");
+    header("Location: " . (isset($basePath) ? $basePath : '/schoolos/teacher/') . "login.php");
     exit;
 }
-$basePath = isset($basePath) ? $basePath : '/shalahub/teacher/';
+$basePath = isset($basePath) ? $basePath : '/schoolos/teacher/';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo isset($pageTitle) ? htmlspecialchars($pageTitle) : 'Teacher Portal - ShalaHub'; ?></title>
+    <title><?php 
+        $prefix = !empty($_SESSION['school_name']) ? htmlspecialchars($_SESSION['school_name']) . ' - ' : '';
+        echo $prefix . (isset($pageTitle) ? htmlspecialchars($pageTitle) : 'Teacher Panel - SchoolOS'); 
+    ?></title>
+    <?php
+    $faviconPath = '/schoolos/assets/images/default-logo.png';
+    if (!empty($_SESSION['school_logo']) && !empty($_SESSION['school_id'])) {
+        $faviconPath = '/schoolos/uploads/school_' . $_SESSION['school_id'] . '/logos/' . htmlspecialchars($_SESSION['school_logo']);
+    }
+    ?>
+    <link rel="icon" type="image/png" href="<?php echo $faviconPath; ?>">
     
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -42,13 +52,13 @@ $basePath = isset($basePath) ? $basePath : '/shalahub/teacher/';
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- PWA Setup -->
-    <link rel="manifest" href="/shalahub/manifest.php?start=teacher">
+    <link rel="manifest" href="/schoolos/manifest.php?start=teacher&v=1.1">
     <meta name="theme-color" content="<?php echo $_SESSION['theme_color'] ?? '#2563eb'; ?>">
-    <link rel="stylesheet" href="/shalahub/assets/css/pwa-mobile.css">
-    <script src="/shalahub/assets/js/pwa-app.js" defer></script>
+    <link rel="stylesheet" href="/schoolos/assets/css/pwa-mobile.css">
+    <script src="/schoolos/assets/js/pwa-app.js" defer></script>
 
     <!-- Global Premium SaaS Design System -->
-    <link rel="stylesheet" href="/shalahub/assets/css/saas-theme.css?v=1.1">
-    <script src="/shalahub/assets/js/saas-ui.js" defer></script>
+    <link rel="stylesheet" href="/schoolos/assets/css/saas-theme.css?v=<?php echo time(); ?>">
+    <script src="/schoolos/assets/js/saas-ui.js" defer></script>
 </head>
 <body class="flex h-screen overflow-hidden text-gray-800">

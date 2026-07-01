@@ -1,7 +1,7 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/auth_helper.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/auth_helper.php';
 
 class AuthController {
     private $conn;
@@ -85,6 +85,9 @@ class AuthController {
                 $_SESSION['section_name'] = $studentProfile ? $studentProfile['section_name'] : null;
                 $_SESSION['student_photo'] = ($studentProfile && !empty($studentProfile['photo'])) ? $studentProfile['photo'] : (($studentProfile && !empty($studentProfile['doc_passport'])) ? $studentProfile['doc_passport'] : '');
                 
+                unset($_SESSION['saas_check_time']);
+                unset($_SESSION['school_status']);
+                
                 if (isset($_POST['remember'])) {
                     set_remember_token($user['id']);
                 }
@@ -112,6 +115,8 @@ class AuthController {
         unset($_SESSION['class_id']);
         unset($_SESSION['section_id']);
         unset($_SESSION['student_photo']);
+        unset($_SESSION['saas_check_time']);
+        unset($_SESSION['school_status']);
         header("Location: ../login.php");
         exit;
     }

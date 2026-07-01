@@ -1,7 +1,7 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 $page = 'generate-salary';
-$pageTitle = 'Pay Salary - Shalahub';
+$pageTitle = 'Pay Salary - Schoolos';
 $topbarTitle = 'Pay Salary';
 
 require_once __DIR__ . '/../../Super admin/config/database.php';
@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate'])) {
                 'net_salary' => $net_salary,
                 'payment_method' => $payment_method
             ];
-            sendPayslipEmail($teacher, $payslip_data, '/shalahub/teacher/');
+            sendPayslipEmail($teacher, $payslip_data, '/schoolos/teacher/');
         }
         
         $_SESSION['success'] = "Salary generated and payslip emailed successfully.";

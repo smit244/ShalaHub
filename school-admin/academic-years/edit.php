@@ -1,6 +1,6 @@
 <?php
 $page = 'academic-years';
-$pageTitle = 'Edit Academic Year - Shalahub';
+$pageTitle = 'Edit Academic Year - Schoolos';
 $topbarTitle = 'Edit Academic Year';
 
 require_once __DIR__ . '/../includes/header.php';

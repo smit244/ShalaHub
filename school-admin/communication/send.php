@@ -1,6 +1,6 @@
 <?php
 $page = 'communication';
-$pageTitle = 'Send Message - Shalahub';
+$pageTitle = 'Send Message - Schoolos';
 $topbarTitle = 'Send Message';
 
 require_once __DIR__ . '/../includes/header.php';

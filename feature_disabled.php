@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-$pageTitle = 'Feature Disabled - ShalaHub';
+$pageTitle = 'Feature Disabled - SchoolOS';
 
 // Theme configuration
 $themeColor = $_SESSION['theme_color'] ?? '#4f46e5';
@@ -41,7 +41,7 @@ $isLoggedIn = isset($_SESSION['user_id']) || isset($_SESSION['student_id']) || i
                 <i class="fa-solid fa-arrow-left mr-2"></i> Go Back
             </button>
             <?php if ($isLoggedIn): ?>
-                <a href="/shalahub/index.php" class="w-full py-3 px-4 border border-gray-300 text-gray-700 font-bold rounded-xl hover:bg-gray-50 transition-all">
+                <a href="/schoolos/index.php" class="w-full py-3 px-4 border border-gray-300 text-gray-700 font-bold rounded-xl hover:bg-gray-50 transition-all">
                     Return to Dashboard
                 </a>
             <?php endif; ?>

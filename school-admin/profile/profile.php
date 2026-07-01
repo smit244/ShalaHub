@@ -1,6 +1,6 @@
 <?php
 $page = 'profile';
-$pageTitle = 'My Profile - ShalaHub';
+$pageTitle = 'My Profile - SchoolOS';
 $topbarTitle = 'My Profile';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -73,8 +73,8 @@ if (!$admin) {
                 <!-- Photo & Basic Info -->
                 <div class="flex flex-col sm:flex-row items-center sm:items-end -mt-16 sm:-mt-20 mb-8 gap-6">
                     <div class="w-32 h-32 rounded-3xl border-4 border-white shadow-lg bg-white overflow-hidden flex items-center justify-center">
-                        <?php if (!empty($admin['photo']) && file_exists($_SERVER['DOCUMENT_ROOT'] . '/shalahub/uploads/profiles/' . $admin['photo'])): ?>
-                            <img src="/shalahub/uploads/profiles/<?php echo htmlspecialchars($admin['photo']); ?>" alt="Profile Picture" class="w-full h-full object-cover">
+                        <?php if (!empty($admin['photo']) && file_exists($_SERVER['DOCUMENT_ROOT'] . '/schoolos/uploads/school_' . $school_id . '/profiles/' . $admin['photo'])): ?>
+                            <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/profiles/<?php echo htmlspecialchars($admin['photo']); ?>" alt="Profile Picture" class="w-full h-full object-cover">
                         <?php else: ?>
                             <div class="w-full h-full bg-blue-50 flex flex-col items-center justify-center text-blue-400">
                                 <i class="fa-solid fa-user-shield text-4xl"></i>
@@ -199,8 +199,8 @@ if (!$admin) {
                 <!-- Profile Photo Preview -->
                 <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
                     <div class="w-16 h-16 rounded-2xl bg-slate-100 overflow-hidden flex items-center justify-center border border-slate-200">
-                        <?php if (!empty($admin['photo']) && file_exists($_SERVER['DOCUMENT_ROOT'] . '/shalahub/uploads/profiles/' . $admin['photo'])): ?>
-                            <img id="modal-photo-preview" src="/shalahub/uploads/profiles/<?php echo htmlspecialchars($admin['photo']); ?>" alt="Preview" class="w-full h-full object-cover">
+                        <?php if (!empty($admin['photo']) && file_exists($_SERVER['DOCUMENT_ROOT'] . '/schoolos/uploads/school_' . $school_id . '/profiles/' . $admin['photo'])): ?>
+                            <img id="modal-photo-preview" src="/schoolos/uploads/school_<?php echo $school_id; ?>/profiles/<?php echo htmlspecialchars($admin['photo']); ?>" alt="Preview" class="w-full h-full object-cover">
                         <?php else: ?>
                             <div id="modal-photo-placeholder" class="text-blue-500 font-bold"><i class="fa-solid fa-user-shield text-xl"></i></div>
                             <img id="modal-photo-preview" src="#" alt="Preview" class="w-full h-full object-cover hidden">

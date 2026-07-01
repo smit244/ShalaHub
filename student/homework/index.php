@@ -1,6 +1,6 @@
 <?php
 $page = 'homework';
-$pageTitle = 'Homework - Shalahub';
+$pageTitle = 'Homework - Schoolos';
 $topbarTitle = 'My Homework';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -47,7 +47,7 @@ if ($conn) {
 }
 
 // Ensure the directory exists
-$uploadDir = __DIR__ . '/../../uploads/homework_submissions/';
+$uploadDir = __DIR__ . '/../../uploads/school_' . $school_id . '/homework_submissions/';
 if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0777, true);
 }

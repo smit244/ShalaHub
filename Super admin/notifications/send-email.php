@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/smtp.php';
 
@@ -57,7 +57,7 @@ try {
     // Set content-type for HTML email
     $headers = "MIME-Version: 1.0" . "\r\n";
     $headers .= "Content-type:text/html;charset=UTF-8" . "\r\n";
-    $headers .= 'From: ShalaHub Admin <no-reply@shalahub.com>' . "\r\n";
+    $headers .= 'From: SchoolOS Admin <no-reply@schoolos.com>' . "\r\n";
     
     // Basic HTML wrapper for the message
     $htmlMessage = "
@@ -69,7 +69,7 @@ try {
         <h2>$subject</h2>
         <div style='margin-top: 20px;'>" . nl2br(htmlspecialchars($message)) . "</div>
         <hr style='margin-top: 30px; border: 0; border-top: 1px solid #eee;'>
-        <p style='font-size: 12px; color: #999;'>This is an automated message from ShalaHub. Please do not reply.</p>
+        <p style='font-size: 12px; color: #999;'>This is an automated message from SchoolOS. Please do not reply.</p>
     </body>
     </html>
     ";

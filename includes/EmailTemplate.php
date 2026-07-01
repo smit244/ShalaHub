@@ -3,7 +3,7 @@
 class EmailTemplate {
     
     /**
-     * Generate standard ShalaHub HTML Email Template
+     * Generate standard SchoolOS HTML Email Template
      * 
      * @param string $recipientName Name of the recipient
      * @param string $contentHtml   The main content/body of the email (HTML)
@@ -13,7 +13,7 @@ class EmailTemplate {
         $year = date('Y');
         
         // Fetch session data
-        $schoolName = isset($_SESSION['school_name']) && !empty($_SESSION['school_name']) ? $_SESSION['school_name'] : 'ShalaHub';
+        $schoolName = isset($_SESSION['school_name']) && !empty($_SESSION['school_name']) ? $_SESSION['school_name'] : 'SchoolOS';
         $themeColor = isset($_SESSION['theme_color']) && !empty($_SESSION['theme_color']) ? $_SESSION['theme_color'] : '#4f46e5';
         $schoolLogo = isset($_SESSION['school_logo']) && !empty($_SESSION['school_logo']) ? $_SESSION['school_logo'] : '';
 
@@ -24,9 +24,10 @@ class EmailTemplate {
         
         // Default logo if none provided
         if (!empty($schoolLogo)) {
-            $logoUrl = $baseUrl . '/shalahub/uploads/logos/' . $schoolLogo;
+            $logo_school_id = isset($_SESSION['school_id']) ? $_SESSION['school_id'] : 1;
+            $logoUrl = $baseUrl . '/schoolos/uploads/school_' . $logo_school_id . '/logos/' . $schoolLogo;
         } else {
-            $logoUrl = $baseUrl . '/shalahub/uploads/logos/logo_2_1780591996.png'; // Fallback ShalaHub logo
+            $logoUrl = $baseUrl . '/schoolos/uploads/logos/logo_2_1780591996.png'; // Fallback SchoolOS logo
         }
 
         return <<<HTML
@@ -111,11 +112,11 @@ class EmailTemplate {
                     <p>&copy; {$year} {$schoolName}. All rights reserved.</p>
                     <p>This is an automated message. Please do not reply directly to this email. If you require assistance, please contact the school administration.</p>
                     <div class="social-links">
-                        <a href="{$baseUrl}/shalahub/">School Portal</a> &bull; 
+                        <a href="{$baseUrl}/schoolos/">School Portal</a> &bull; 
                         <a href="#">Support</a>
                     </div>
-                    <img src="{$baseUrl}/shalahub/uploads/logos/logo_2_1780591996.png" alt="Powered by ShalaHub" class="footer-logo">
-                    <p style="font-size: 11px; margin-top: 8px;">Powered by ShalaHub</p>
+                    <img src="{$baseUrl}/schoolos/uploads/logos/logo_2_1780591996.png" alt="Powered by Mandaliya Technologies" class="footer-logo">
+                    <p style="font-size: 11px; margin-top: 8px;">Powered by Mandaliya Technologies</p>
                 </td>
             </tr>
         </table>

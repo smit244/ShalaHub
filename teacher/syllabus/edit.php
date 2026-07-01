@@ -1,6 +1,6 @@
 <?php
 $page = 'syllabus';
-$pageTitle = 'Edit Syllabus - ShalaHub';
+$pageTitle = 'Edit Syllabus - SchoolOS';
 $topbarTitle = 'Edit Syllabus';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         // Handle file upload if a new one is provided
         if (isset($_FILES['document']) && $_FILES['document']['error'] === UPLOAD_ERR_OK) {
-            $upload_dir = __DIR__ . '/../../uploads/syllabus/';
+            $upload_dir = __DIR__ . '/../../uploads/school_' . $school_id . '/syllabus/';
             if (!is_dir($upload_dir)) {
                 mkdir($upload_dir, 0777, true);
             }
@@ -181,7 +181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     Current File
                                 </span>
                             </div>
-                            <a href="/shalahub/uploads/syllabus/<?php echo htmlspecialchars($syllabus['file_path']); ?>" target="_blank" class="text-xs font-bold text-indigo-600 hover:underline">View</a>
+                            <a href="/schoolos/uploads/school_<?php echo $school_id; ?>/syllabus/<?php echo htmlspecialchars($syllabus['file_path']); ?>" target="_blank" class="text-xs font-bold text-indigo-600 hover:underline">View</a>
                         </div>
                     <?php endif; ?>
 

@@ -1,6 +1,6 @@
 <?php
 try {
-    $c = new PDO('mysql:host=localhost;dbname=shalahub', 'root', '');
+    $c = new PDO('mysql:host=localhost;dbname=schoolos', 'root', '');
     $s = $c->query('SHOW TABLES LIKE "classes"');
     if ($s->rowCount() > 0) {
         $s2 = $c->query('DESCRIBE classes');

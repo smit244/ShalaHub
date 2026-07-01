@@ -20,7 +20,7 @@ $adminName = $_SESSION['office_executive_name'] ?? 'Executive';
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class="fa-solid fa-magnifying-glass text-[var(--text-muted)] text-sm group-focus-within:text-primary-500 transition-colors"></i>
                     </div>
-                    <input type="text" data-search-url="/shalahub/office-executive/ajax_search.php" placeholder="Search students, fees, reports..." class="bg-[var(--bg-panel)] border border-[var(--border-color)] text-[var(--text-main)] text-sm rounded-full focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 block w-80 pl-10 pr-16 py-2 transition-all placeholder-[var(--text-muted)] shadow-sm">
+                    <input type="text" data-search-url="/schoolos/office-executive/ajax_search.php" placeholder="Search students, fees, reports..." class="bg-[var(--bg-panel)] border border-[var(--border-color)] text-[var(--text-main)] text-sm rounded-full focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 block w-80 pl-10 pr-16 py-2 transition-all placeholder-[var(--text-muted)] shadow-sm">
                     <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
                         <span class="text-[10px] font-bold text-[var(--text-muted)] bg-[var(--bg-app)] border border-[var(--border-color)] px-1.5 py-0.5 rounded shadow-sm">⌘K</span>
                     </div>
@@ -46,7 +46,7 @@ $adminName = $_SESSION['office_executive_name'] ?? 'Executive';
             </button>
 
             <!-- Notifications -->
-            <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/notifications_dropdown.php'; ?>
+            <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/notifications_dropdown.php'; ?>
 
             <div class="w-px h-6 bg-[var(--border-color)] mx-1"></div>
 

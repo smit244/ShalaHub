@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -26,7 +26,7 @@ try {
     $error = "Error fetching data: " . $e->getMessage();
 }
 
-$pageTitle = 'Yearly Revenue - ShalaHub';
+$pageTitle = 'Yearly Revenue - SchoolOS';
 $page = 'revenue'; 
 $topbarTitle = 'Yearly Revenue';
 $breadcrumbs = [

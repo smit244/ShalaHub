@@ -1,6 +1,6 @@
 <?php
 $currentPage = isset($page) ? $page : 'dashboard';
-$basePath = '/shalahub/student/';
+$basePath = '/schoolos/student/';
 $studentName = $_SESSION['student_name'] ?? 'Student';
 $schoolName = $_SESSION['school_name'] ?? 'School';
 $is_student_inactive = ($_SESSION['student_status'] ?? 'active') === 'inactive';
@@ -17,7 +17,7 @@ $is_student_inactive = ($_SESSION['student_status'] ?? 'active') === 'inactive';
             <i class="fa-solid fa-graduation-cap text-sm"></i>
         </div>
         <div class="overflow-hidden flex-1">
-            <h1 class="text-sm font-bold text-[var(--text-main)] leading-none tracking-tight">ShalaHub</h1>
+            <h1 class="text-sm font-bold text-[var(--text-main)] leading-none tracking-tight">SchoolOS</h1>
             <p class="text-[10px] text-[var(--text-muted)] font-semibold uppercase tracking-widest mt-1.5">Student Portal</p>
         </div>
     </div>
@@ -40,7 +40,7 @@ $is_student_inactive = ($_SESSION['student_status'] ?? 'active') === 'inactive';
         
         <p class="px-4 pt-5 pb-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Academics</p>
         <?php $l_stu_m = !has_feature('study_materials'); ?>
-        <a href="<?php echo $l_stu_m ? '/shalahub/locked_feature.php?feature=study_materials' : $basePath . 'study-materials/subjects.php'; ?>" class="nav-item <?php echo ($currentPage=='subjects')?'active':''; ?> <?php echo $l_stu_m ? 'opacity-50' : ''; ?>">
+        <a href="<?php echo $l_stu_m ? '/schoolos/locked_feature.php?feature=study_materials' : $basePath . 'study-materials/subjects.php'; ?>" class="nav-item <?php echo ($currentPage=='subjects')?'active':''; ?> <?php echo $l_stu_m ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-book"></i><span class="flex-1">My Subjects</span>
             <?php if($l_stu_m): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
@@ -51,7 +51,7 @@ $is_student_inactive = ($_SESSION['student_status'] ?? 'active') === 'inactive';
         <?php endif; ?>
 
         <?php $l_dig = !$is_student_inactive && !has_feature('digital_locker'); ?>
-        <a href="<?php echo $l_dig ? '/shalahub/locked_feature.php?feature=digital_locker' : $basePath . 'digital-locker/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'digital-locker') ? 'active' : ''; ?> <?php echo $l_dig ? 'opacity-50' : ''; ?>">
+        <a href="<?php echo $l_dig ? '/schoolos/locked_feature.php?feature=digital_locker' : $basePath . 'digital-locker/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'digital-locker') ? 'active' : ''; ?> <?php echo $l_dig ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-vault"></i>
             <span class="flex-1">My Digital Locker</span>
             <?php if($l_dig): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
@@ -59,30 +59,30 @@ $is_student_inactive = ($_SESSION['student_status'] ?? 'active') === 'inactive';
 
         <?php if (!$is_student_inactive): ?>
         <?php $l_att = !has_feature('attendance'); ?>
-        <a href="<?php echo $l_att ? '/shalahub/locked_feature.php?feature=attendance' : $basePath . 'attendance/attendance.php'; ?>" class="nav-item <?php echo ($currentPage=='attendance')?'active':''; ?> <?php echo $l_att ? 'opacity-50' : ''; ?>">
+        <a href="<?php echo $l_att ? '/schoolos/locked_feature.php?feature=attendance' : $basePath . 'attendance/attendance.php'; ?>" class="nav-item <?php echo ($currentPage=='attendance')?'active':''; ?> <?php echo $l_att ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-user-check"></i><span class="flex-1">My Attendance</span>
             <?php if($l_att): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
         <?php $l_hw = !has_feature('homework'); ?>
-        <a href="<?php echo $l_hw ? '/shalahub/locked_feature.php?feature=homework' : $basePath . 'assignments/index.php'; ?>" class="nav-item <?php echo ($currentPage=='assignments')?'active':''; ?> <?php echo $l_hw ? 'opacity-50' : ''; ?>">
+        <a href="<?php echo $l_hw ? '/schoolos/locked_feature.php?feature=homework' : $basePath . 'assignments/index.php'; ?>" class="nav-item <?php echo ($currentPage=='assignments')?'active':''; ?> <?php echo $l_hw ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-file-signature"></i><span class="flex-1">Assignments</span>
             <?php if($l_hw): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
-        <a href="<?php echo $l_hw ? '/shalahub/locked_feature.php?feature=homework' : $basePath . 'homework/index.php'; ?>" class="nav-item <?php echo ($currentPage=='homework')?'active':''; ?> <?php echo $l_hw ? 'opacity-50' : ''; ?>">
+        <a href="<?php echo $l_hw ? '/schoolos/locked_feature.php?feature=homework' : $basePath . 'homework/index.php'; ?>" class="nav-item <?php echo ($currentPage=='homework')?'active':''; ?> <?php echo $l_hw ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-book-open-reader"></i><span class="flex-1">Homework</span>
             <?php if($l_hw): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
         <?php $l_exm = !has_feature('exams'); ?>
-        <a href="<?php echo $l_exm ? '/shalahub/locked_feature.php?feature=exams' : $basePath . 'exams/index.php'; ?>" class="nav-item <?php echo ($currentPage=='exams')?'active':''; ?> <?php echo $l_exm ? 'opacity-50' : ''; ?>">
+        <a href="<?php echo $l_exm ? '/schoolos/locked_feature.php?feature=exams' : $basePath . 'exams/index.php'; ?>" class="nav-item <?php echo ($currentPage=='exams')?'active':''; ?> <?php echo $l_exm ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-file-pen"></i><span class="flex-1">Exams & Results</span>
             <?php if($l_exm): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
         <?php $l_stu_m2 = !has_feature('study_materials'); ?>
-        <a href="<?php echo $l_stu_m2 ? '/shalahub/locked_feature.php?feature=study_materials' : $basePath . 'study-materials/syllabus.php'; ?>" class="nav-item <?php echo ($currentPage=='syllabus')?'active':''; ?> <?php echo $l_stu_m2 ? 'opacity-50' : ''; ?>">
+        <a href="<?php echo $l_stu_m2 ? '/schoolos/locked_feature.php?feature=study_materials' : $basePath . 'study-materials/syllabus.php'; ?>" class="nav-item <?php echo ($currentPage=='syllabus')?'active':''; ?> <?php echo $l_stu_m2 ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-list-check"></i><span class="flex-1">Syllabus</span>
             <?php if($l_stu_m2): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
-        <a href="<?php echo $l_stu_m2 ? '/shalahub/locked_feature.php?feature=study_materials' : $basePath . 'study-materials/index.php'; ?>" class="nav-item <?php echo ($currentPage=='study-materials')?'active':''; ?> <?php echo $l_stu_m2 ? 'opacity-50' : ''; ?>">
+        <a href="<?php echo $l_stu_m2 ? '/schoolos/locked_feature.php?feature=study_materials' : $basePath . 'study-materials/index.php'; ?>" class="nav-item <?php echo ($currentPage=='study-materials')?'active':''; ?> <?php echo $l_stu_m2 ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-regular fa-folder-open"></i><span class="flex-1">Study Materials</span>
             <?php if($l_stu_m2): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
@@ -103,7 +103,7 @@ $is_student_inactive = ($_SESSION['student_status'] ?? 'active') === 'inactive';
         
         <p class="px-4 pt-5 pb-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Other</p>
         <?php $l_fee = !has_feature('fees'); ?>
-        <a href="<?php echo $l_fee ? '/shalahub/locked_feature.php?feature=fees' : $basePath . 'fees/pending-fees.php'; ?>" class="nav-item <?php echo ($currentPage=='fees')?'active':''; ?> <?php echo $l_fee ? 'opacity-50' : ''; ?>">
+        <a href="<?php echo $l_fee ? '/schoolos/locked_feature.php?feature=fees' : $basePath . 'fees/pending-fees.php'; ?>" class="nav-item <?php echo ($currentPage=='fees')?'active':''; ?> <?php echo $l_fee ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-indian-rupee-sign"></i><span class="flex-1">Fees & Payments</span>
             <?php if($l_fee): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
@@ -116,12 +116,12 @@ $is_student_inactive = ($_SESSION['student_status'] ?? 'active') === 'inactive';
             <i class="nav-icon fa-solid fa-bullhorn"></i><span>Notices</span>
         </a>
         <?php $l_cer = !has_feature('digital_locker'); ?>
-        <a href="<?php echo $l_cer ? '/shalahub/locked_feature.php?feature=digital_locker' : $basePath . 'certificates/index.php'; ?>" class="nav-item <?php echo ($currentPage=='certificates')?'active':''; ?> <?php echo $l_cer ? 'opacity-50' : ''; ?>">
+        <a href="<?php echo $l_cer ? '/schoolos/locked_feature.php?feature=digital_locker' : $basePath . 'certificates/index.php'; ?>" class="nav-item <?php echo ($currentPage=='certificates')?'active':''; ?> <?php echo $l_cer ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-certificate"></i><span class="flex-1">Certificates</span>
             <?php if($l_cer): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
         <?php $l_com = !has_feature('student_management'); ?>
-        <a href="<?php echo $l_com ? '/shalahub/locked_feature.php?feature=student_management' : $basePath . 'complaints/index.php'; ?>" class="nav-item <?php echo ($currentPage=='complaints')?'active':''; ?> <?php echo $l_com ? 'opacity-50' : ''; ?>">
+        <a href="<?php echo $l_com ? '/schoolos/locked_feature.php?feature=student_management' : $basePath . 'complaints/index.php'; ?>" class="nav-item <?php echo ($currentPage=='complaints')?'active':''; ?> <?php echo $l_com ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-triangle-exclamation text-rose-500"></i><span class="text-rose-500 font-semibold hover:text-[var(--text-main)] flex-1 transition-colors">Complaints</span>
             <?php if($l_com): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
@@ -132,7 +132,7 @@ $is_student_inactive = ($_SESSION['student_status'] ?? 'active') === 'inactive';
     <div class="p-4 border-t border-[var(--border-color)]">
         <div class="flex items-center p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer border border-transparent hover:border-[var(--border-color)]">
             <?php if (!empty($_SESSION['student_photo'])): ?>
-                <img src="/shalahub/<?php echo htmlspecialchars($_SESSION['student_photo']); ?>" alt="Profile" class="w-9 h-9 rounded-full object-cover shadow-sm ring-2 ring-white dark:ring-slate-900">
+                <img src="/schoolos/<?php echo htmlspecialchars($_SESSION['student_photo']); ?>" alt="Profile" class="w-9 h-9 rounded-full object-cover shadow-sm ring-2 ring-white dark:ring-slate-900">
             <?php else: ?>
                 <div class="w-9 h-9 rounded-full bg-gradient-to-r from-secondary-500 to-primary-500 flex items-center justify-center text-white text-sm font-bold shadow-sm ring-2 ring-white dark:ring-slate-900">
                     <?php echo strtoupper(substr($studentName, 0, 1)); ?>

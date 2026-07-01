@@ -1,6 +1,6 @@
 <?php
 $page = 'planner';
-$pageTitle = 'Calendar & Planner - Shalahub';
+$pageTitle = 'Calendar & Planner - Schoolos';
 $topbarTitle = 'Calendar & Planner';
 
 require_once __DIR__ . '/../includes/header.php';

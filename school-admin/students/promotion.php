@@ -1,6 +1,6 @@
 <?php
 $page = 'students';
-$pageTitle = 'Student Promotion - Shalahub';
+$pageTitle = 'Student Promotion - Schoolos';
 $topbarTitle = 'Bulk Promote Students';
 
 require_once __DIR__ . '/../includes/header.php';

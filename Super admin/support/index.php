@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../config/database.php';
 
 // Check if admin is logged in
@@ -23,7 +23,7 @@ try {
     $error = "Error fetching tickets: " . $e->getMessage();
 }
 
-$pageTitle = 'Manage Support Tickets - ShalaHub';
+$pageTitle = 'Manage Support Tickets - SchoolOS';
 $page = 'support';
 $topbarTitle = 'Support Tickets';
 $breadcrumbs = [

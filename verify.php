@@ -142,7 +142,7 @@ if ($isValid) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document Verification - ShalaHub</title>
+    <title>Document Verification - SchoolOS</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -212,7 +212,7 @@ if ($isValid) {
 <div class="w-full max-w-md bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 relative overflow-hidden">
     
     <?php if (!empty($documentData['logo'])): ?>
-        <img src="/shalahub/uploads/logos/<?php echo htmlspecialchars($documentData['logo']); ?>" alt="" class="watermark">
+        <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/logos/<?php echo htmlspecialchars($documentData['logo']); ?>" alt="" class="watermark">
     <?php else: ?>
         <i class="fa-solid fa-award watermark text-[200px] text-slate-900"></i>
     <?php endif; ?>
@@ -221,13 +221,13 @@ if ($isValid) {
         <!-- Header -->
         <div class="text-center mb-8">
             <?php if (!empty($documentData['logo'])): ?>
-                <img src="/shalahub/uploads/logos/<?php echo htmlspecialchars($documentData['logo']); ?>" alt="Logo" class="h-16 mx-auto mb-4">
+                <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/logos/<?php echo htmlspecialchars($documentData['logo']); ?>" alt="Logo" class="h-16 mx-auto mb-4">
             <?php else: ?>
                 <div class="w-16 h-16 mx-auto mb-4 bg-slate-50 rounded-full flex items-center justify-center border border-slate-100">
                     <i class="fa-solid fa-building-columns text-2xl text-slate-400"></i>
                 </div>
             <?php endif; ?>
-            <h1 class="text-xl font-bold text-slate-800"><?php echo htmlspecialchars($documentData['school_name'] ?? 'ShalaHub Education'); ?></h1>
+            <h1 class="text-xl font-bold text-slate-800"><?php echo htmlspecialchars($documentData['school_name'] ?? 'SchoolOS Education'); ?></h1>
             <p class="text-xs text-slate-400 uppercase tracking-widest font-semibold mt-1">Official Verification</p>
         </div>
 

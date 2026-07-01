@@ -1,7 +1,7 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 $page = 'staff-attendance';
-$pageTitle = 'Staff Attendance - Shalahub';
+$pageTitle = 'Staff Attendance - Schoolos';
 $topbarTitle = 'Staff Attendance';
 
 require_once __DIR__ . '/../../Super admin/config/database.php';

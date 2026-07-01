@@ -1,6 +1,6 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
-    require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 }
 
 require_once __DIR__ . '/../../Super admin/config/database.php';
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_entry'])) {
 }
 
 $page = 'academic_calendar';
-$pageTitle = 'Academic Calendar - Shalahub';
+$pageTitle = 'Academic Calendar - Schoolos';
 $topbarTitle = 'Calendar Management';
 
 require_once __DIR__ . '/../includes/header.php';

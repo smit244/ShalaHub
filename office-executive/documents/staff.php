@@ -1,6 +1,6 @@
 <?php
 $page = 'staff_documents';
-$pageTitle = 'Staff Documents - Shalahub';
+$pageTitle = 'Staff Documents - Schoolos';
 $topbarTitle = 'Staff Documents Archive';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_document'])) {
     $expiry_date = !empty($_POST['expiry_date']) ? $_POST['expiry_date'] : null;
 
     if (isset($_FILES['document_file']) && $_FILES['document_file']['error'] === UPLOAD_ERR_OK) {
-        $uploadDir = __DIR__ . '/../../uploads/documents/';
+        $uploadDir = __DIR__ . '/../../uploads/school_' . $school_id . '/documents/';
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0777, true);
         }
@@ -230,11 +230,11 @@ if ($staff_id) {
                                                 </select>
                                             </form>
                                             
-                                            <a href="/shalahub/uploads/documents/<?php echo htmlspecialchars($doc['file_path']); ?>" target="_blank" class="text-blue-600 hover:text-blue-800 p-2 bg-blue-50 rounded-lg" title="View Document">
+                                            <a href="/schoolos/uploads/school_<?php echo $school_id; ?>/documents/<?php echo htmlspecialchars($doc['file_path']); ?>" target="_blank" class="text-blue-600 hover:text-blue-800 p-2 bg-blue-50 rounded-lg" title="View Document">
                                                 <i class="fa-regular fa-eye"></i>
                                             </a>
                                             <?php if($doc['digital_signature_path']): ?>
-                                                <a href="/shalahub/uploads/signatures/<?php echo htmlspecialchars($doc['digital_signature_path']); ?>" target="_blank" class="text-indigo-600 hover:text-indigo-800 p-2 bg-indigo-50 rounded-lg" title="View Signature">
+                                                <a href="/schoolos/uploads/school_<?php echo $school_id; ?>/signatures/<?php echo htmlspecialchars($doc['digital_signature_path']); ?>" target="_blank" class="text-indigo-600 hover:text-indigo-800 p-2 bg-indigo-50 rounded-lg" title="View Signature">
                                                     <i class="fa-solid fa-signature"></i>
                                                 </a>
                                             <?php else: ?>

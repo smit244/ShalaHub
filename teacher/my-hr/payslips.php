@@ -1,6 +1,6 @@
 <?php
 $page = 'payslips';
-$pageTitle = 'My Payslips - Shalahub';
+$pageTitle = 'My Payslips - Schoolos';
 $topbarTitle = 'My Payslips';
 
 require_once __DIR__ . '/../includes/header.php';

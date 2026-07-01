@@ -1,6 +1,6 @@
 <?php
 $page = 'timetable';
-$pageTitle = 'Class Timetable - Shalahub';
+$pageTitle = 'Class Timetable - Schoolos';
 $topbarTitle = 'Class Timetable';
 
 require_once __DIR__ . '/../includes/header.php';

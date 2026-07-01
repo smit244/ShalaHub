@@ -1,6 +1,6 @@
 <?php
 $page = 'exams';
-$pageTitle = 'Exam Groups - Shalahub';
+$pageTitle = 'Exam Groups - Schoolos';
 $topbarTitle = 'Exam Groups Management';
 
 require_once __DIR__ . '/../includes/header.php';

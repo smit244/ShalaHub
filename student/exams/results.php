@@ -1,6 +1,6 @@
 <?php
 $page = 'exams';
-$pageTitle = 'My Results - ShalaHub';
+$pageTitle = 'My Results - SchoolOS';
 $topbarTitle = 'Exam Results';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -138,11 +138,13 @@ if ($conn && $selected_exam) {
         $student_info = $st_q->fetch(PDO::FETCH_ASSOC);
 
         // Fetch School Info
-        $school_name = "ShalaHub School";
-        $stmt_sch = $conn->prepare("SELECT school_name FROM schools WHERE id = :id");
+        $school_name = "SchoolOS School";
+        $stmt_sch = $conn->prepare("SELECT school_name, address, phone, email, logo FROM schools WHERE id = :id");
         $stmt_sch->execute([':id' => $school_id]);
         $sch = $stmt_sch->fetch(PDO::FETCH_ASSOC);
-        if ($sch) $school_name = $sch['school_name'];
+        if ($sch) {
+            $school_name = $sch['school_name'];
+        }
 
         // Fetch Exam Info
         $ex_q = $conn->prepare("SELECT exam_name FROM exams WHERE id = :id");
@@ -201,17 +203,24 @@ if ($conn && $selected_exam) {
                     $marks_html .= '</tbody></table>
         </div>';
         
-                    $photoPath = !empty($student_info['doc_passport']) ? "/shalahub/" . htmlspecialchars($student_info['doc_passport']) : "/shalahub/assets/images/default-avatar.png";
+                    $photoPath = !empty($student_info['doc_passport']) ? "/schoolos/" . htmlspecialchars($student_info['doc_passport']) : "/schoolos/assets/images/default-avatar.png";
                     $photoHtml = '<img src="' . $photoPath . '" alt="Student Photo" style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;">';
         
                     $verifyString = "marksheet-" . $student_id . "-" . $selected_exam;
                     $verifyHash = hash_hmac('sha256', $verifyString, APP_SECRET);
-                    $verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/shalahub/verify.php?type=marksheet&student_id=" . $student_id . "&exam_id=" . $selected_exam . "&hash=" . $verifyHash;
+                    $verifyUrl = "http://" . $_SERVER['HTTP_HOST'] . "/schoolos/verify.php?type=marksheet&student_id=" . $student_id . "&exam_id=" . $selected_exam . "&hash=" . $verifyHash;
                     $qrCodeUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($verifyUrl);
                     $qrCodeHtml = '<img src="' . htmlspecialchars($qrCodeUrl, ENT_QUOTES, 'UTF-8') . '" alt="Verify QR Code" style="width: 100px; height: 100px; mix-blend-mode: multiply;">';
         
+                    $schoolLogoPath = (!empty($sch) && !empty($sch['logo'])) ? "/schoolos/uploads/school_" . $school_id . "/logos/" . htmlspecialchars($sch['logo']) : "";
+                    $schoolLogoHtml = $schoolLogoPath ? '<img src="' . $schoolLogoPath . '" alt="School Logo" style="max-height: 100px; width: auto; object-fit: contain;">' : '';
+
                     $replacements = [
                         '[school_name]' => htmlspecialchars($school_name),
+                        '[school_address]' => htmlspecialchars($sch['address'] ?? ''),
+                        '[school_phone]' => htmlspecialchars($sch['phone'] ?? ''),
+                        '[school_email]' => htmlspecialchars($sch['email'] ?? ''),
+                        '[school_logo]' => $schoolLogoHtml,
                         '[student_name]' => htmlspecialchars($student_info['first_name'] . ' ' . $student_info['last_name']),
                         '[class]' => htmlspecialchars($student_info['class_name']),
                         '[roll_no]' => htmlspecialchars($student_info['roll_no'] ?: '-'),

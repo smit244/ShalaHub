@@ -1,5 +1,5 @@
 <?php
-require 'c:\xampp\htdocs\ShalaHub\Super admin\config\database.php';
+require 'c:\xampp\htdocs\SchoolOS\Super admin\config\database.php';
 $db = new Database();
 $conn = $db->getConnection();
 

@@ -1,6 +1,7 @@
 <?php
+ob_start();
 $page = 'attendance';
-$pageTitle = 'Student Attendance - Shalahub';
+$pageTitle = 'Student Attendance - Schoolos';
 $topbarTitle = 'Student Attendance Entry';
 
 require_once __DIR__ . '/../includes/header.php';
@@ -55,22 +56,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
         $stmt->execute([':std_id' => $std_id, ':dt' => $post_date]);
         $existing = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $stmt = $conn->prepare("INSERT INTO attendance_students (student_id, attendance_date, status) VALUES (:std_id, :dt, :status) ON DUPLICATE KEY UPDATE status = :status");
-        $stmt->execute([':std_id' => $std_id, ':dt' => $post_date, ':status' => $status]);
+        $stmt = $conn->prepare("INSERT INTO attendance_students (student_id, attendance_date, status) VALUES (:std_id, :dt, :status) ON DUPLICATE KEY UPDATE status = :status_update");
+        $stmt->execute([':std_id' => $std_id, ':dt' => $post_date, ':status' => $status, ':status_update' => $status]);
         
         // If marked Absent, check if it was already absent today so we don't spam emails
         // Wait, to avoid spamming we can check if they were already absent in the session data, or just fetch the current state before updating.
         $was_absent = false;
-        if (isset($existing) && $existing['status'] === 'Absent') {
-            $was_absent = true;
-        }
+        // TEMPORARY: Bypassed duplicate check so user can test emails easily.
+        // if (is_array($existing) && isset($existing['status']) && $existing['status'] === 'Absent') {
+        //     $was_absent = true;
+        // }
 
         if ($status === 'Absent' && !$was_absent) {
+                file_put_contents('debug_mail.txt', date('Y-m-d H:i:s') . " - Processing Absent for ID $std_id\n", FILE_APPEND);
                 $stmt = $conn->prepare("SELECT first_name, last_name, parent_name, email FROM students WHERE id = :id");
                 $stmt->execute([':id' => $std_id]);
                 $student = $stmt->fetch(PDO::FETCH_ASSOC);
 
                 if ($student && !empty($student['email'])) {
+                    file_put_contents('debug_mail.txt', date('Y-m-d H:i:s') . " - Student has email: " . $student['email'] . "\n", FILE_APPEND);
                     $mail = new PHPMailer(true);
                     try {
                         $mail->isSMTP();
@@ -81,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
                         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
                         $mail->Port       = 587;
 
-                        $mail->setFrom('ssm07.tdec@gmail.com', 'ShalaHub Attendance');
+                        $mail->setFrom('ssm07.tdec@gmail.com', 'SchoolOS Attendance');
                         $mail->addAddress($student['email'], $student['parent_name'] ?? 'Parent');
 
                         $mail->isHTML(true);
@@ -97,6 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
                         
                         $mail->Body = EmailTemplate::getTemplate(htmlspecialchars($student['parent_name'] ?? 'Parent'), $contentHtml);
                         $mail->send();
+                        file_put_contents('debug_mail.txt', date('Y-m-d H:i:s') . " - Mail sent successfully to " . $student['email'] . "\n", FILE_APPEND);
 if (function_exists('createNotificationFromEmail')) {
     $recipients = array_keys($mail->getAllRecipientAddresses());
     foreach ($recipients as $rec_email) {
@@ -105,6 +110,9 @@ if (function_exists('createNotificationFromEmail')) {
 }
                     } catch (Exception $e) {
                         $mailErrors++;
+                        file_put_contents('debug_mail.txt', date('Y-m-d H:i:s') . " - Mail ERROR: " . $mail->ErrorInfo . " | " . $e->getMessage() . "\n", FILE_APPEND);
+                        error_log("PHPMailer Error (Student ID: $std_id): " . $mail->ErrorInfo);
+                        error_log("Exception: " . $e->getMessage());
                     }
                 }
             }
@@ -234,8 +242,8 @@ if ($class_id && $section_id) {
                                             </td>
                                             <td class="p-4">
                                                 <div class="flex items-center">
-                                                    <?php if (!empty($student['photo']) && file_exists(__DIR__ . '/../../uploads/students/' . $student['photo'])): ?>
-                                                        <img src="/shalahub/uploads/students/<?php echo htmlspecialchars($student['photo']); ?>" class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-200">
+                                                    <?php if (!empty($student['photo']) && file_exists(__DIR__ . '/../../uploads/school_' . $school_id . '/students/' . $student['photo'])): ?>
+                                                        <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/students/<?php echo htmlspecialchars($student['photo']); ?>" class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-200">
                                                     <?php else: ?>
                                                         <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mr-3 font-bold text-sm border border-blue-200">
                                                             <?php echo strtoupper(substr($student['first_name'], 0, 1)); ?>

@@ -1,6 +1,6 @@
 <?php
 $page = 'fees';
-$pageTitle = 'Fee Collection - Shalahub';
+$pageTitle = 'Fee Collection - Schoolos';
 $topbarTitle = 'Collect Fees';
 
 require_once __DIR__ . '/../includes/header.php';

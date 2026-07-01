@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../PHPMailer-master/src/Exception.php';
 require_once __DIR__ . '/../../PHPMailer-master/src/PHPMailer.php';
 require_once __DIR__ . '/../../PHPMailer-master/src/SMTP.php';
 
-function sendPayslipEmail($teacher, $payslip, $base_url_for_link = '/shalahub/')
+function sendPayslipEmail($teacher, $payslip, $base_url_for_link = '/schoolos/')
 {
     $teacher_name = $teacher['name'];
     $monthName = date('F', mktime(0, 0, 0, $payslip['month'], 10));

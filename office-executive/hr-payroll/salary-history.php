@@ -1,6 +1,6 @@
 <?php
 $page = 'salary-history';
-$pageTitle = 'Salary History - Shalahub';
+$pageTitle = 'Salary History - Schoolos';
 $topbarTitle = 'Salary History';
 
 require_once __DIR__ . '/../includes/header.php';

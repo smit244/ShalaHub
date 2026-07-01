@@ -7,7 +7,7 @@ $reason = $_GET['reason'] ?? 'expired';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Account Suspended - ShalaHub</title>
+    <title>Account Suspended - SchoolOS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -30,7 +30,7 @@ $reason = $_GET['reason'] ?? 'expired';
             <?php if (isset($_SESSION['school_admin_id'])): ?>
                 <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-4 mb-6 text-left">
                     <p class="text-sm text-indigo-800 font-medium mb-3">As a School Admin, you can still access the billing portal to make a payment.</p>
-                    <a href="/shalahub/school-admin/subscription/index.php" class="block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+                    <a href="/schoolos/school-admin/subscription/index.php" class="block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">
                         Go to Billing Portal
                     </a>
                 </div>
@@ -48,15 +48,15 @@ $reason = $_GET['reason'] ?? 'expired';
         <?php endif; ?>
 
         <?php
-            $login_url = "/shalahub/school-admin/login.php"; // Default fallback
+            $login_url = "/schoolos/school-admin/login.php"; // Default fallback
             if (isset($_SESSION['teacher_id'])) {
-                $login_url = "/shalahub/teacher/login.php";
+                $login_url = "/schoolos/teacher/controllers/AuthController.php?action=logout";
             } elseif (isset($_SESSION['student_id'])) {
-                $login_url = "/shalahub/student/login.php";
+                $login_url = "/schoolos/student/controllers/AuthController.php?action=logout";
             } elseif (isset($_SESSION['office_executive_id'])) {
-                $login_url = "/shalahub/office-executive/login.php";
+                $login_url = "/schoolos/office-executive/controllers/AuthController.php?action=logout";
             } elseif (isset($_SESSION['school_admin_id'])) {
-                $login_url = "/shalahub/school-admin/login.php";
+                $login_url = "/schoolos/school-admin/controllers/AuthController.php?action=logout";
             }
         ?>
         <div class="border-t border-gray-100 pt-6 mt-2">

@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
@@ -146,7 +146,7 @@ if ($is_verified) {
                 $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
                 $mail->Port       = 587;
 
-                $mail->setFrom('ssm07.tdec@gmail.com', 'ShalaHub Payments');
+                $mail->setFrom('ssm07.tdec@gmail.com', 'SchoolOS Payments');
                 $mail->addAddress($to, $schoolName);
 
                 $mail->isHTML(true);
@@ -161,7 +161,7 @@ if ($is_verified) {
                 $contentHtml .= "<p style=\"margin: 5px 0;\"><strong>Invoice Number:</strong> {$invoice_number}</p>";
                 $contentHtml .= "<p style=\"margin: 5px 0;\"><strong>Transaction ID:</strong> {$razorpay_payment_id}</p>";
                 $contentHtml .= "</div>";
-                $contentHtml .= "<p>Thank you for using ShalaHub!</p>";
+                $contentHtml .= "<p>Thank you for using SchoolOS!</p>";
                 
                 $mail->Body = EmailTemplate::getTemplate($schoolName, $contentHtml);
                 $mail->send();

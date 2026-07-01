@@ -1,5 +1,5 @@
 <?php
-$basePath = isset($basePath) ? $basePath : '/shalahub/teacher/';
+$basePath = isset($basePath) ? $basePath : '/schoolos/teacher/';
 $teacherName = $_SESSION['teacher_name'] ?? 'Teacher';
 ?>
 <!-- ═══ Main Content Wrapper ═══ -->
@@ -43,7 +43,7 @@ $teacherName = $_SESSION['teacher_name'] ?? 'Teacher';
             </a>
 
             <!-- Notifications -->
-            <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/notifications_dropdown.php'; ?>
+            <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/notifications_dropdown.php'; ?>
 
             <div class="w-px h-6 bg-[var(--border-color)] mx-1"></div>
 

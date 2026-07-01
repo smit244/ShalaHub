@@ -60,7 +60,7 @@ try {
                     <li><strong>{$docs_list}</strong></li>
                 </ul>
                 <p>Please submit these documents to the school office as soon as possible.</p>
-                <p>Thank you,<br>ShalaHub ERP</p>
+                <p>Thank you,<br>SchoolOS ERP</p>
             </div>";
             
             // Send Email

@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/services/HostingService.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify_dns'])) {
     }
 }
 
-$pageTitle = 'DNS Verification - ShalaHub';
+$pageTitle = 'DNS Verification - SchoolOS';
 $page = 'hosting_dns';
 $topbarTitle = 'DNS Configuration';
 $breadcrumbs = [
@@ -85,7 +85,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                 <i class="fa-solid fa-check text-green-500 text-2xl"></i>
             </div>
             <h3 class="text-xl font-bold text-gray-800">No Action Required</h3>
-            <p class="text-gray-500 mt-2">Subdomains (<?php echo htmlspecialchars($hosting['subdomain']); ?>.shalahub.in) are automatically verified and managed by ShalaHub.</p>
+            <p class="text-gray-500 mt-2">Subdomains (<?php echo htmlspecialchars($hosting['subdomain']); ?>.schoolos.mandaliyatechnologies.in) are automatically verified and managed by Mandaliya Technologies.</p>
         </div>
     <?php else: ?>
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden max-w-4xl mx-auto">

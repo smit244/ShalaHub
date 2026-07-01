@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/shalahub/includes/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/services/HostingService.php';
 
 if (!isset($_SESSION['admin_id'])) {
@@ -21,7 +21,7 @@ if ($id) {
     }
 }
 
-$pageTitle = 'Deployment Logs - ShalaHub';
+$pageTitle = 'Deployment Logs - SchoolOS';
 $page = 'hosting_logs';
 $topbarTitle = 'Deployment Logs';
 $breadcrumbs = [
@@ -69,7 +69,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                     <div class="w-3 h-3 rounded-full bg-green-500"></div>
                 </div>
                 <div class="mx-auto text-gray-400 text-xs font-mono tracking-wider">
-                    root@shalahub-deployer:~
+                    root@schoolos-deployer:~
                 </div>
             </div>
             

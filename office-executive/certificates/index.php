@@ -1,6 +1,6 @@
 <?php
 $page = 'certificates';
-$pageTitle = 'Certificate Requests - Shalahub';
+$pageTitle = 'Certificate Requests - Schoolos';
 $topbarTitle = 'Certificate Requests';
 
 require_once __DIR__ . '/../includes/header.php';
