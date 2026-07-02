@@ -12,8 +12,15 @@ if (session_status() === PHP_SESSION_NONE) {
 define('BRANDING_VERSION', time());
 
 function isSuperAdmin() {
-    // If the super admin session variable is set, it's super admin
-    return isset($_SESSION['admin_id']) && !isset($_SESSION['school_id']);
+    // Check if we are generating manifest for super admin
+    if (isset($_GET['start']) && $_GET['start'] === 'super-admin') {
+        return true;
+    }
+    // Check if we are currently in the Super admin directory
+    if (strpos($_SERVER['REQUEST_URI'], '/Super admin/') !== false || strpos($_SERVER['REQUEST_URI'], '/Super%20admin/') !== false) {
+        return true;
+    }
+    return false;
 }
 
 function getSchoolName() {

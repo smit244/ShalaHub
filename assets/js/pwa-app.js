@@ -46,3 +46,35 @@ window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
     console.log('[PWA] SchoolOS was installed.');
 });
+
+// Cache Clearing Logic for Multi-Tenant Support
+window.clearPwaCache = async function() {
+    console.log('[PWA] Clearing PWA Cache for tenant switch...');
+    try {
+        if ('serviceWorker' in navigator) {
+            const registrations = await navigator.serviceWorker.getRegistrations();
+            for (let registration of registrations) {
+                await registration.unregister();
+                console.log('[PWA] Service Worker unregistered.');
+            }
+        }
+        if ('caches' in window) {
+            const cacheNames = await caches.keys();
+            for (let cacheName of cacheNames) {
+                await caches.delete(cacheName);
+                console.log('[PWA] Cache deleted:', cacheName);
+            }
+        }
+    } catch (e) {
+        console.error('[PWA] Error clearing cache:', e);
+    }
+};
+
+// Auto clear on login/logout if flag is present
+if (window.location.search.includes('clear_cache=1')) {
+    window.clearPwaCache().then(() => {
+        // Remove the query param without refreshing
+        const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+        window.history.replaceState({path: newUrl}, '', newUrl);
+    });
+}

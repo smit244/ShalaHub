@@ -94,7 +94,7 @@ class AuthController {
                 set_remember_token($this->userModel->id);
             }
             
-            header("Location: ../dashboard.php");
+            header("Location: ../dashboard.php?clear_cache=1");
         } else {
             $_SESSION['error'] = "ખોટો ઈમેલ અથવા પાસવર્ડ.";
             header("Location: ../login.php");
@@ -112,7 +112,7 @@ class AuthController {
         unset($_SESSION['super_admin_id']);
         unset($_SESSION['admin_name']);
         unset($_SESSION['super_admin_name']);
-        header("Location: ../login.php");
+        header("Location: ../login.php?clear_cache=1");
         exit;
     }
 }

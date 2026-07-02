@@ -3,7 +3,7 @@ $basePath = isset($basePath) ? $basePath : '/schoolos/teacher/';
 $teacherName = $_SESSION['teacher_name'] ?? 'Teacher';
 ?>
 <!-- â•â•â• Main Content Wrapper â•â•â• -->
-<div class="flex-1 flex flex-col h-screen overflow-hidden premium-topbar shadow-sm md:pl-[276px] transition-all duration-300">
+<div class="flex-1 flex flex-col h-screen overflow-hidden bg-[var(--bg-app)] md:pl-[276px] transition-all duration-300">
     
     <!-- Premium Topbar -->
     <header class="h-16 md:h-20 premium-topbar shadow-sm flex items-center justify-between px-4 md:px-8 z-10 flex-shrink-0 transition-all">

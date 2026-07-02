@@ -66,7 +66,7 @@ class AuthController {
                         set_remember_token($user['id']);
                     }
                     
-                    header("Location: ../dashboard.php");
+                    header("Location: ../dashboard.php?clear_cache=1");
                     exit;
                 }
             }
@@ -88,7 +88,7 @@ class AuthController {
         unset($_SESSION['office_executive_name']);
         unset($_SESSION['saas_check_time']);
         unset($_SESSION['school_status']);
-        header("Location: ../login.php");
+        header("Location: ../login.php?clear_cache=1");
         exit;
     }
 }

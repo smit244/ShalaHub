@@ -3,7 +3,7 @@ $basePath = (isset($base_url)) ? $base_url : '';
 $adminName = $_SESSION['school_admin_name'] ?? 'Admin';
 ?>
 <!-- ═══ Main Content Wrapper ═══ -->
-<div class="flex-1 flex flex-col h-screen overflow-hidden md:pl-[276px]">
+<div class="flex-1 flex flex-col h-screen overflow-hidden bg-[var(--bg-app)] md:pl-[276px] transition-all duration-300">
     
     <!-- Premium Topbar -->
     <header class="h-16 premium-topbar flex items-center justify-between px-6 z-10 flex-shrink-0 mt-0 md:mt-4 md:mr-4 md:rounded-2xl shadow-sm">

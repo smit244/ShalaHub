@@ -38,7 +38,7 @@
     <script src="/schoolos/assets/js/pwa-app.js?v=1.2" defer></script>
 
     <!-- Global Premium SaaS Design System -->
-    <link rel="stylesheet" href="/schoolos/assets/css/saas-theme.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="/schoolos/assets/css/saas-theme-v3.css?v=<?php echo time(); ?>">
     <script src="/schoolos/assets/js/saas-ui.js" defer></script>
 </head>
 <body class="flex h-screen overflow-hidden text-gray-800">

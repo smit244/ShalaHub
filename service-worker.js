@@ -41,7 +41,14 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Cache-First for static assets (CSS, JS, Images)
+    // Bypass cache for tenant specific branding assets and uploads to prevent cross-tenant branding bleed
+    if (requestUrl.pathname.match(/manifest\.php/i) || 
+        requestUrl.pathname.match(/\/uploads\/school_/i) || 
+        requestUrl.pathname.match(/favicon/i)) {
+        return; // Fall through to Network-First for HTML/PHP below
+    }
+
+    // Cache-First for static assets (CSS, JS, Static Images, Fonts)
     if (requestUrl.pathname.match(/\.(css|js|png|jpg|jpeg|svg|gif|woff|woff2|ttf|eot|ico)$/i)) {
         event.respondWith(
             caches.match(event.request).then((cachedResponse) => {
