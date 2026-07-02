@@ -11,14 +11,14 @@ if (!isset($_SESSION['school_admin_id'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: profile.php");
+    header("Location: index.php");
     exit;
 }
 
 // Validate CSRF
 if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
     $_SESSION['error'] = "Invalid session token. Please try again.";
-    header("Location: profile.php");
+    header("Location: index.php");
     exit;
 }
 
@@ -28,7 +28,7 @@ $conn = $database->getConnection();
 
 if (!$conn) {
     $_SESSION['error'] = "Database connection error. Try again later.";
-    header("Location: profile.php");
+    header("Location: index.php");
     exit;
 }
 
@@ -42,7 +42,7 @@ if ($action === 'update_profile') {
 
     if (empty($name)) {
         $_SESSION['error'] = "Full Name is required.";
-        header("Location: profile.php");
+        header("Location: index.php");
         exit;
     }
 
@@ -111,12 +111,12 @@ if ($action === 'update_profile') {
         $_SESSION['school_admin_name'] = $name;
 
         $_SESSION['success'] = "Profile updated successfully!";
-        header("Location: profile.php");
+        header("Location: index.php");
         exit;
 
     } catch (Exception $e) {
         $_SESSION['error'] = "Error updating profile: " . $e->getMessage();
-        header("Location: profile.php");
+        header("Location: index.php");
         exit;
     }
 
@@ -165,7 +165,7 @@ if ($action === 'update_profile') {
         ]);
 
         $_SESSION['success'] = "Password changed successfully!";
-        header("Location: profile.php");
+        header("Location: index.php");
         exit;
 
     } catch (PDOException $e) {
@@ -175,6 +175,6 @@ if ($action === 'update_profile') {
     }
 }
 
-header("Location: profile.php");
+header("Location: index.php");
 exit;
 ?>

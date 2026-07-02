@@ -21,7 +21,7 @@ $school_id = $_SESSION['school_id'] ?? 0;
             </div>
         <?php endif; ?>
         <div class="overflow-hidden flex-1">
-            <h1 class="text-sm font-bold var(--text-main) leading-none tracking-tight truncate" title="<?php echo htmlspecialchars($schoolName); ?>"><?php echo htmlspecialchars($schoolName); ?></h1>
+            <h1 class="text-sm font-bold text-[var(--text-main)] leading-none tracking-tight truncate" title="<?php echo htmlspecialchars($schoolName); ?>"><?php echo htmlspecialchars($schoolName); ?></h1>
             <p class="text-[10px] text-[var(--text-muted)] font-semibold uppercase tracking-widest mt-1.5">Teacher Portal</p>
         </div>
     </div>

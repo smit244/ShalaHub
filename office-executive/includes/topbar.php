@@ -2,11 +2,11 @@
 $basePath = (isset($base_url)) ? $base_url : '';
 $adminName = $_SESSION['office_executive_name'] ?? 'Executive';
 ?>
-<!-- ═══ Main Content Wrapper ═══ -->
-<div class="flex-1 flex flex-col h-screen overflow-hidden bg-[var(--bg-app)] md:pl-[276px] transition-all duration-300">
+<!-- â•â•â• Main Content Wrapper â•â•â• -->
+<div class="flex-1 flex flex-col h-screen overflow-hidden premium-topbar shadow-sm md:pl-[276px] transition-all duration-300">
     
     <!-- Premium Topbar -->
-    <header class="h-16 md:h-20 bg-[var(--bg-app)] flex items-center justify-between px-4 md:px-8 z-10 flex-shrink-0 transition-all">
+    <header class="h-16 md:h-20 premium-topbar shadow-sm flex items-center justify-between px-4 md:px-8 z-10 flex-shrink-0 transition-all">
         
         <div class="flex items-center flex-1 gap-4">
             <!-- Mobile toggle -->
@@ -22,7 +22,7 @@ $adminName = $_SESSION['office_executive_name'] ?? 'Executive';
                     </div>
                     <input type="text" data-search-url="/schoolos/office-executive/ajax_search.php" placeholder="Search students, fees, reports..." class="bg-[var(--bg-panel)] border border-[var(--border-color)] text-[var(--text-main)] text-sm rounded-full focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 block w-80 pl-10 pr-16 py-2 transition-all placeholder-[var(--text-muted)] shadow-sm">
                     <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
-                        <span class="text-[10px] font-bold text-[var(--text-muted)] bg-[var(--bg-app)] border border-[var(--border-color)] px-1.5 py-0.5 rounded shadow-sm">⌘K</span>
+                        <span class="text-[10px] font-bold text-[var(--text-muted)] premium-topbar shadow-sm border border-[var(--border-color)] px-1.5 py-0.5 rounded shadow-sm">âŒ˜K</span>
                     </div>
                 </div>
             </div>

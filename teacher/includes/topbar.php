@@ -2,11 +2,11 @@
 $basePath = isset($basePath) ? $basePath : '/schoolos/teacher/';
 $teacherName = $_SESSION['teacher_name'] ?? 'Teacher';
 ?>
-<!-- ═══ Main Content Wrapper ═══ -->
-<div class="flex-1 flex flex-col h-screen overflow-hidden bg-[var(--bg-app)] md:pl-[276px] transition-all duration-300">
+<!-- â•â•â• Main Content Wrapper â•â•â• -->
+<div class="flex-1 flex flex-col h-screen overflow-hidden premium-topbar shadow-sm md:pl-[276px] transition-all duration-300">
     
     <!-- Premium Topbar -->
-    <header class="h-16 md:h-20 bg-[var(--bg-app)] flex items-center justify-between px-4 md:px-8 z-10 flex-shrink-0 transition-all">
+    <header class="h-16 md:h-20 premium-topbar shadow-sm flex items-center justify-between px-4 md:px-8 z-10 flex-shrink-0 transition-all">
         
         <div class="flex items-center flex-1 gap-4">
             <!-- Mobile toggle -->
@@ -19,7 +19,7 @@ $teacherName = $_SESSION['teacher_name'] ?? 'Teacher';
                 <i class="fa-solid fa-magnifying-glass text-[var(--text-muted)] group-hover:text-primary-500 transition-colors"></i>
                 <span class="flex-1 text-left">Search anything...</span>
                 <div class="flex items-center gap-1">
-                    <kbd class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 rounded border border-slate-200 dark:border-slate-700">⌘</kbd>
+                    <kbd class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 rounded border border-slate-200 dark:border-slate-700">âŒ˜</kbd>
                     <kbd class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 rounded border border-slate-200 dark:border-slate-700">K</kbd>
                 </div>
             </button>

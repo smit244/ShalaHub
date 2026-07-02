@@ -95,6 +95,7 @@ if ($conn) {
                                 <td class="p-4 font-medium text-gray-900"><?php echo htmlspecialchars($cls['class_name']); ?></td>
                                 <td class="p-4 text-sm text-gray-600">
                                     <?php if($cls['medium']) echo "<span class='inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 mr-1'>{$cls['medium']}</span>"; ?>
+                                    <?php if($cls['board']) echo "<span class='inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800 mr-1'>{$cls['board']}</span>"; ?>
                                     <?php if($cls['school_section']) echo "<span class='inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800 mr-1'>{$cls['school_section']}</span>"; ?>
                                     <?php if($cls['stream']) echo "<span class='inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800 mr-1'>{$cls['stream']}</span>"; ?>
                                 </td>

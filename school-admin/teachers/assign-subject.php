@@ -26,6 +26,7 @@ if ($teacher_id && $conn) {
         
         if (!$teacher) {
             echo "<script>window.location.href = 'index.php';</script>";
+
             exit;
         }
     } catch (PDOException $e) {
@@ -35,6 +36,15 @@ if ($teacher_id && $conn) {
 } else {
     echo "<script>window.location.href = 'index.php';</script>";
     exit;
+}
+
+$allSubjects = [];
+if ($conn) {
+    try {
+        $subStmt = $conn->prepare("SELECT id, class_id, subject_name FROM subjects WHERE school_id = :sid ORDER BY subject_name ASC");
+        $subStmt->execute([':sid' => $school_id]);
+        $allSubjects = $subStmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {}
 }
 
 // Handle Form Submission
@@ -150,16 +160,18 @@ $fullName = htmlspecialchars($teacher['first_name'] . ' ' . $teacher['last_name'
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Class *</label>
-                            <select name="class_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                            <select name="class_id" id="class_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
                                 <option value="">Select Class</option>
                 <?php foreach($filterClasses as $fc): ?>
                     <option value="<?php echo $fc['id']; ?>"><?php echo htmlspecialchars($fc['class_name'] . ($fc['stream'] ? ' - '.$fc['stream'] : '')); ?></option>
                 <?php endforeach; ?>
-</select>
+                            </select>
                         </div>
                         <div class="mb-6">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Subject Name *</label>
-                            <input type="text" name="subject_name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. Mathematics, Science">
+                            <select name="subject_name" id="subject_name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                                <option value="">Select Class First</option>
+                            </select>
                         </div>
                         <button type="submit" name="assign_subject" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors shadow-sm">
                             Assign Subject
@@ -213,10 +225,36 @@ $fullName = htmlspecialchars($teacher['first_name'] . ' ' . $teacher['last_name'
                 </div>
             </div>
 
+
         </div>
     </div>
 </main>
 
+<script>
+    const allSubjects = <?php echo json_encode($allSubjects); ?>;
+    const classSelect = document.getElementById('class_id');
+    const subjectSelect = document.getElementById('subject_name');
+
+    classSelect.addEventListener('change', function() {
+        const classId = this.value;
+        subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+        
+        if (classId) {
+            const filteredSubjects = allSubjects.filter(sub => sub.class_id == classId);
+            if (filteredSubjects.length > 0) {
+                filteredSubjects.forEach(sub => {
+                    const option = document.createElement('option');
+                    option.value = sub.subject_name;
+                    option.textContent = sub.subject_name;
+                    subjectSelect.appendChild(option);
+                });
+            } else {
+                subjectSelect.innerHTML = '<option value="">No subjects found for this class</option>';
+            }
+        } else {
+            subjectSelect.innerHTML = '<option value="">Select Class First</option>';
+        }
+    });
+</script>
+
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-
-

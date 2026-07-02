@@ -46,17 +46,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $medium = trim($_POST['medium'] ?? '');
     $school_section = trim($_POST['school_section'] ?? '');
     $stream = trim($_POST['stream'] ?? '');
+    $board = trim($_POST['board'] ?? '');
     if ($stream == '') $stream = null;
+    if ($board == '') $board = null;
 
     if ($conn && !empty($class_name) && !empty($medium) && !empty($school_section)) {
         try {
-            $query = "UPDATE classes SET class_name = :cname, medium = :medium, school_section = :s_sec, stream = :stream WHERE id = :id AND school_id = :sid";
+            $query = "UPDATE classes SET class_name = :cname, medium = :medium, school_section = :s_sec, stream = :stream, board = :board WHERE id = :id AND school_id = :sid";
             
             $stmt = $conn->prepare($query);
             $stmt->bindParam(':cname', $class_name);
             $stmt->bindParam(':medium', $medium);
             $stmt->bindParam(':s_sec', $school_section);
             $stmt->bindParam(':stream', $stream);
+            $stmt->bindParam(':board', $board);
             $stmt->bindParam(':id', $class_id);
             $stmt->bindParam(':sid', $school_id);
             $stmt->execute();
@@ -101,6 +104,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <option value="">Select Medium</option>
                             <option value="Gujarati" <?php echo $class['medium'] == 'Gujarati' ? 'selected' : ''; ?>>Gujarati</option>
                             <option value="English" <?php echo $class['medium'] == 'English' ? 'selected' : ''; ?>>English</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Board (Optional)</label>
+                        <select name="board" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">Select Board</option>
+                            <option value="GSEB" <?php echo ($class['board'] ?? '') == 'GSEB' ? 'selected' : ''; ?>>GSEB</option>
+                            <option value="CBSE" <?php echo ($class['board'] ?? '') == 'CBSE' ? 'selected' : ''; ?>>CBSE</option>
                         </select>
                     </div>
                     <div>

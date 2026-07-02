@@ -65,7 +65,7 @@ $adminName = $_SESSION['school_admin_name'] ?? 'Admin';
                         <p class="text-sm font-semibold text-[var(--text-main)]"><?php echo htmlspecialchars($adminName); ?></p>
                         <p class="text-xs text-[var(--text-muted)]">Administrator</p>
                     </div>
-                    <a href="<?php echo $basePath; ?>profile/profile.php" class="flex items-center px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[var(--text-main)] transition-colors">
+                    <a href="<?php echo $basePath; ?>profile/index.php" class="flex items-center px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[var(--text-main)] transition-colors">
                         <i data-lucide="user" class=" w-5"></i> My Profile
                     </a>
                     <a href="<?php echo $basePath; ?>settings/school-settings.php" class="flex items-center px-4 py-2 text-sm text-[var(--text-muted)] hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[var(--text-main)] transition-colors">

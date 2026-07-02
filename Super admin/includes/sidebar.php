@@ -11,7 +11,7 @@
 
     <!-- Logo -->
     <div class="h-20 flex items-center px-6 border-b border-[var(--border-color)]">
-        <img src="../assets/images/schoolos-logo.png" alt="SchoolOS Logo" class="w-10 h-10 rounded-xl object-contain bg-white shadow-sm ring-1 ring-slate-900/5 mr-3 p-1">
+        <img src="/schoolos/assets/images/schoolos-logo.png" alt="SchoolOS Logo" class="w-10 h-10 rounded-xl object-contain bg-white shadow-sm ring-1 ring-slate-900/5 mr-3 p-1">
         <div class="overflow-hidden flex-1">
             <h1 class="text-sm font-bold text-[var(--text-main)] leading-none tracking-tight truncate">SchoolOS</h1>
             <p class="text-[10px] text-[var(--text-muted)] font-semibold uppercase tracking-widest mt-1.5">Super Admin</p>
@@ -80,7 +80,7 @@
             <i class="fa-solid fa-sparkles mr-2"></i> Support Assistant
         </a>
         <div class="flex items-center p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer border border-transparent hover:border-[var(--border-color)]">
-            <div class="w-9 h-9 rounded-full bg-gradient-to-r from-primary-600 to-primary-500 flex items-center justify-center text-white text-sm font-bold shadow-sm ring-2 ring-white dark:ring-slate-900">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-r from-secondary-500 to-primary-500 flex items-center justify-center text-white text-sm font-bold shadow-sm ring-2 ring-white dark:ring-slate-900">
                 <?php echo strtoupper(substr($adminName, 0, 1)); ?>
             </div>
             <div class="ml-3 flex-1 min-w-0">

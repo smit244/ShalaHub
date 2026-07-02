@@ -10,14 +10,33 @@ $is_super_admin_route = strpos(urldecode($_SERVER['REQUEST_URI']), '/Super admin
 
 // Cache the SaaS check for 2 seconds to improve performance
 $cache_key = 'saas_check_time';
-if (!isset($_SESSION[$cache_key]) || time() - $_SESSION[$cache_key] > 2) {
+$force_check = isset($_GET['school']) || isset($_GET['school_id']);
+if ($force_check || !isset($_SESSION[$cache_key]) || time() - $_SESSION[$cache_key] > 2) {
     
     $host_no_port = explode(':', $http_host)[0];
     $is_main_domain = ($host_no_port === 'localhost' || $host_no_port === 'schoolos.com' || $host_no_port === 'www.schoolos.com' || $host_no_port === 'schoolos.mandaliyatechnologies.in' || filter_var($host_no_port, FILTER_VALIDATE_IP) || strpos($host_no_port, 'trycloudflare.com') !== false || strpos($host_no_port, 'ngrok-free.app') !== false);
 
-    // 1. Detect Custom Domain (if not main domain)
     $school = null;
-    if (!$is_main_domain) {
+
+    // 0. Explicit School ID or Subdomain in URL
+    if (isset($_GET['school'])) {
+        try {
+            $stmt = $conn->prepare("SELECT id, school_name, logo, theme_color, trial_ends_at, status, features, email, phone FROM schools WHERE subdomain = :subdomain AND status = 'active' LIMIT 1");
+            $stmt->bindParam(':subdomain', $_GET['school']);
+            $stmt->execute();
+            $school = $stmt->fetch(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {}
+    } elseif (isset($_GET['school_id'])) {
+        try {
+            $stmt = $conn->prepare("SELECT id, school_name, logo, theme_color, trial_ends_at, status, features, email, phone FROM schools WHERE id = :id AND status = 'active' LIMIT 1");
+            $stmt->bindParam(':id', $_GET['school_id']);
+            $stmt->execute();
+            $school = $stmt->fetch(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {}
+    }
+
+    // 1. Detect Custom Domain (if not main domain)
+    if (!$school && !$is_main_domain) {
         try {
             $stmt = $conn->prepare("SELECT id, school_name, logo, theme_color, trial_ends_at, status, features, email, phone FROM schools WHERE custom_domain = :domain AND status = 'active' LIMIT 1");
             $stmt->bindParam(':domain', $host_no_port);

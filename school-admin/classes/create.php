@@ -69,19 +69,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $class_name = trim($_POST['class_name'] ?? '');
         $school_section = trim($_POST['school_section'] ?? '');
         $stream = trim($_POST['stream'] ?? '');
+        $board = trim($_POST['board'] ?? '');
         if ($stream == '') $stream = null;
+        if ($board == '') $board = null;
 
         if ($conn && !empty($class_name) && !empty($medium) && !empty($school_section)) {
             try {
                 $conn->beginTransaction();
 
-                $query = "INSERT INTO classes (school_id, class_name, medium, school_section, stream) VALUES (:sid, :cname, :medium, :s_sec, :stream)";
+                $query = "INSERT INTO classes (school_id, class_name, medium, school_section, stream, board) VALUES (:sid, :cname, :medium, :s_sec, :stream, :board)";
                 $stmt = $conn->prepare($query);
                 $stmt->bindParam(':sid', $school_id);
                 $stmt->bindParam(':cname', $class_name);
                 $stmt->bindParam(':medium', $medium);
                 $stmt->bindParam(':s_sec', $school_section);
                 $stmt->bindParam(':stream', $stream);
+                $stmt->bindParam(':board', $board);
                 $stmt->execute();
                 
                 $class_id = $conn->lastInsertId();
@@ -143,6 +146,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <?php if ($institution_type === 'school'): ?>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Board (Optional)</label>
+                            <select name="board" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Select Board</option>
+                                <option value="GSEB">GSEB</option>
+                                <option value="CBSE">CBSE</option>
+                            </select>
+                        </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">School Section *</label>
                             <select name="school_section" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
