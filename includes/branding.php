@@ -1,0 +1,55 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+/**
+ * Helper file for Multi-Tenant PWA Branding.
+ * Fetches branding dynamically based on the current tenant to prevent cross-tenant caching.
+ */
+
+// Cache busting query parameter based on current time
+define('BRANDING_VERSION', time());
+
+function isSuperAdmin() {
+    // If the super admin session variable is set, it's super admin
+    return isset($_SESSION['admin_id']) && !isset($_SESSION['school_id']);
+}
+
+function getSchoolName() {
+    if (isSuperAdmin()) {
+        return "SchoolOS";
+    }
+    return !empty($_SESSION['school_name']) ? htmlspecialchars($_SESSION['school_name']) : "SchoolOS";
+}
+
+function getShortName() {
+    $name = getSchoolName();
+    return (strlen($name) > 12) ? trim(substr($name, 0, 12)) : $name;
+}
+
+function getSchoolLogo() {
+    if (isSuperAdmin() || empty($_SESSION['school_id']) || empty($_SESSION['school_logo'])) {
+        return "/schoolos/assets/images/schoolos-logo.png?v=" . BRANDING_VERSION;
+    }
+    return "/schoolos/uploads/school_" . $_SESSION['school_id'] . "/logos/" . htmlspecialchars($_SESSION['school_logo']) . "?v=" . BRANDING_VERSION;
+}
+
+function getThemeColor() {
+    if (isSuperAdmin()) {
+        return "#2563eb";
+    }
+    return !empty($_SESSION['theme_color']) ? htmlspecialchars($_SESSION['theme_color']) : "#4f46e5";
+}
+
+function getFavicon() {
+    if (isSuperAdmin() || empty($_SESSION['school_id']) || empty($_SESSION['school_logo'])) {
+        return "/schoolos/assets/images/default-logo.png?v=" . BRANDING_VERSION;
+    }
+    return "/schoolos/uploads/school_" . $_SESSION['school_id'] . "/logos/" . htmlspecialchars($_SESSION['school_logo']) . "?v=" . BRANDING_VERSION;
+}
+
+function getManifestUrl($role = 'school-admin') {
+    return "/schoolos/manifest.php?start=" . urlencode($role) . "&v=" . BRANDING_VERSION;
+}
+?>
