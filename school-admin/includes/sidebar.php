@@ -127,7 +127,19 @@ $school_id = $_SESSION['school_id'] ?? 0;
         </a>
 
         <?php $l_exm = !has_feature('exams'); ?>
-        <p class="px-4 pt-5 pb-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Exams & Results</p>
+                <a href="#" class="nav-item opacity-50 cursor-not-allowed">
+            <i class="nav-icon fa-solid fa-database text-blue-500"></i>
+            <span class="flex-1">Question Bank</span>
+            <span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider ml-auto">Soon</span>
+        </a>
+
+        <a href="#" class="nav-item opacity-50 cursor-not-allowed">
+            <i class="nav-icon fa-solid fa-map text-purple-500"></i>
+            <span class="flex-1">Blueprint Builder</span>
+            <span class="bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider ml-auto">Soon</span>
+        </a>
+
+<p class="px-4 pt-5 pb-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Exams & Results</p>
 
         <a href="<?php echo $l_exm ? '/schoolos/locked_feature.php?feature=exams' : $basePath . 'exams/exam-list.php'; ?>" class="nav-item <?php echo ($currentPage == 'exams' && strpos($_SERVER['PHP_SELF'], 'exam-subjects') === false) ? 'active' : ''; ?> <?php echo $l_exm ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-solid fa-file-pen"></i>

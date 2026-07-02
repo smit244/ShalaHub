@@ -3,6 +3,7 @@ $currentPage = isset($page) ? $page : 'dashboard';
 $basePath = '/schoolos/student/';
 $studentName = $_SESSION['student_name'] ?? 'Student';
 $schoolName = $_SESSION['school_name'] ?? 'School';
+$school_id = $_SESSION['school_id'] ?? 0;
 $is_student_inactive = ($_SESSION['student_status'] ?? 'active') === 'inactive';
 ?>
 <!-- Mobile Overlay -->
@@ -13,11 +14,15 @@ $is_student_inactive = ($_SESSION['student_status'] ?? 'active') === 'inactive';
 
     <!-- Logo -->
     <div class="h-20 flex items-center px-6 border-b border-[var(--border-color)]">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-secondary-500 to-primary-500 flex items-center justify-center text-white shadow-md mr-3 ring-1 ring-slate-900/5">
-            <i class="fa-solid fa-graduation-cap text-sm"></i>
-        </div>
+        <?php if (!empty($_SESSION['school_logo'])): ?>
+            <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/logos/<?php echo htmlspecialchars($_SESSION['school_logo']); ?>?v=<?php echo time(); ?>" alt="Logo" class="w-10 h-10 rounded-xl object-contain bg-white shadow-sm mr-3 ring-1 ring-slate-900/5" onerror="this.onerror=null; this.src='/schoolos/assets/images/default-logo.png';">
+        <?php else: ?>
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-secondary-500 to-primary-500 flex items-center justify-center text-white shadow-md mr-3 ring-1 ring-slate-900/5">
+                <i class="fa-solid fa-graduation-cap text-sm"></i>
+            </div>
+        <?php endif; ?>
         <div class="overflow-hidden flex-1">
-            <h1 class="text-sm font-bold text-[var(--text-main)] leading-none tracking-tight">SchoolOS</h1>
+            <h1 class="text-sm font-bold text-[var(--text-main)] leading-none tracking-tight truncate" title="<?php echo htmlspecialchars($schoolName); ?>"><?php echo htmlspecialchars($schoolName); ?></h1>
             <p class="text-[10px] text-[var(--text-muted)] font-semibold uppercase tracking-widest mt-1.5">Student Portal</p>
         </div>
     </div>
