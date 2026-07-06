@@ -73,7 +73,9 @@ class AuthController {
                 $studentStmt->execute();
                 $studentProfile = $studentStmt->fetch(PDO::FETCH_ASSOC);
  
-                // Login successful
+                // Login successful - prevent session fixation
+                session_regenerate_id(true);
+                
                 $_SESSION['student_id'] = $user['id']; // Or $studentProfile['id'] depending on app design. Let's use profile id for student_id and user_id for auth.
                 $_SESSION['student_profile_id'] = $studentProfile ? $studentProfile['id'] : null;
                 $_SESSION['student_name'] = $user['name'];
@@ -92,9 +94,9 @@ class AuthController {
                     set_remember_token($user['id']);
                 }
                 
-                    header("Location: ../dashboard.php?clear_cache=1");
-                    exit;
-                }
+                header("Location: ../dashboard.php?clear_cache=1");
+                exit;
+            }
 
             $_SESSION['error'] = "Invalid Email or Password.";
             header("Location: ../login.php");
@@ -109,14 +111,10 @@ class AuthController {
         if (isset($_SESSION['student_id'])) {
             clear_remember_token($_SESSION['student_id']);
         }
-        unset($_SESSION['student_id']);
-        unset($_SESSION['student_profile_id']);
-        unset($_SESSION['student_name']);
-        unset($_SESSION['class_id']);
-        unset($_SESSION['section_id']);
-        unset($_SESSION['student_photo']);
-        unset($_SESSION['saas_check_time']);
-        unset($_SESSION['school_status']);
+        // Completely destroy session to prevent multi-tenant bleed
+        session_unset();
+        session_destroy();
+        
         header("Location: ../login.php?clear_cache=1");
         exit;
     }

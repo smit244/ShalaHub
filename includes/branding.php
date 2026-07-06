@@ -8,8 +8,16 @@ if (session_status() === PHP_SESSION_NONE) {
  * Fetches branding dynamically based on the current tenant to prevent cross-tenant caching.
  */
 
-// Cache busting query parameter based on current time
-define('BRANDING_VERSION', time());
+// Cache busting query parameter based on session updated_at or fallback to session start
+if (!defined('BRANDING_VERSION')) {
+    if (isset($_SESSION['branding_version'])) {
+        define('BRANDING_VERSION', $_SESSION['branding_version']);
+    } else {
+        // Fallback to a single static string for the duration of the session to avoid constantly breaking cache
+        $version = isset($_SESSION['school_id']) ? 's' . $_SESSION['school_id'] . '-' . date('Ymd') : 'global-' . date('Ymd');
+        define('BRANDING_VERSION', $version);
+    }
+}
 
 function isSuperAdmin() {
     // Check if we are generating manifest for super admin
@@ -57,6 +65,7 @@ function getFavicon() {
 }
 
 function getManifestUrl($role = 'school-admin') {
-    return "/schoolos/manifest.php?start=" . urlencode($role) . "&v=" . BRANDING_VERSION;
+    $schoolIdParam = isset($_SESSION['school_id']) ? "&school_id=" . urlencode($_SESSION['school_id']) : "";
+    return "/schoolos/manifest.php?start=" . urlencode($role) . "&v=" . BRANDING_VERSION . $schoolIdParam;
 }
 ?>

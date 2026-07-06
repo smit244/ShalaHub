@@ -45,6 +45,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bindParam(':id', $id);
         $stmt->execute();
         
+        // Evaluate partner gamification if school belongs to a partner (e.g., status changed to active)
+        try {
+            $stmt_part = $conn->prepare("SELECT partner_id FROM schools WHERE id = :id");
+            $stmt_part->execute([':id' => $id]);
+            $part = $stmt_part->fetchColumn();
+            if ($part) {
+                require_once __DIR__ . '/../../../partner/services/GamificationService.php';
+                $gamificationService = new GamificationService($conn);
+                $gamificationService->evaluatePartner($part, $_SESSION['admin_id']);
+            }
+        } catch (Exception $e) {}
+        
         $_SESSION['success'] = "School updated successfully!";
         header("Location: index.php");
         exit;

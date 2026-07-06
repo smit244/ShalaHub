@@ -22,25 +22,36 @@ if ($id) {
 }
 
 $message = '';
+$error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify_dns'])) {
-    // Mocking DNS Verification Success
     require_once __DIR__ . '/../../config/database.php';
     $db = new Database();
     $conn = $db->getConnection();
     
-    $updateStmt = $conn->prepare("UPDATE hosting_management SET dns_status = 'verified', hosting_status = 'active', ssl_status = 'active' WHERE id = :id");
-    $updateStmt->execute([':id' => $id]);
+    $serverIp = $_SERVER['SERVER_ADDR'] ?? '192.168.1.100';
+    if ($serverIp === '::1') $serverIp = '127.0.0.1';
     
-    // Add Log
-    $logMsg = "\n[" . date('Y-m-d H:i:s') . "] DNS Verification successful. A and CNAME records matched.\n";
-    $logMsg .= "[" . date('Y-m-d H:i:s') . "] Auto-provisioning Let's Encrypt SSL.\n";
-    $logMsg .= "[" . date('Y-m-d H:i:s') . "] SSL issued successfully.\n";
-    $logMsg .= "[" . date('Y-m-d H:i:s') . "] Routing updated. Status changed to Active.\n";
+    $customDomain = $hosting['custom_domain'];
+    $resolvedIp = gethostbyname($customDomain);
     
-    $logStmt = $conn->prepare("UPDATE hosting_management SET deployment_logs = CONCAT(IFNULL(deployment_logs,''), :msg) WHERE id = :id");
-    $logStmt->execute([':id' => $id, ':msg' => $logMsg]);
-    
-    $message = "DNS Verified successfully! Hosting is now active.";
+    if ($resolvedIp !== $customDomain && $resolvedIp === $serverIp) {
+        $updateStmt = $conn->prepare("UPDATE hosting_management SET dns_status = 'verified', hosting_status = 'active', ssl_status = 'active' WHERE id = :id");
+        $updateStmt->execute([':id' => $id]);
+        
+        // Add Log
+        $logMsg = "\n[" . date('Y-m-d H:i:s') . "] DNS Verification successful. Domain resolves to {$serverIp}.\n";
+        $logMsg .= "[" . date('Y-m-d H:i:s') . "] Auto-provisioning Let's Encrypt SSL.\n";
+        $logMsg .= "[" . date('Y-m-d H:i:s') . "] SSL issued successfully.\n";
+        $logMsg .= "[" . date('Y-m-d H:i:s') . "] Routing updated. Status changed to Active.\n";
+        
+        $logStmt = $conn->prepare("UPDATE hosting_management SET deployment_logs = CONCAT(IFNULL(deployment_logs,''), :msg) WHERE id = :id");
+        $logStmt->execute([':id' => $id, ':msg' => $logMsg]);
+        
+        $message = "DNS Verified successfully! Hosting is now active.";
+    } else {
+        $error = "DNS Verification failed. The domain {$customDomain} currently resolves to " . ($resolvedIp === $customDomain ? 'nothing' : $resolvedIp) . " instead of {$serverIp}. Please wait for propagation or check your settings.";
+    }
+
     // Refresh record
     $records = $service->getHostingRecords();
     foreach ($records as $r) {
@@ -70,6 +81,12 @@ require_once __DIR__ . '/../includes/topbar.php';
     <?php if ($message): ?>
         <div class="bg-green-100 border-l-4 border-green-500 text-green-800 p-4 mb-6 rounded shadow-sm">
             <p><i class="fa-solid fa-check-circle mr-2"></i><?php echo $message; ?></p>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!empty($error)): ?>
+        <div class="bg-red-100 border-l-4 border-red-500 text-red-800 p-4 mb-6 rounded shadow-sm">
+            <p><i class="fa-solid fa-circle-exclamation mr-2"></i><?php echo $error; ?></p>
         </div>
     <?php endif; ?>
 

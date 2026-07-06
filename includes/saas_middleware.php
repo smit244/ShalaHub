@@ -121,31 +121,6 @@ if ($force_check || !isset($_SESSION[$cache_key]) || time() - $_SESSION[$cache_k
                 }
             } catch (PDOException $e) {}
         } else {
-            // Default to the first active school for IP/localhost testing if no school is set
-            if ($is_main_domain) {
-                try {
-                    $stmt = $conn->prepare("SELECT id, school_name, logo, theme_color, trial_ends_at, status, features, email, phone FROM schools WHERE status = 'active' ORDER BY id ASC LIMIT 1");
-                    $stmt->execute();
-                    $s = $stmt->fetch(PDO::FETCH_ASSOC);
-                    if ($s) {
-                        $_SESSION['school_id'] = $s['id'];
-                        $_SESSION['school_name'] = $s['school_name'] ?? 'SchoolOS';
-                        $_SESSION['school_logo'] = $s['logo'];
-                        $_SESSION['theme_color'] = $s['theme_color'] ?? '#4f46e5';
-                        $_SESSION['trial_ends_at'] = $s['trial_ends_at'];
-                        $_SESSION['school_status'] = $s['status'];
-                        $all_possible_features = ['student_management', 'hr_payroll', 'exams', 'fees', 'digital_locker', 'homework', 'study_materials', 'attendance', 'timetable', 'communication', 'reports', 'teachers', 'office_executives', 'academics'];
-                        if ($s['features'] === null || $s['features'] === '') {
-                            $_SESSION['school_features'] = $all_possible_features;
-                        } else {
-                            $_SESSION['school_features'] = json_decode($s['features'], true) ?: [];
-                        }
-                        $_SESSION['school_email'] = $s['email'] ?? '';
-                        $_SESSION['school_phone'] = $s['phone'] ?? '';
-                    }
-                } catch (PDOException $e) {}
-            }
-            
             if (!isset($_SESSION['school_id'])) {
                 $_SESSION['theme_color'] = '#4f46e5';
                 $_SESSION['school_status'] = 'active'; // Default

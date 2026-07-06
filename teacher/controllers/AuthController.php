@@ -60,7 +60,9 @@ class AuthController {
                     $teacherStmt->execute();
                     $teacherProfile = $teacherStmt->fetch(PDO::FETCH_ASSOC);
                     
-                    // Login successful
+                    // Login successful - prevent session fixation
+                    session_regenerate_id(true);
+                    
                     $_SESSION['user_id'] = $user['id']; // users table ID
                     $_SESSION['teacher_id'] = $teacherProfile ? $teacherProfile['id'] : $user['id']; // profile ID if needed
                     $_SESSION['teacher_name'] = $user['name'];
@@ -92,10 +94,10 @@ class AuthController {
         if (isset($_SESSION['user_id'])) {
             clear_remember_token($_SESSION['user_id']);
         }
-        unset($_SESSION['teacher_id']);
-        unset($_SESSION['teacher_name']);
-        unset($_SESSION['saas_check_time']);
-        unset($_SESSION['school_status']);
+        // Completely destroy session to prevent multi-tenant bleed
+        session_unset();
+        session_destroy();
+        
         header("Location: ../login.php?clear_cache=1");
         exit;
     }

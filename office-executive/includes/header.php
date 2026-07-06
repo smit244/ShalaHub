@@ -51,10 +51,16 @@ $base_url = (isset($base_url)) ? $base_url : '';
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/branding.php'; ?>
+    <script>
+        window.tenantId = "<?php echo $_SESSION['school_id'] ?? 'global'; ?>";
+        window.brandingVersion = "<?php echo BRANDING_VERSION; ?>";
+        window.appName = "<?php echo addslashes(getSchoolName()); ?>";
+    </script>
     <!-- PWA Setup -->
-    <link rel="manifest" href="/schoolos/manifest.php?start=office-executive&v=1.1">
-    <meta name="theme-color" content="<?php echo $_SESSION['theme_color'] ?? '#2563eb'; ?>">
-    <link rel="stylesheet" href="/schoolos/assets/css/pwa-mobile.css">
+    <link rel="manifest" href="<?php echo getManifestUrl('office-executive'); ?>">
+    <meta name="theme-color" content="<?php echo getThemeColor(); ?>">
+    <link rel="stylesheet" href="/schoolos/assets/css/pwa-mobile.css?v=<?php echo BRANDING_VERSION; ?>">
     <script src="/schoolos/assets/js/pwa-app.js" defer></script>
 
     <!-- Global Premium SaaS Design System -->

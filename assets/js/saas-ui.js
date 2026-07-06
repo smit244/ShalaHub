@@ -2,9 +2,12 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     
+    const getThemeKey = () => 'theme_' + (window.tenantId || 'global');
+
     // 1. Theme Toggler
     const initTheme = () => {
-        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        const themeKey = getThemeKey();
+        if (localStorage.getItem(themeKey) === 'dark' || (!localStorage.getItem(themeKey) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
         } else {
             document.documentElement.classList.remove('dark');
@@ -37,12 +40,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.toggleTheme = function() {
+        const themeKey = getThemeKey();
         if (document.documentElement.classList.contains('dark')) {
             document.documentElement.classList.remove('dark');
-            localStorage.theme = 'light';
+            localStorage.setItem(themeKey, 'light');
         } else {
             document.documentElement.classList.add('dark');
-            localStorage.theme = 'dark';
+            localStorage.setItem(themeKey, 'dark');
         }
     };
 

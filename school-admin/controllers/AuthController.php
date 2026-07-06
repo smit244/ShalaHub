@@ -52,7 +52,9 @@ class AuthController {
                 }
 
                 if (password_verify($password, $user['password'])) {
-                    // Login successful
+                    // Login successful - prevent session fixation
+                    session_regenerate_id(true);
+                    
                     $_SESSION['school_admin_id'] = $user['id'];
                     $_SESSION['school_admin_name'] = $user['name'];
                     $_SESSION['school_id'] = $user['school_id'];
@@ -82,10 +84,10 @@ class AuthController {
         if (isset($_SESSION['school_admin_id'])) {
             clear_remember_token($_SESSION['school_admin_id']);
         }
-        unset($_SESSION['school_admin_id']);
-        unset($_SESSION['school_admin_name']);
-        unset($_SESSION['saas_check_time']);
-        unset($_SESSION['school_status']);
+        // Completely destroy session to prevent multi-tenant bleed
+        session_unset();
+        session_destroy();
+        
         header("Location: ../login.php?clear_cache=1");
         exit;
     }

@@ -38,6 +38,24 @@
         <a href="<?php echo $basePath; ?>plans/index.php" class="nav-item <?php echo ($currentPage=='plans')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-tags"></i><span>Plans</span>
         </a>
+        <a href="<?php echo $basePath; ?>partners/index.php" class="nav-item <?php echo ($currentPage=='partners')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-handshake"></i><span>Partners Directory</span>
+        </a>
+        <a href="<?php echo $basePath; ?>partners/levels.php" class="nav-item <?php echo ($currentPage=='partner_levels')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-layer-group"></i><span>Partner Levels</span>
+        </a>
+        <a href="<?php echo $basePath; ?>partners/marketing_assets.php" class="nav-item <?php echo ($currentPage=='marketing_assets')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-bullhorn"></i><span>Marketing Assets</span>
+        </a>
+        <a href="<?php echo $basePath; ?>gamification/rules.php" class="nav-item <?php echo ($currentPage=='gamification_rules')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-gamepad"></i><span>Gamification Rules</span>
+        </a>
+        <a href="<?php echo $basePath; ?>gamification/rewards.php" class="nav-item <?php echo ($currentPage=='gamification_rewards')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-gift"></i><span>Reward Approvals</span>
+        </a>
+        <a href="<?php echo $basePath; ?>gamification/certificates.php" class="nav-item <?php echo ($currentPage=='gamification_certificates')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-certificate"></i><span>Certificates Registry</span>
+        </a>
 
         <p class="px-4 pt-5 pb-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Operations</p>
         <div class="space-y-1">
@@ -56,6 +74,18 @@
         </div>
         <a href="<?php echo $basePath; ?>support/index.php" class="nav-item <?php echo ($currentPage=='support')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-headset"></i><span>Support Tickets</span>
+        </a>
+        <div class="px-4 py-2 mt-2">
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Finance</p>
+        </div>
+        <a href="<?php echo $basePath; ?>partners/commissions.php" class="nav-item <?php echo ($currentPage=='partner_commissions')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-file-invoice-dollar"></i><span>Commission Ledger</span>
+        </a>
+        <a href="<?php echo $basePath; ?>partners/withdrawals.php" class="nav-item <?php echo ($currentPage=='partner_withdrawals')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-money-bill-transfer"></i><span>Payout Requests</span>
+        </a>
+        <a href="<?php echo $basePath; ?>partners/settings.php" class="nav-item <?php echo ($currentPage=='partner_settings')?'active':''; ?>">
+            <i class="nav-icon fa-solid fa-gear"></i><span>Finance Settings</span>
         </a>
         <a href="<?php echo $basePath; ?>revenue/index.php" class="nav-item <?php echo ($currentPage=='revenue')?'active':''; ?>">
             <i class="nav-icon fa-solid fa-chart-line"></i><span>Revenue</span>

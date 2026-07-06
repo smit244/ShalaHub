@@ -4,7 +4,11 @@ const installBtnId = 'pwa-install-btn';
 // Register Service Worker
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/schoolos/service-worker.js')
+        const tenantId = window.tenantId || 'global';
+        const brandingVersion = window.brandingVersion || Date.now();
+        const swUrl = '/schoolos/service-worker.php?tenant_id=' + encodeURIComponent(tenantId) + '&v=' + encodeURIComponent(brandingVersion);
+        
+        navigator.serviceWorker.register(swUrl)
             .then((registration) => {
                 console.log('[PWA] Service Worker registered with scope:', registration.scope);
             })
@@ -35,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (window.location.protocol === 'http:' && window.location.hostname !== 'localhost') {
                     alert("App Installation requires a secure connection (HTTPS). Since you are testing on a local IP (" + window.location.hostname + "), direct install is blocked by your browser. Please install via your browser's menu -> 'Add to Home screen'.");
                 } else {
-                    alert("Install App button failed. This usually means:\n1. The app is ALREADY installed on your phone (Check your app drawer).\n2. Your browser needs to be completely closed and reopened to fetch the new manifest.\n\nTry checking if SchoolOS is already in your apps, or install it manually via the browser menu (3 dots -> Add to Home screen).");
+                    alert("Install App button failed. This usually means:\n1. The app is ALREADY installed on your phone (Check your app drawer).\n2. Your browser needs to be completely closed and reopened to fetch the new manifest.\n\nTry checking if " + (window.appName || "the app") + " is already in your apps, or install it manually via the browser menu (3 dots -> Add to Home screen).");
                 }
             }
         });
@@ -44,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
-    console.log('[PWA] SchoolOS was installed.');
+    console.log('[PWA] ' + (window.appName || "App") + ' was installed.');
 });
 
 // Cache Clearing Logic for Multi-Tenant Support
@@ -63,6 +67,16 @@ window.clearPwaCache = async function() {
             for (let cacheName of cacheNames) {
                 await caches.delete(cacheName);
                 console.log('[PWA] Cache deleted:', cacheName);
+            }
+        }
+        // Clear IndexedDB tenant databases (if supported by browser)
+        if (window.indexedDB && window.indexedDB.databases) {
+            const dbs = await window.indexedDB.databases();
+            for (let db of dbs) {
+                if (db.name && db.name.startsWith('school_')) {
+                    window.indexedDB.deleteDatabase(db.name);
+                    console.log('[PWA] IndexedDB deleted:', db.name);
+                }
             }
         }
     } catch (e) {

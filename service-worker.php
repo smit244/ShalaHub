@@ -1,16 +1,25 @@
-const CACHE_NAME = 'schoolos-pwa-v3';
+<?php
+header('Content-Type: application/javascript');
+header('Cache-Control: no-cache, no-store, must-revalidate');
+header('Pragma: no-cache');
+header('Expires: 0');
+
+$tenant_id = isset($_GET['tenant_id']) && $_GET['tenant_id'] !== '' ? htmlspecialchars($_GET['tenant_id']) : 'global';
+$version = isset($_GET['v']) && $_GET['v'] !== '' ? htmlspecialchars($_GET['v']) : time();
+
+echo "const CACHE_NAME = 'schoolos-cache-tenant-{$tenant_id}-v{$version}';\n";
+?>
 const STATIC_ASSETS = [
     '/schoolos/offline.html',
     '/schoolos/assets/css/pwa-mobile.css',
     '/schoolos/assets/js/pwa-app.js'
-    // Add other critical static assets here (Bootstrap, generic logos, etc.)
 ];
 
 // Install Event - Cache Static Assets
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            console.log('[Service Worker] Caching Offline Page & Static Assets');
+            console.log('[Service Worker] Caching Offline Page & Static Assets for Tenant: <?php echo $tenant_id; ?>');
             return cache.addAll(STATIC_ASSETS);
         }).then(() => self.skipWaiting())
     );
@@ -22,6 +31,8 @@ self.addEventListener('activate', (event) => {
         caches.keys().then((cacheNames) => {
             return Promise.all(
                 cacheNames.map((cache) => {
+                    // Delete any cache that doesn't match the current tenant's EXACT cache name
+                    // This ensures isolation and forces a fresh cache on tenant switch
                     if (cache !== CACHE_NAME) {
                         console.log('[Service Worker] Clearing old cache:', cache);
                         return caches.delete(cache);
@@ -77,11 +88,10 @@ self.addEventListener('fetch', (event) => {
     }
 });
 
-// Background Sync - Architecture for Future Features
+// Background Sync
 self.addEventListener('sync', (event) => {
     if (event.tag === 'sync-attendance') {
         console.log('[Service Worker] Syncing attendance in background');
-        // Implement attendance sync logic
     }
 });
 
@@ -95,8 +105,8 @@ self.addEventListener('push', (event) => {
 
     const options = {
         body: data.body,
-        icon: '/schoolos/assets/icons/icon-192x192.png',
-        badge: '/schoolos/assets/icons/icon-192x192.png',
+        icon: data.icon || '/schoolos/assets/images/schoolos-logo.png',
+        badge: data.badge || '/schoolos/assets/images/schoolos-logo.png',
         data: {
             url: data.url || '/schoolos/'
         }
