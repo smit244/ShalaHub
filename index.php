@@ -1,139 +1,200 @@
 <?php
-header("Location: /schoolos/student/login.php");
-exit;
+// Root index.php - Role Selection Screen
 ?>
 <!DOCTYPE html>
-<html lang="en" class="light">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SchoolOS - Welcome</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SchoolOS - Select Role</title>
+    
     <!-- PWA Setup -->
-    <link rel="manifest" href="/schoolos/manifest.php?v=1.1">
-    <meta name="theme-color" content="#2563eb">
-    <link rel="stylesheet" href="/schoolos/assets/css/pwa-mobile.css">
-    <script src="/schoolos/assets/js/pwa-app.js" defer></script>
+    <link rel="manifest" href="/schoolos/manifest.php?v=2.0">
+    <meta name="theme-color" content="#F7F9FC">
+    <link rel="apple-touch-icon" href="/schoolos/assets/images/schoolos-logo.png">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind for rapid layout -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
     
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        primary: {
-                            50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a', 950: '#172554',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    
-    <link rel="stylesheet" href="/schoolos/assets/css/saas-theme.css?v=1.2">
-    <script src="/schoolos/assets/js/saas-ui.js" defer></script>
+    <!-- Global Apple Glassmorphism CSS/JS -->
+    <link rel="stylesheet" href="/schoolos/assets/css/apple-glass-theme.css">
+    <script src="/schoolos/assets/js/apple-glass-ui.js" defer></script>
     
     <style>
-        body { font-family: 'Inter', sans-serif; background: #f8fafc; }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0,0,0,0.02);
+        body {
+            background-color: #F7F9FC;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 24px;
+        }
+        .mobile-container {
+            width: 100%;
+            max-width: 420px;
+            margin-top: 40px;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .role-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .role-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .role-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
         .role-btn {
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
             background: #ffffff;
-            border: 1px solid #e2e8f0;
+            border: 1px solid rgba(0,0,0,0.03);
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            text-decoration: none;
         }
-        .role-btn:hover {
-            transform: translateY(-4px) scale(1.01);
-            box-shadow: 0 15px 30px -5px rgba(37, 99, 235, 0.15);
-            border-color: rgba(37, 99, 235, 0.3);
+        .role-btn:active {
+            transform: scale(0.96);
+            background: #f8fafc;
         }
-        .gradient-text {
-            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .role-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 16px;
         }
-        .blob {
-            position: absolute;
-            z-index: -1;
-            filter: blur(60px);
-            opacity: 0.4;
-            animation: float 10s infinite ease-in-out alternate;
+        .icon-blue { background: #eff6ff; color: #3b82f6; }
+        .icon-orange { background: #fff7ed; color: #f97316; }
+        .icon-purple { background: #f3e8ff; color: #a855f7; }
+        .icon-red { background: #fef2f2; color: #ef4444; }
+        
+        .role-text {
+            flex-grow: 1;
         }
-        @keyframes float {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(20px, -20px) scale(1.1); }
+        .role-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 2px;
+        }
+        .role-subtitle {
+            font-size: 13px;
+            color: #64748b;
+        }
+        .role-arrow {
+            color: #cbd5e1;
+            font-size: 16px;
         }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center relative overflow-hidden text-slate-900">
-    <!-- Premium Background Blobs -->
-    <div class="blob bg-blue-300 w-[500px] h-[500px] rounded-full top-[-10%] left-[-10%]"></div>
-    <div class="blob bg-cyan-200 w-[400px] h-[400px] rounded-full bottom-[-10%] right-[-10%]" style="animation-delay: -5s;"></div>
+<body>
 
-    <div class="glass-card w-full max-w-2xl mx-4 p-10 sm:p-14 rounded-[2rem] relative z-10 animate-slide-up">
+    <div class="mobile-container">
         
-        <div class="text-center mb-10">
-            <div class="w-20 h-20 bg-gradient-to-br from-primary-600 to-primary-500 rounded-[1.25rem] mx-auto mb-6 flex items-center justify-center shadow-lg shadow-primary-500/30">
-                <i data-lucide="graduation-cap" class="w-10 h-10 text-white"></i>
-            </div>
-            <h1 class="text-4xl font-bold tracking-tight mb-3">Welcome to <span class="gradient-text">SchoolOS</span></h1>
-            <p class="text-slate-500 text-lg">Select your portal to continue</p>
+        <div class="role-header">
+            <h1>Select Your Role</h1>
+            <p class="text-slate-500 mt-2 text-sm">Choose your portal to continue</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <a href="/schoolos/school-admin/login.php" class="role-btn flex items-center p-5 rounded-2xl group text-left relative overflow-hidden">
-                <div class="w-14 h-14 rounded-[1rem] bg-slate-50 border border-slate-100 flex items-center justify-center text-primary-600 group-hover:bg-primary-600 group-hover:border-primary-500 group-hover:text-white transition-all duration-300 mr-4 shadow-sm group-hover:shadow-md">
-                    <i data-lucide="building-2" class="w-6 h-6"></i>
+        <div class="role-list">
+            
+            <a href="/schoolos/Super admin/login.php" class="role-btn">
+                <div class="role-icon-box icon-blue">
+                    <i class="fa-solid fa-shield-halved"></i>
                 </div>
-                <div>
-                    <h3 class="font-bold text-slate-900 text-base group-hover:text-primary-600 transition-colors">School Admin</h3>
-                    <p class="text-xs text-slate-500 mt-1">Manage your institution</p>
+                <div class="role-text">
+                    <div class="role-title">Super Admin</div>
+                    <div class="role-subtitle">System Owner</div>
                 </div>
+                <div class="role-arrow"><i class="fa-solid fa-chevron-right"></i></div>
             </a>
 
-            <a href="/schoolos/teacher/login.php" class="role-btn flex items-center p-5 rounded-2xl group text-left relative overflow-hidden">
-                <div class="w-14 h-14 rounded-[1rem] bg-slate-50 border border-slate-100 flex items-center justify-center text-cyan-600 group-hover:bg-cyan-600 group-hover:border-cyan-500 group-hover:text-white transition-all duration-300 mr-4 shadow-sm group-hover:shadow-md">
-                    <i data-lucide="book-open" class="w-6 h-6"></i>
+            <a href="/schoolos/school-admin/login.php" class="role-btn">
+                <div class="role-icon-box icon-blue">
+                    <i class="fa-solid fa-building-columns"></i>
                 </div>
-                <div>
-                    <h3 class="font-bold text-slate-900 text-base group-hover:text-cyan-600 transition-colors">Teacher</h3>
-                    <p class="text-xs text-slate-500 mt-1">Access classes & marks</p>
+                <div class="role-text">
+                    <div class="role-title">School Admin</div>
+                    <div class="role-subtitle">Principal / Administrator</div>
                 </div>
+                <div class="role-arrow"><i class="fa-solid fa-chevron-right"></i></div>
             </a>
 
-            <a href="/schoolos/student/login.php" class="role-btn flex items-center p-5 rounded-2xl group text-left relative overflow-hidden">
-                <div class="w-14 h-14 rounded-[1rem] bg-slate-50 border border-slate-100 flex items-center justify-center text-green-600 group-hover:bg-green-600 group-hover:border-green-500 group-hover:text-white transition-all duration-300 mr-4 shadow-sm group-hover:shadow-md">
-                    <i data-lucide="users" class="w-6 h-6"></i>
+            <a href="/schoolos/teacher/login.php" class="role-btn">
+                <div class="role-icon-box icon-orange">
+                    <i class="fa-solid fa-chalkboard-user"></i>
                 </div>
-                <div>
-                    <h3 class="font-bold text-slate-900 text-base group-hover:text-green-600 transition-colors">Student / Parent</h3>
-                    <p class="text-xs text-slate-500 mt-1">View academic progress</p>
+                <div class="role-text">
+                    <div class="role-title">Teacher</div>
+                    <div class="role-subtitle">Manage Classes & Students</div>
                 </div>
+                <div class="role-arrow"><i class="fa-solid fa-chevron-right"></i></div>
             </a>
 
-            <a href="/schoolos/office-executive/login.php" class="role-btn flex items-center p-5 rounded-2xl group text-left relative overflow-hidden">
-                <div class="w-14 h-14 rounded-[1rem] bg-slate-50 border border-slate-100 flex items-center justify-center text-amber-500 group-hover:bg-amber-500 group-hover:border-amber-400 group-hover:text-white transition-all duration-300 mr-4 shadow-sm group-hover:shadow-md">
-                    <i data-lucide="calculator" class="w-6 h-6"></i>
+            <a href="/schoolos/office-executive/login.php" class="role-btn">
+                <div class="role-icon-box icon-orange">
+                    <i class="fa-solid fa-briefcase"></i>
                 </div>
-                <div>
-                    <h3 class="font-bold text-slate-900 text-base group-hover:text-amber-500 transition-colors">Office Executive</h3>
-                    <p class="text-xs text-slate-500 mt-1">Finance & administration</p>
+                <div class="role-text">
+                    <div class="role-title">Office Executive</div>
+                    <div class="role-subtitle">Handle Office Operations</div>
                 </div>
+                <div class="role-arrow"><i class="fa-solid fa-chevron-right"></i></div>
             </a>
-        </div>
 
-        <div class="mt-10 pt-6 border-t border-slate-200/60 text-center">
-            <a href="/schoolos/Super admin/login.php" class="inline-flex items-center text-sm text-slate-400 hover:text-primary-600 transition-colors font-semibold group">
-                <i data-lucide="shield" class="w-4 h-4 mr-2 group-hover:scale-110 transition-transform"></i> Super Admin Portal
+            <a href="/schoolos/student/login.php" class="role-btn">
+                <div class="role-icon-box icon-blue">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="role-text">
+                    <div class="role-title">Student</div>
+                    <div class="role-subtitle">Access Study Materials</div>
+                </div>
+                <div class="role-arrow"><i class="fa-solid fa-chevron-right"></i></div>
             </a>
+
+            <a href="/schoolos/student/login.php" class="role-btn">
+                <div class="role-icon-box icon-red">
+                    <i class="fa-solid fa-user-group"></i>
+                </div>
+                <div class="role-text">
+                    <div class="role-title">Parent</div>
+                    <div class="role-subtitle">Track Your Child's Progress</div>
+                </div>
+                <div class="role-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+            </a>
+
+            <a href="/schoolos/partner/login.php" class="role-btn">
+                <div class="role-icon-box icon-purple">
+                    <i class="fa-solid fa-handshake"></i>
+                </div>
+                <div class="role-text">
+                    <div class="role-title">Partner</div>
+                    <div class="role-subtitle">Sales & Onboarding Partner</div>
+                </div>
+                <div class="role-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+            </a>
+
         </div>
     </div>
+
 </body>
 </html>

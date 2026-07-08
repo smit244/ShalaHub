@@ -1,6 +1,7 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once __DIR__ . '/../../Super admin/config/database.php';
+require_once __DIR__ . '/../../Super admin/config/smtp.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -145,6 +146,10 @@ try {
                 $schoolName = isset($_SESSION['school_name']) ? $_SESSION['school_name'] : 'School Administration';
                 $headers .= "From: {$schoolName} <noreply@schoolos.com>\r\n";
                 $sent = @mail($r['email'], $subject, nl2br(htmlspecialchars($message)), $headers);
+                
+                if ($sent && function_exists('createNotificationFromEmail')) {
+                    createNotificationFromEmail($r['email'], $subject, nl2br(htmlspecialchars($message)));
+                }
             }
 
             if ($sent) $sent_count++;

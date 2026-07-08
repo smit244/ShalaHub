@@ -149,56 +149,75 @@ class BulkAdmissionService {
         
         $this->conn->beginTransaction();
         try {
-            // Simplified insert logic for brevity - Map Excel columns to DB columns
             $stmt = $this->conn->prepare("
                 INSERT INTO students (
-                    school_id, admission_no, roll_no, class_name, section_name, 
-                    first_name, middle_name, last_name, gender, dob, mobile, email, 
-                    address, city, state, country, pincode, blood_group, religion, 
-                    category, caste, nationality, mother_tongue, birth_place, aadhaar_no, 
-                    emergency_contact, transport_required, 
-                    doc_passport_delayed, doc_aadhar_delayed, doc_lc_delayed, 
-                    doc_birth_delayed, doc_prev_lc_delayed, doc_marksheet_delayed, 
-                    doc_father_aadhar_delayed, doc_mother_aadhar_delayed, doc_parent_photo_delayed,
-                    documents_delayed
+                    school_id, admission_no, roll_no, class_id, section_id, 
+                    first_name, last_name, gender, dob, mobile, email, 
+                    address, blood_group, parent_name, parent_mobile, mother_mobile,
+                    status
                 ) VALUES (
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active'
                 )
             ");
             
-            // Parent insert statement (if tracking separately or just creating users)
             $userStmt = $this->conn->prepare("
-                INSERT INTO users (school_id, username, password, role, name, mobile, email)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO users (school_id, name, email, mobile, password, role, status)
+                VALUES (?, ?, ?, ?, ?, ?, 'active')
             ");
+            
+            $classStmt = $this->conn->prepare("SELECT id FROM classes WHERE class_name = ? AND school_id = ?");
+            $sectionStmt = $this->conn->prepare("SELECT id FROM sections WHERE section_name = ? AND class_id = ? AND school_id = ?");
 
             foreach ($records as $item) {
                 $rec = $item['data'];
                 $dob = date('Y-m-d', strtotime($rec['Date Of Birth']));
                 
+                // Get Class ID
+                $classStmt->execute([$rec['Class'], $this->school_id]);
+                $class_id = $classStmt->fetchColumn();
+                
+                if (!$class_id) {
+                     $this->conn->query("INSERT INTO classes (school_id, class_name) VALUES ({$this->school_id}, " . $this->conn->quote($rec['Class']) . ")");
+                     $class_id = $this->conn->lastInsertId();
+                }
+
+                // Get Section ID
+                $section_id = null;
+                if (!empty($rec['Section'])) {
+                    $sectionStmt->execute([$rec['Section'], $class_id, $this->school_id]);
+                    $section_id = $sectionStmt->fetchColumn();
+                    
+                    if (!$section_id) {
+                         $this->conn->query("INSERT INTO sections (school_id, class_id, section_name) VALUES ({$this->school_id}, {$class_id}, " . $this->conn->quote($rec['Section']) . ")");
+                         $section_id = $this->conn->lastInsertId();
+                    }
+                }
+
                 $stmt->execute([
-                    $this->school_id, $rec['Admission Number'], $rec['Roll Number'], $rec['Class'], $rec['Section'],
-                    $rec['First Name'], $rec['Middle Name'], $rec['Last Name'], $rec['Gender'], $dob, 
-                    $rec['Student Mobile'], $rec['Student Email'], $rec['Address'], $rec['City'], $rec['State'], 
-                    $rec['Country'], $rec['Pincode'], $rec['Blood Group'], $rec['Religion'], $rec['Category'], 
-                    $rec['Caste'], $rec['Nationality'], $rec['Mother Tongue'], $rec['Birth Place'], $rec['Aadhaar Number'],
-                    $rec['Emergency Contact'], ($rec['Transport Required'] == 'Yes' ? 1 : 0)
+                    $this->school_id, 
+                    $rec['Admission Number'], 
+                    $rec['Roll Number'], 
+                    $class_id, 
+                    $section_id,
+                    $rec['First Name'], 
+                    $rec['Last Name'], 
+                    $rec['Gender'], 
+                    $dob, 
+                    $rec['Student Mobile'], 
+                    $rec['Student Email'], 
+                    $rec['Address'], 
+                    $rec['Blood Group'], 
+                    $rec['Parent Name'],
+                    $rec['Father Mobile'],
+                    $rec['Mother Mobile']
                 ]);
                 
                 $studentId = $this->conn->lastInsertId();
 
                 // Create Student Login
                 $studentPassword = password_hash(date('dmY', strtotime($dob)), PASSWORD_DEFAULT);
-                $userStmt->execute([$this->school_id, $rec['Admission Number'], $studentPassword, 'student', $rec['First Name'], $rec['Student Mobile'], $rec['Student Email']]);
+                $userStmt->execute([$this->school_id, $rec['First Name'], $rec['Student Email'], $rec['Student Mobile'], $studentPassword, 'student']);
 
-                // Create Parent Login (simplified)
-                if (!empty($rec['Father Mobile'])) {
-                    $parentPassword = password_hash(rand(100000, 999999), PASSWORD_DEFAULT);
-                    // Usually we check if mobile exists first, but keeping it simple for the script
-                    // $userStmt->execute([$this->school_id, $rec['Father Mobile'], $parentPassword, 'parent', $rec['Parent Name'], $rec['Father Mobile'], '']);
-                }
-                
                 $successCount++;
             }
 

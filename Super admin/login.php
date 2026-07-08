@@ -2,7 +2,7 @@
 require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/security.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/auth_helper.php';
 
-if (check_auto_login('super_admin')) {
+if (check_auto_login('admin')) {
     header("Location: dashboard.php");
     exit;
 }
@@ -11,146 +11,153 @@ if (isset($_SESSION['admin_id'])) {
     header("Location: dashboard.php");
     exit;
 }
-$theme_color = '#4f46e5'; // Default indigo for Super Admin
+$theme_color = '#000000'; // Super Admin gets a dark elegant theme
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Super Admin Login - Schoolos</title>
+    <title>Super Admin Login - SchoolOS</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        /* PWA Setup */
-    </style>
-    <link rel="manifest" href="/schoolos/manifest.php?start=super-admin&v=1.1">
-    <meta name="theme-color" content="<?php echo $theme_color; ?>">
-    <link rel="stylesheet" href="/schoolos/assets/css/pwa-mobile.css">
-    <script src="/schoolos/assets/js/pwa-app.js" defer></script>
-    <style>
+        <style>
         :root {
             --theme-color: <?php echo $theme_color; ?>;
         }
         body { 
             font-family: 'Inter', sans-serif; 
-            background: #f8fafc;
+            background: #0f1115;
         }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0,0,0,0.02);
+        .apple-glass {
+            background: rgba(20, 22, 27, 0.5);
+            backdrop-filter: blur(40px) saturate(200%);
+            -webkit-backdrop-filter: blur(40px) saturate(200%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
         }
-        .dynamic-bg {
-            background-color: var(--theme-color);
+        .apple-input {
+            background: rgba(0, 0, 0, 0.4) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 16px !important;
+            padding: 16px 20px !important;
+            font-size: 17px !important;
+            width: 100% !important;
+            color: white !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3) !important;
         }
-        .dynamic-btn {
-            background-color: var(--theme-color);
-            transition: all 0.3s ease;
+        .apple-input::placeholder {
+            color: rgba(255, 255, 255, 0.4) !important;
         }
-        .dynamic-btn:hover {
-            filter: brightness(0.9);
+        .apple-input:focus {
+            background: rgba(0, 0, 0, 0.6) !important;
+            outline: none !important;
+            border-color: #0A84FF !important;
+            box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.25), 0 10px 15px -3px rgba(0,0,0,0.3) !important;
+            transform: translateY(-1px) !important;
+        }
+        .apple-btn {
+            background: linear-gradient(135deg, #0A84FF, #5E5CE6);
+            color: #ffffff;
+            border-radius: 20px;
+            padding: 16px;
+            font-size: 17px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 20px -5px rgba(10, 132, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .apple-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--theme-color) 40%, transparent);
+            box-shadow: 0 15px 25px -5px rgba(10, 132, 255, 0.5);
         }
-        .dynamic-text {
-            color: var(--theme-color);
+        .apple-btn:active {
+            transform: scale(0.97);
         }
-        .dynamic-input:focus {
-            border-color: var(--theme-color) !important;
-            box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-color) 15%, transparent);
-            outline: none;
-        }
-        .floating-orb {
+        .orb {
             position: fixed;
             border-radius: 50%;
-            opacity: 0.1;
+            filter: blur(100px);
+            opacity: 0.6;
             z-index: 0;
+            pointer-events: none;
+            animation: float 25s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
         }
         @keyframes float {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            33% { transform: translate(50px, -50px) scale(1.1); }
-            66% { transform: translate(-30px, 30px) scale(0.9); }
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            33% { transform: translate(40px, -60px) scale(1.1) rotate(15deg); }
+            66% { transform: translate(-40px, 40px) scale(0.9) rotate(-15deg); }
+            100% { transform: translate(0, 0) scale(1) rotate(0deg); }
         }
     </style>
+
+    <!-- Apple Glassmorphism Premium UI Override -->
+    <link rel="stylesheet" href="/schoolos/assets/css/apple-glass-theme.css">
+    <script src="/schoolos/assets/js/apple-glass-ui.js" defer></script>
 </head>
-<body class="flex items-center justify-center min-h-screen relative overflow-hidden bg-slate-50">
+<body class="flex items-center justify-center min-h-screen relative overflow-hidden">
+    
+    <div class="orb" style="top: -10%; left: -10%; width: 50vw; height: 50vw; background-color: #0A84FF;"></div>
+    <div class="orb" style="bottom: -10%; right: -10%; width: 60vw; height: 60vw; background-color: #5E5CE6; animation-delay: -5s;"></div>
+    <div class="orb" style="top: 40%; left: 30%; width: 40vw; height: 40vw; background-color: #BF5AF2; opacity: 0.4; animation-delay: -10s;"></div>
 
-    <!-- Decorative Orbs -->
-    <div class="floating-orb" style="top: -10%; left: -10%; width: 50vw; height: 50vw; background-color: var(--theme-color);"></div>
-    <div class="floating-orb" style="bottom: -10%; right: -10%; width: 40vw; height: 40vw; background-color: var(--theme-color); animation-delay: -5s;"></div>
-
-    <div class="glass-card p-8 rounded-3xl w-full max-w-md relative z-10 mx-4">
-        <div class="text-center mb-8">
-            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 dynamic-bg text-white shadow-lg" style="box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--theme-color) 40%, transparent);">
-                <i class="fa-solid fa-crown text-3xl"></i>
+    <div class="apple-glass p-8 md:p-10 w-full max-w-md relative z-10 mx-4">
+        <div class="text-center mb-10">
+            <div class="w-20 h-20 rounded-[24px] flex items-center justify-center mx-auto mb-6 bg-[#2C2C2E] shadow-xl border border-white/10">
+                <i class="fa-solid fa-crown text-4xl text-white"></i>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900">Super Admin Portal</h1>
-            <p class="text-gray-500 mt-1">Sign in to Super Admin Panel</p>
+            <h1 class="text-[28px] font-bold text-white tracking-tight">Super Admin</h1>
+            <p class="text-gray-400 mt-2 text-[15px]">Sign in to SchoolOS master control</p>
         </div>
 
         <?php if (isset($_SESSION['error'])): ?>
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded text-sm">
-                <?php 
-                    echo $_SESSION['error']; 
-                    unset($_SESSION['error']);
-                ?>
+            <div class="bg-red-500/20 backdrop-blur-md border border-red-500/50 text-red-200 p-4 mb-6 rounded-2xl text-sm font-medium">
+                <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
             </div>
         <?php endif; ?>
 
         <?php if (isset($_SESSION['success'])): ?>
-            <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded text-sm">
-                <?php 
-                    echo $_SESSION['success']; 
-                    unset($_SESSION['success']);
-                ?>
+            <div class="bg-green-500/20 backdrop-blur-md border border-green-500/50 text-green-200 p-4 mb-6 rounded-2xl text-sm font-medium">
+                <?php echo $_SESSION['success']; unset($_SESSION['success']); ?>
             </div>
         <?php endif; ?>
 
-        <form action="controllers/AuthController.php" method="POST" autocomplete="off">
+        <form action="controllers/AuthController.php" method="POST" autocomplete="off" class="space-y-5">
             <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             <input type="hidden" name="action" value="login">
             
-            <div class="mb-5">
-                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <i class="fa-regular fa-envelope text-gray-400"></i>
-                    </div>
-                    <input type="email" id="email" name="email" class="dynamic-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="admin@schoolos.com" required autocomplete="off">
-                </div>
+            <div>
+                <input type="email" name="email" class="apple-input" placeholder="Master Email" required autocomplete="off">
             </div>
 
-            <div class="mb-6">
-                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <i class="fa-solid fa-lock text-gray-400"></i>
-                    </div>
-                    <input type="password" id="password" name="password" class="dynamic-input pl-10 w-full px-4 py-2.5 border border-gray-200 rounded-xl transition-all" placeholder="••••••••" required autocomplete="new-password">
-                </div>
-            </div>
-            <div class="mb-6 flex items-center justify-between">
-                <div class="flex items-center">
-                    <input type="checkbox" id="remember" name="remember" class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded" style="accent-color: var(--theme-color);">
-                    <label for="remember" class="ml-2 text-sm font-medium text-gray-700">Remember me</label>
-                </div>
+            <div>
+                <input type="password" name="password" class="apple-input" placeholder="Password" required autocomplete="new-password">
             </div>
 
-            <button type="submit" class="dynamic-btn w-full text-white font-semibold py-2.5 rounded-xl shadow-lg">
-                <i class="fa-solid fa-right-to-bracket mr-2"></i>Sign In
+                        <div class="flex items-center justify-between px-1 pt-1 pb-2">
+                <label class="flex items-center cursor-pointer group">
+                      <div class="relative flex items-center">
+                          <input type="checkbox" name="remember" class="peer sr-only">
+                          <div class="w-5 h-5 rounded-md border-2 border-gray-500 peer-checked:bg-white peer-checked:border-white transition-all flex items-center justify-center">
+                              <i class="fa-solid fa-check text-black text-[10px] opacity-0 peer-checked:opacity-100"></i>
+                          </div>
+                      </div>
+                      <span class="ml-3 text-[15px] font-medium text-gray-400 group-hover:text-gray-200 transition-colors">Remember me</span>
+                  </label>
+            </div>
+
+            <button type="submit" class="apple-btn mt-2">
+                Sign In
             </button>
         </form>
 
-        <div class="mt-6 text-center text-sm text-gray-500">
-            Don't have an account? <a href="register.php" class="dynamic-text hover:underline font-medium">Register here</a><br>
-            <a href="../forgot-password.php" class="dynamic-text hover:underline font-medium mt-2 inline-block">Forgot Password?</a>
+        <div class="mt-8 text-center text-[15px]">
+            <a href="forgot-password.php" class="text-gray-400 hover:text-white font-medium transition-colors">Forgot Password?</a>
         </div>
-        
-        <!-- Theme Accent Line -->
-        <div class="absolute bottom-0 left-0 right-0 h-1.5 rounded-b-3xl dynamic-bg opacity-80"></div>
     </div>
 </body>
 </html>

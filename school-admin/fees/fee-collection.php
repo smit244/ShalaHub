@@ -23,16 +23,19 @@ if ($conn && !empty($searchQuery)) {
                 FROM students s 
                 LEFT JOIN classes c ON s.class_id = c.id 
                 WHERE s.school_id = :sid 
-                AND (s.first_name LIKE :search 
-                     OR s.last_name LIKE :search 
-                     OR s.admission_no LIKE :search 
-                     OR s.roll_no LIKE :search)
+                AND (s.first_name LIKE :search1 
+                     OR s.last_name LIKE :search2 
+                     OR s.admission_no LIKE :search3 
+                     OR s.roll_no LIKE :search4)
                 ORDER BY s.first_name ASC 
                 LIMIT 20";
                 
         $stmt = $conn->prepare($sql);
         $stmt->bindParam(':sid', $school_id);
-        $stmt->bindParam(':search', $searchTerm);
+        $stmt->bindParam(':search1', $searchTerm);
+        $stmt->bindParam(':search2', $searchTerm);
+        $stmt->bindParam(':search3', $searchTerm);
+        $stmt->bindParam(':search4', $searchTerm);
         $stmt->execute();
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 

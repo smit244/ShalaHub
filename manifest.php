@@ -25,7 +25,7 @@ if ($school_id && is_numeric($school_id)) {
     try {
         $db = new Database();
         $conn = $db->getConnection();
-        $stmt = $conn->prepare("SELECT school_name, theme_color, school_logo, updated_at FROM schools WHERE id = ?");
+        $stmt = $conn->prepare("SELECT school_name, theme_color, logo, created_at FROM schools WHERE id = ?");
         $stmt->execute([$school_id]);
         $school = $stmt->fetch(PDO::FETCH_ASSOC);
         
@@ -33,9 +33,9 @@ if ($school_id && is_numeric($school_id)) {
             $appName = $school['school_name'] ?: "SchoolOS";
             $shortName = (strlen($appName) > 12) ? trim(substr($appName, 0, 12)) : $appName;
             $themeColor = $school['theme_color'] ?: "#4f46e5";
-            $v = strtotime($school['updated_at'] ?? 'now');
-            if (!empty($school['school_logo'])) {
-                $logoPath = "/schoolos/uploads/school_{$school_id}/logos/" . $school['school_logo'] . "?v=" . $v;
+            $v = strtotime($school['created_at'] ?? 'now');
+            if (!empty($school['logo'])) {
+                $logoPath = "/schoolos/uploads/school_{$school_id}/logos/" . $school['logo'] . "?v=" . $v;
             }
         }
     } catch (Exception $e) {
@@ -69,13 +69,13 @@ $manifest = [
             "src" => $logoPath,
             "sizes" => "192x192",
             "type" => "image/png",
-            "purpose" => "any maskable"
+            "purpose" => "any"
         ],
         [
             "src" => $logoPath,
             "sizes" => "512x512",
             "type" => "image/png",
-            "purpose" => "any maskable"
+            "purpose" => "any"
         ]
     ]
 ];

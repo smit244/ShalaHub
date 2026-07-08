@@ -94,6 +94,12 @@ $school_id = $_SESSION['school_id'] ?? 0;
             <?php if($l_teach): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
         </a>
 
+        <a href="<?php echo $l_teach ? '/schoolos/locked_feature.php?feature=teachers' : $basePath . 'teachers/bulk-import.php'; ?>" class="nav-item <?php echo ($currentPage == 'teachers_bulk_import') ? 'active' : ''; ?> <?php echo $l_teach ? 'opacity-50' : ''; ?>">
+            <i class="nav-icon fa-solid fa-cloud-arrow-up"></i>
+            <span class="flex-1">Teacher Bulk Import</span>
+            <?php if($l_teach): ?><i class="fa-solid fa-lock text-[10px] text-amber-500 ml-auto"></i><?php endif; ?>
+        </a>
+
         <?php $l_time = !has_feature('timetable'); ?>
         <a href="<?php echo $l_time ? '/schoolos/locked_feature.php?feature=timetable' : $basePath . 'timetable/index.php'; ?>" class="nav-item <?php echo ($currentPage == 'timetable') ? 'active' : ''; ?> <?php echo $l_time ? 'opacity-50' : ''; ?>">
             <i class="nav-icon fa-regular fa-clock"></i>

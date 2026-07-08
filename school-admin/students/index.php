@@ -35,6 +35,9 @@ if ($conn) {
             <p class="text-sm text-gray-500 mt-1">Manage all registered students in your school.</p>
         </div>
         <div class="mt-4 md:mt-0 flex flex-wrap justify-end gap-3">
+            <button type="button" onclick="confirmBulkDelete()" class="bg-red-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-red-700 transition-colors shadow-sm flex items-center hidden" id="bulkDeleteBtn">
+                <i class="fa-solid fa-trash-can mr-2"></i> Bulk Remove
+            </button>
             <a href="promotion.php" class="bg-purple-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-purple-700 transition-colors shadow-sm flex items-center">
                 <i class="fa-solid fa-angles-up mr-2"></i> Promote
             </a>
@@ -96,10 +99,12 @@ if ($conn) {
 
     <!-- Data Table -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <form method="POST" action="bulk_delete.php" id="bulkDeleteForm">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse" id="studentsTable">
                 <thead>
                     <tr class="bg-gray-50 border-b border-gray-100 text-xs uppercase tracking-wider text-gray-500 font-semibold">
+                        <th class="p-4 w-12"><input type="checkbox" id="selectAll" class="rounded text-blue-600 focus:ring-blue-500 border-gray-300"></th>
                         <th class="p-4">Student Name</th>
                         <th class="p-4">Adm. No</th>
                         <th class="p-4">Class</th>
@@ -112,7 +117,7 @@ if ($conn) {
                 <tbody class="divide-y divide-gray-100">
                     <?php if (empty($students)): ?>
                         <tr>
-                            <td colspan="7" class="p-8 text-center text-gray-500">
+                            <td colspan="8" class="p-8 text-center text-gray-500">
                                 <i class="fa-solid fa-folder-open text-4xl mb-3 text-gray-300"></i>
                                 <p>No students found. Click 'Add New Student' to get started.</p>
                             </td>
@@ -120,6 +125,7 @@ if ($conn) {
                     <?php else: ?>
                         <?php foreach($students as $student): ?>
                             <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="p-4 w-12"><input type="checkbox" name="student_ids[]" value="<?php echo $student['id']; ?>" class="student-checkbox rounded text-blue-600 focus:ring-blue-500 border-gray-300" onchange="toggleBulkBtn()"></td>
                                 <td class="p-4">
                                     <div class="flex items-center">
                                         <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mr-3 font-bold text-xs">
@@ -176,6 +182,7 @@ if ($conn) {
                 </tbody>
             </table>
         </div>
+        </form>
         
         <!-- Pagination Mockup -->
         <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
@@ -212,6 +219,33 @@ function confirmDelete(id) {
 function confirmResendPassword(id, role) {
     if (confirm('Are you sure you want to generate a new password and email it to this user? The current password will be invalidated immediately.')) {
         window.location.href = '../helpers/resend_password.php?id=' + id + '&role=' + role;
+    }
+}
+
+document.getElementById('selectAll').addEventListener('change', function(e) {
+    let checkboxes = document.querySelectorAll('.student-checkbox');
+    checkboxes.forEach(cb => cb.checked = e.target.checked);
+    toggleBulkBtn();
+});
+
+function toggleBulkBtn() {
+    let selected = document.querySelectorAll('.student-checkbox:checked');
+    let btn = document.getElementById('bulkDeleteBtn');
+    if(selected.length > 0) {
+        btn.classList.remove('hidden');
+    } else {
+        btn.classList.add('hidden');
+    }
+}
+
+function confirmBulkDelete() {
+    let selected = document.querySelectorAll('.student-checkbox:checked');
+    if (selected.length === 0) {
+        alert('Please select at least one student to delete.');
+        return false;
+    }
+    if (confirm('Are you sure you want to delete ' + selected.length + ' selected student(s)? This action cannot be undone.')) {
+        document.getElementById('bulkDeleteForm').submit();
     }
 }
 </script>

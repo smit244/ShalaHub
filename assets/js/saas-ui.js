@@ -201,15 +201,25 @@ document.addEventListener('DOMContentLoaded', () => {
         el.style.animationDelay = `${index * 50}ms`;
         el.style.opacity = '0'; // hide initially until animation runs
     });
-
-    // Mobile Sidebar Toggle
-    window.toggleMobileSidebar = function() {
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebarOverlay');
-        
-        if (sidebar && overlay) {
-            sidebar.classList.toggle('-translate-x-full');
-            overlay.classList.toggle('hidden');
-        }
-    };
 });
+
+// Mobile Sidebar Toggle (Global Scope)
+window.toggleMobileSidebar = function() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    
+    if (sidebar && overlay) {
+        // Force the transform classes just to be safe
+        if (sidebar.classList.contains('-translate-x-full')) {
+            sidebar.classList.remove('-translate-x-full');
+            sidebar.classList.add('translate-x-0');
+            overlay.classList.remove('hidden');
+        } else {
+            sidebar.classList.add('-translate-x-full');
+            sidebar.classList.remove('translate-x-0');
+            overlay.classList.add('hidden');
+        }
+    } else {
+        console.warn('Sidebar or Overlay not found', {sidebar, overlay});
+    }
+};

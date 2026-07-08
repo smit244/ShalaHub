@@ -27,13 +27,12 @@ class AuthController {
     }
 
     private function login() {
-        header('Content-Type: application/json');
-        
         $email = $_POST['email'] ?? '';
         $password = $_POST['password'] ?? '';
 
         if (empty($email) || empty($password)) {
-            echo json_encode(['success' => false, 'message' => 'Email and Password are required.']);
+            $_SESSION['error'] = 'Email and Password are required.';
+            header("Location: ../login.php");
             exit;
         }
 
@@ -53,13 +52,17 @@ class AuthController {
                 set_remember_token($this->partnerAuth->id);
             }
             
-            echo json_encode(['success' => true, 'message' => 'Login successful']);
+            header("Location: ../dashboard.php");
+            exit;
         } elseif ($authResult === 'locked') {
-            echo json_encode(['success' => false, 'message' => 'Too many failed attempts. Account locked for 15 minutes.']);
+            $_SESSION['error'] = 'Too many failed attempts. Account locked for 15 minutes.';
+            header("Location: ../login.php");
         } elseif ($authResult === 'inactive') {
-            echo json_encode(['success' => false, 'message' => 'Your account is not active. Please contact support.']);
+            $_SESSION['error'] = 'Your account is not active. Please contact support.';
+            header("Location: ../login.php");
         } else {
-            echo json_encode(['success' => false, 'message' => 'Invalid email or password.']);
+            $_SESSION['error'] = 'Invalid email or password.';
+            header("Location: ../login.php");
         }
         exit;
     }

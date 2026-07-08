@@ -34,9 +34,12 @@ if ($conn) {
             <h1 class="text-2xl font-bold text-gray-900">Teachers Directory</h1>
             <p class="text-sm text-gray-500 mt-1">Manage all teaching staff in your school.</p>
         </div>
-        <div class="mt-4 md:mt-0 flex gap-3">
+        <div class="mt-4 md:mt-0 flex flex-wrap justify-end gap-3">
             <a href="attendance.php" class="bg-white text-gray-700 px-4 py-2 rounded-lg font-medium border border-gray-200 hover:bg-gray-50 transition-colors shadow-sm flex items-center">
                 <i class="fa-solid fa-clipboard-user mr-2 text-blue-500"></i> Attendance
+            </a>
+            <a href="bulk-import.php" class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 transition-colors shadow-sm flex items-center">
+                <i class="fa-solid fa-cloud-arrow-up mr-2"></i> Bulk Import
             </a>
             <a href="create.php" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors shadow-sm flex items-center">
                 <i class="fa-solid fa-plus mr-2"></i> Add New Teacher

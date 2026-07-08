@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../../PHPMailer-master/src/Exception.php';
 require_once __DIR__ . '/../../PHPMailer-master/src/PHPMailer.php';
 require_once __DIR__ . '/../../PHPMailer-master/src/SMTP.php';
+require_once __DIR__ . '/firebase.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -113,6 +114,22 @@ function createNotificationFromEmail($to, $subject, $message) {
                     'title' => substr($subject, 0, 255),
                     'content' => $content
                 ]);
+                
+                // Fetch fcm_token to send mobile push
+                $fcm_token = null;
+                if ($user_type === 'student') {
+                    $stmt_os = $conn->prepare("SELECT fcm_token FROM students WHERE id = :uid");
+                } elseif ($user_type === 'teacher') {
+                    $stmt_os = $conn->prepare("SELECT fcm_token FROM teachers WHERE id = :uid");
+                } else {
+                    $stmt_os = $conn->prepare("SELECT fcm_token FROM users WHERE id = :uid");
+                }
+                $stmt_os->execute(['uid' => $user['id']]);
+                $fcm_token = $stmt_os->fetchColumn();
+                
+                if (!empty($fcm_token) && function_exists('sendFirebasePush')) {
+                    sendFirebasePush([$fcm_token], substr($subject, 0, 255), substr($content, 0, 100));
+                }
             }
         }
     } catch (\Exception $e) {}
