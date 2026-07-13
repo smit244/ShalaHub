@@ -65,6 +65,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Fetch classes for dropdown
+$classes = [];
+if ($conn) {
+    try {
+        $stmt = $conn->prepare("SELECT id, class_name, medium, stream FROM classes WHERE school_id = :sid ORDER BY id ASC");
+        $stmt->bindParam(':sid', $school_id);
+        $stmt->execute();
+        $classes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {}
+}
+
+// Fetch sections for dropdown
+$sections = [];
+if ($conn) {
+    try {
+        $stmt = $conn->prepare("SELECT id, class_id, section_name FROM sections WHERE class_id IN (SELECT id FROM classes WHERE school_id = :sid)");
+        $stmt->bindParam(':sid', $school_id);
+        $stmt->execute();
+        $sections = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {}
+}
+
 // Fetch student data for pre-filling the form
 $student = [];
 if ($student_id && $conn) {
@@ -195,6 +217,23 @@ if ($student_id && $conn) {
                         <input type="text" name="parent_mobile" value="<?php echo htmlspecialchars($student['parent_mobile'] ?? ''); ?>" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
                     </div>
                 </div>
+
+                <script>
+                    const allSections = <?php echo json_encode($sections); ?>;
+                    function fetchSections(classId) {
+                        const sectionSelect = document.getElementById('section_id');
+                        sectionSelect.innerHTML = '<option value="">Select Section</option>';
+                        if (!classId) return;
+                        
+                        const filtered = allSections.filter(s => s.class_id == classId);
+                        filtered.forEach(s => {
+                            const opt = document.createElement('option');
+                            opt.value = s.id;
+                            opt.textContent = s.section_name;
+                            sectionSelect.appendChild(opt);
+                        });
+                    }
+                </script>
 
                 <div class="flex items-center justify-end border-t pt-6 mt-6">
                     <a href="index.php" class="bg-white border border-gray-300 text-gray-700 px-6 py-2.5 rounded-lg font-medium hover:bg-gray-50 transition-colors mr-3">

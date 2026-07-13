@@ -18,23 +18,29 @@ $myClasses = [];
 if ($conn) {
     try {
         $stmt = $conn->prepare("
-            SELECT c.id as class_id, c.class_name, IFNULL(ct.section_id, '') as section_name,
-                   (SELECT COUNT(*) FROM students st WHERE st.class_id = c.id AND st.school_id = :sid AND st.status = 'active') as student_count,
-                   (SELECT GROUP_CONCAT(DISTINCT sub.subject_name SEPARATOR ', ') FROM teacher_subjects ts JOIN subjects sub ON ts.subject_id = sub.id WHERE ts.teacher_id = :tid AND ts.class_id = c.id) as subject_name
+            SELECT c.id as class_id, c.class_name, IFNULL(s.section_name, '') as section_name,
+                   (SELECT COUNT(*) FROM students st WHERE st.class_id = c.id AND st.school_id = :sid1 AND st.status = 'active') as student_count,
+                   (SELECT GROUP_CONCAT(DISTINCT sub.subject_name SEPARATOR ', ') FROM teacher_subjects ts JOIN subjects sub ON ts.subject_id = sub.id WHERE ts.teacher_id = :tid1 AND ts.class_id = c.id) as subject_name
             FROM classes c
-            LEFT JOIN class_teachers ct ON c.id = ct.class_id AND ct.teacher_id = :tid
-            WHERE c.school_id = :sid AND (
+            LEFT JOIN class_teachers ct ON c.id = ct.class_id AND ct.teacher_id = :tid2
+            LEFT JOIN sections s ON ct.section_id = s.id
+            WHERE c.school_id = :sid2 AND (
                 ct.teacher_id IS NOT NULL OR 
-                EXISTS (SELECT 1 FROM teacher_subjects ts2 WHERE ts2.teacher_id = :tid AND ts2.class_id = c.id)
+                EXISTS (SELECT 1 FROM teacher_subjects ts2 WHERE ts2.teacher_id = :tid3 AND ts2.class_id = c.id)
             )
-            GROUP BY c.id, ct.section_id
+            GROUP BY c.id, s.section_name
         ");
-        $stmt->bindParam(':tid', $teacher_id);
-        $stmt->bindParam(':sid', $school_id);
-        $stmt->execute();
+        $stmt->execute([
+            ':sid1' => $school_id, 
+            ':tid1' => $teacher_id, 
+            ':tid2' => $teacher_id, 
+            ':sid2' => $school_id, 
+            ':tid3' => $teacher_id
+        ]);
         $myClasses = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
         // Handle error silently or log
+        error_log("Error fetching teacher classes: " . $e->getMessage());
     }
 }
 ?>

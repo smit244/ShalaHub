@@ -119,6 +119,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                     </a>
                     
                     <form action="controller.php" method="POST" class="m-0">
+                        <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         <input type="hidden" name="action" value="toggle_status">
                         <input type="hidden" name="partner_id" value="<?php echo $partner['id']; ?>">
                         <input type="hidden" name="new_status" value="<?php echo $partner['status'] === 'active' ? 'suspended' : 'active'; ?>">
@@ -129,6 +130,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                     </form>
 
                     <form action="controller.php" method="POST" class="m-0" onsubmit="return confirm('Are you sure you want to reset password? An email will be sent.');">
+                        <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         <input type="hidden" name="action" value="reset_password">
                         <input type="hidden" name="partner_id" value="<?php echo $partner['id']; ?>">
                         <button type="submit" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 rounded-lg flex items-center transition-colors">
@@ -137,6 +139,7 @@ require_once __DIR__ . '/../includes/topbar.php';
                     </form>
 
                     <form action="controller.php" method="POST" class="m-0 mt-4 border-t border-gray-100 pt-2" onsubmit="return confirm('Are you sure you want to soft delete this partner?');">
+                        <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         <input type="hidden" name="action" value="soft_delete">
                         <input type="hidden" name="partner_id" value="<?php echo $partner['id']; ?>">
                         <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg flex items-center transition-colors">

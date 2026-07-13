@@ -6,18 +6,20 @@
 $sessionLifetime = 315360000; // 10 years (Always keep login)
 ini_set('session.gc_maxlifetime', $sessionLifetime);
 
-$domain = $_SERVER['HTTP_HOST'];
-if ($domain === 'localhost') {
-    $domain = ''; // Let browser handle localhost automatically
-}
+// Get domain without port if any
+$host_no_port = explode(':', $_SERVER['HTTP_HOST'])[0];
+
+// Handle secure flag for reverse proxies (like Cloudflare, Load Balancers)
+$is_secure = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') || 
+             (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
 
 session_set_cookie_params([
     'lifetime' => $sessionLifetime,
     'path' => '/',
-    'domain' => $domain,
-    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on', // Only send over HTTPS if enabled
-    'httponly' => true, // Prevent JavaScript access to session cookie
-    'samesite' => 'Lax' // Mitigate CSRF attacks
+    'domain' => '', // Always let browser handle domain to support IP addresses and ports natively
+    'secure' => $is_secure, 
+    'httponly' => true, 
+    'samesite' => 'Lax' 
 ]);
 
 // Define Application Secret for crypto/hashes

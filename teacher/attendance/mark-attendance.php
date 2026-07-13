@@ -41,23 +41,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
 
             $insertStmt = $conn->prepare("INSERT INTO attendance_students (student_id, attendance_date, status) VALUES (:sid, :adate, :status) ON DUPLICATE KEY UPDATE status = :status");
 
-            $absent_student_ids = [];
+            $notify_students = [];
 
             foreach ($attendance_data as $student_id => $status) {
                 $insertStmt->execute(['sid' => $student_id, 'adate' => $attendance_date, 'status' => $status]);
                 
-                if ($status === 'Absent') {
-                    $absent_student_ids[] = $student_id;
+                if ($status === 'Absent' || $status === 'Present') {
+                    $notify_students[$student_id] = $status;
                 }
             }
 
             $conn->commit();
 
-            // Send absent emails
-            if (!empty($absent_student_ids)) {
-                $placeholders = implode(',', array_fill(0, count($absent_student_ids), '?'));
-                $emailStmt = $conn->prepare("SELECT email, CONCAT(first_name, ' ', last_name) as name FROM students WHERE id IN ($placeholders)");
-                $emailStmt->execute($absent_student_ids);
+            // Send notifications
+            if (!empty($notify_students)) {
+                $student_ids = array_keys($notify_students);
+                $placeholders = implode(',', array_fill(0, count($student_ids), '?'));
+                $emailStmt = $conn->prepare("SELECT id, email, CONCAT(first_name, ' ', last_name) as name FROM students WHERE id IN ($placeholders)");
+                $emailStmt->execute($student_ids);
                 $absent_students = $emailStmt->fetchAll(PDO::FETCH_ASSOC);
                 
                 if (!empty($absent_students)) {

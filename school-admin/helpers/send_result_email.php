@@ -75,6 +75,10 @@ function sendResultEmail($student, $exam_name, $total_marks, $obtained_marks, $p
         $mail->Body = EmailTemplate::getTemplate($student_name, $contentHtml);
 
         $mail->send();
+if (!function_exists('createNotificationFromEmail')) {
+    $smtp_path = $_SERVER['DOCUMENT_ROOT'] . '/schoolos/Super admin/config/smtp.php';
+    if (file_exists($smtp_path)) require_once $smtp_path;
+}
 if (function_exists('createNotificationFromEmail')) {
     $recipients = array_keys($mail->getAllRecipientAddresses());
     foreach ($recipients as $rec_email) {

@@ -201,6 +201,89 @@ document.addEventListener('DOMContentLoaded', () => {
         el.style.animationDelay = `${index * 50}ms`;
         el.style.opacity = '0'; // hide initially until animation runs
     });
+
+    // 4. Global Top Loading Bar with Animation (PWA Tab Switch Loader)
+    const setupTopLoader = () => {
+        // Add Animation Styles
+        if (!document.getElementById('pwa-loader-styles')) {
+            const style = document.createElement('style');
+            style.id = 'pwa-loader-styles';
+            style.innerHTML = `
+                @keyframes shimmer-loader {
+                    0% { background-position: -200% 0; }
+                    100% { background-position: 200% 0; }
+                }
+                #pwa-top-loader::after {
+                    content: '';
+                    position: absolute;
+                    top: 0; left: 0; right: 0; bottom: 0;
+                    background-image: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0) 100%);
+                    background-size: 200% 100%;
+                    animation: shimmer-loader 1.2s infinite linear;
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        let loader = document.getElementById('pwa-top-loader');
+        if (!loader) {
+            loader = document.createElement('div');
+            loader.id = 'pwa-top-loader';
+            loader.style.position = 'fixed';
+            loader.style.top = '0';
+            loader.style.left = '0';
+            loader.style.height = '4px'; // Thicker for better visibility
+            loader.style.backgroundColor = 'var(--theme-color, #4f46e5)';
+            loader.style.zIndex = '999999';
+            loader.style.width = '0%';
+            // Slow, smooth CSS transition
+            loader.style.transition = 'width 1s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.4s ease';
+            loader.style.boxShadow = '0 0 12px var(--theme-color, #4f46e5)';
+            loader.style.borderRadius = '0 4px 4px 0';
+            loader.style.overflow = 'hidden';
+            loader.style.pointerEvents = 'none';
+            document.body.appendChild(loader);
+        }
+
+        // On page load, complete the loader smoothly
+        requestAnimationFrame(() => {
+            // Give a tiny delay so the transition registers
+            setTimeout(() => {
+                loader.style.width = '100%';
+                setTimeout(() => {
+                    loader.style.opacity = '0';
+                    setTimeout(() => {
+                        loader.style.width = '0%';
+                        loader.style.transition = 'none'; // reset without animating backwards
+                    }, 400);
+                }, 800);
+            }, 50);
+        });
+
+        // Start animation when any navigation link is clicked
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a');
+            if (link) {
+                const href = link.getAttribute('href');
+                if (href && !href.startsWith('#') && !href.startsWith('javascript') && link.target !== '_blank') {
+                    // Start loader
+                    loader.style.transition = 'width 1.5s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.3s ease';
+                    loader.style.opacity = '1';
+                    loader.style.width = '15%'; // Initial jump
+                    
+                    setTimeout(() => {
+                        loader.style.width = '50%';
+                    }, 200);
+                    
+                    setTimeout(() => {
+                        loader.style.width = '85%'; // Hold at 85% until new page loads
+                    }, 800); 
+                }
+            }
+        });
+    };
+    
+    setupTopLoader();
 });
 
 // Mobile Sidebar Toggle (Global Scope)

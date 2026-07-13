@@ -61,7 +61,7 @@ class AuthController {
                     $teacherProfile = $teacherStmt->fetch(PDO::FETCH_ASSOC);
                     
                     // Login successful - prevent session fixation
-                    session_regenerate_id(true);
+                    session_regenerate_id(false);
                     
                     $_SESSION['user_id'] = $user['id']; // users table ID
                     $_SESSION['teacher_id'] = $teacherProfile ? $teacherProfile['id'] : $user['id']; // profile ID if needed

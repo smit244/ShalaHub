@@ -102,6 +102,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_attendance'])) {
                         $mail->Body = EmailTemplate::getTemplate(htmlspecialchars($student['parent_name'] ?? 'Parent'), $contentHtml);
                         $mail->send();
                         file_put_contents('debug_mail.txt', date('Y-m-d H:i:s') . " - Mail sent successfully to " . $student['email'] . "\n", FILE_APPEND);
+if (!function_exists('createNotificationFromEmail')) {
+    $smtp_path = $_SERVER['DOCUMENT_ROOT'] . '/schoolos/Super admin/config/smtp.php';
+    if (file_exists($smtp_path)) require_once $smtp_path;
+}
 if (function_exists('createNotificationFromEmail')) {
     $recipients = array_keys($mail->getAllRecipientAddresses());
     foreach ($recipients as $rec_email) {

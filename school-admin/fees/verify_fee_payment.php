@@ -125,6 +125,10 @@ if ($is_verified) {
                     $mail->Subject = "Fee Payment Receipt - $receipt_no";
                     $mail->Body = $email_body;
                     $mail->send();
+if (!function_exists('createNotificationFromEmail')) {
+    $smtp_path = $_SERVER['DOCUMENT_ROOT'] . '/schoolos/Super admin/config/smtp.php';
+    if (file_exists($smtp_path)) require_once $smtp_path;
+}
 if (function_exists('createNotificationFromEmail')) {
     $recipients = array_keys($mail->getAllRecipientAddresses());
     foreach ($recipients as $rec_email) {

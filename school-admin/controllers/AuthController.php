@@ -53,7 +53,7 @@ class AuthController {
 
                 if (password_verify($password, $user['password'])) {
                     // Login successful - prevent session fixation
-                    session_regenerate_id(true);
+                    session_regenerate_id(false);
                     
                     $_SESSION['school_admin_id'] = $user['id'];
                     $_SESSION['school_admin_name'] = $user['name'];

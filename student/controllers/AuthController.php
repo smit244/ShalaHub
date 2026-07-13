@@ -74,7 +74,7 @@ class AuthController {
                 $studentProfile = $studentStmt->fetch(PDO::FETCH_ASSOC);
  
                 // Login successful - prevent session fixation
-                session_regenerate_id(true);
+                session_regenerate_id(false);
                 
                 $_SESSION['student_id'] = $user['id']; // Or $studentProfile['id'] depending on app design. Let's use profile id for student_id and user_id for auth.
                 $_SESSION['student_profile_id'] = $studentProfile ? $studentProfile['id'] : null;

@@ -40,7 +40,7 @@ class AuthController {
 
         if ($authResult === true) {
             // Login successful - prevent session fixation
-            session_regenerate_id(true);
+            session_regenerate_id(false);
             
             $_SESSION['user_id'] = $this->partnerAuth->id;
             $_SESSION['partner_id'] = $this->partnerAuth->partner_table_id;

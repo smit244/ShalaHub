@@ -100,7 +100,7 @@ if (isset($_GET['remove']) && $conn) {
 $assignments = [];
 if ($conn) {
     try {
-        $stmt = $conn->prepare("SELECT * FROM class_teachers WHERE teacher_id = :tid AND school_id = :sid");
+        $stmt = $conn->prepare("SELECT ct.*, c.class_name, s.section_name FROM class_teachers ct LEFT JOIN classes c ON ct.class_id = c.id LEFT JOIN sections s ON ct.section_id = s.id WHERE ct.teacher_id = :tid AND ct.school_id = :sid");
         $stmt->execute([':tid' => $teacher_id, ':sid' => $school_id]);
         $assignments = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {}
@@ -156,7 +156,7 @@ $fullName = htmlspecialchars($teacher['first_name'] . ' ' . $teacher['last_name'
                             <select name="section_id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
                                 <option value="">None</option>
                 <?php foreach($filterSections as $fs): ?>
-                    <option value="<?php echo htmlspecialchars($fs['section_name']); ?>"><?php echo htmlspecialchars($fs['section_name']); ?></option>
+                    <option value="<?php echo htmlspecialchars($fs['id']); ?>"><?php echo htmlspecialchars($fs['section_name']); ?></option>
                 <?php endforeach; ?>
 </select>
                         </div>
@@ -187,12 +187,12 @@ $fullName = htmlspecialchars($teacher['first_name'] . ' ' . $teacher['last_name'
                                 <li class="p-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
                                     <div class="flex items-center">
                                         <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mr-4 shrink-0 font-bold">
-                                            C<?php echo htmlspecialchars($assignment['class_id']); ?>
+                                            C<?php echo htmlspecialchars($assignment['class_name'] ?? $assignment['class_id']); ?>
                                         </div>
                                         <div>
                                             <p class="text-sm font-bold text-gray-900">
-                                                Class <?php echo htmlspecialchars($assignment['class_id']); ?>
-                                                <?php echo $assignment['section_id'] ? '- Section ' . htmlspecialchars($assignment['section_id']) : ''; ?>
+                                                Class <?php echo htmlspecialchars($assignment['class_name'] ?? $assignment['class_id']); ?>
+                                                <?php echo $assignment['section_name'] ? '- Section ' . htmlspecialchars($assignment['section_name']) : ''; ?>
                                             </p>
                                             <p class="text-xs text-gray-500 mt-0.5">Role: Class Teacher</p>
                                         </div>
