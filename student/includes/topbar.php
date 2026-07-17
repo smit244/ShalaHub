@@ -27,10 +27,12 @@ $studentName = $_SESSION['student_name'] ?? 'Student';
             </button>
 
             <!-- Theme Toggle -->
-            <button onclick="toggleTheme()" class="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-white dark:hover:bg-slate-800 border border-transparent hover:border-[var(--border-color)] transition-all shadow-sm" title="Toggle Theme">
-                <i class="fa-solid fa-moon dark:hidden"></i>
-                <i class="fa-solid fa-sun hidden dark:block text-amber-400"></i>
-            </button>
+            <div class="switch-wrapper mx-2" title="Toggle Theme">
+              <label class="switch" for="switch-sun-moon">
+                <input type="checkbox" id="switch-sun-moon" onchange="toggleTheme(this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
 
             <!-- Notifications -->
             <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/schoolos/includes/notifications_dropdown.php'; ?>

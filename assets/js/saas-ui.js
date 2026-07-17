@@ -7,11 +7,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. Theme Toggler
     const initTheme = () => {
         const themeKey = getThemeKey();
-        if (localStorage.getItem(themeKey) === 'dark' || (!localStorage.getItem(themeKey) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        const isDark = localStorage.getItem(themeKey) === 'dark' || (!localStorage.getItem(themeKey) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) {
             document.documentElement.classList.add('dark');
         } else {
             document.documentElement.classList.remove('dark');
         }
+        const themeSwitch = document.getElementById('switch-sun-moon');
+        if (themeSwitch) themeSwitch.checked = isDark;
     };
     
     initTheme(); // Run on load
@@ -39,14 +42,21 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    window.toggleTheme = function() {
+    window.toggleTheme = function(forceCheckedState = null) {
         const themeKey = getThemeKey();
-        if (document.documentElement.classList.contains('dark')) {
+        const willBeDark = forceCheckedState !== null ? forceCheckedState : !document.documentElement.classList.contains('dark');
+        
+        if (!willBeDark) {
             document.documentElement.classList.remove('dark');
             localStorage.setItem(themeKey, 'light');
         } else {
             document.documentElement.classList.add('dark');
             localStorage.setItem(themeKey, 'dark');
+        }
+        
+        const themeSwitch = document.getElementById('switch-sun-moon');
+        if (themeSwitch && themeSwitch.checked !== willBeDark) {
+            themeSwitch.checked = willBeDark;
         }
     };
 
@@ -283,6 +293,55 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
     
+    // 5. Dashboard Sticky Header — Scroll Detection
+    const setupStickyDashboardHeader = () => {
+        const header = document.getElementById('dashboardHeader');
+        if (!header) return;
+
+        // Find the scrollable main container (parent of the header)
+        const mainContainer = header.closest('main');
+        if (!mainContainer) return;
+
+        let lastScrollTop = 0;
+        const scrollThreshold = 40;
+
+        mainContainer.addEventListener('scroll', () => {
+            const scrollTop = mainContainer.scrollTop;
+
+            if (scrollTop > scrollThreshold) {
+                if (!header.classList.contains('scrolled')) {
+                    header.classList.add('scrolled');
+                }
+            } else {
+                if (header.classList.contains('scrolled')) {
+                    header.classList.remove('scrolled');
+                }
+            }
+            lastScrollTop = scrollTop;
+        }, { passive: true });
+    };
+
+    setupStickyDashboardHeader();
+
+    // 6. Staggered Entrance Animations for Dashboard Cards
+    const setupCardAnimations = () => {
+        // Module Cards
+        const moduleCards = document.querySelectorAll('.module-card');
+        moduleCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 60}ms`;
+            card.classList.add('animate-in');
+        });
+
+        // Stats Cards (glass-card)
+        const statCards = document.querySelectorAll('.glass-card');
+        statCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 80}ms`;
+            card.classList.add('animate-in');
+        });
+    };
+
+    setupCardAnimations();
+
     setupTopLoader();
 });
 

@@ -100,6 +100,43 @@ require_once __DIR__ . '/includes/topbar.php';
         </div>
     </div>
 
+    <!-- Shareable Registration Links -->
+    <h2 class="text-xl font-bold text-gray-900 mb-4 pl-2">Shareable Registration Links</h2>
+    <div class="glass-card p-6 mb-8 rounded-[28px]">
+        <p class="text-sm text-gray-500 mb-4">Copy and share these links with schools to allow them to self-register.</p>
+        <div class="space-y-4">
+            <?php 
+            $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
+            $baseUrl = $protocol . '://' . $_SERVER['HTTP_HOST'] . '/schoolos/register.php';
+            ?>
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 border border-gray-100 rounded-xl bg-white/50">
+                <div>
+                    <h3 class="font-bold text-gray-900">School Trial Registration</h3>
+                    <p class="text-xs text-gray-500">14-day free trial</p>
+                </div>
+                <div class="mt-2 sm:mt-0 flex items-center gap-2 w-full sm:w-auto">
+                    <input type="text" readonly value="<?php echo $baseUrl . '?type=trial'; ?>" class="text-sm bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 w-full sm:w-64 text-gray-600 outline-none" id="trialLinkSA">
+                    <button onclick="navigator.clipboard.writeText(document.getElementById('trialLinkSA').value); alert('Link Copied!');" class="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors" title="Copy Link">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 border border-gray-100 rounded-xl bg-white/50">
+                <div>
+                    <h3 class="font-bold text-gray-900">School Registration (Actual Subscription)</h3>
+                    <p class="text-xs text-gray-500">Direct subscription registration</p>
+                </div>
+                <div class="mt-2 sm:mt-0 flex items-center gap-2 w-full sm:w-auto">
+                    <input type="text" readonly value="<?php echo $baseUrl . '?type=subscription'; ?>" class="text-sm bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 w-full sm:w-64 text-gray-600 outline-none" id="subLinkSA">
+                    <button onclick="navigator.clipboard.writeText(document.getElementById('subLinkSA').value); alert('Link Copied!');" class="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors" title="Copy Link">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Modules Grid -->
     <h2 class="text-xl font-bold text-gray-900 mb-4 pl-2">SaaS Administration</h2>
     <div class="module-grid">

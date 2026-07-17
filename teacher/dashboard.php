@@ -81,8 +81,8 @@ $schoolName = $_SESSION['school_name'] ?? 'your school';
 <!-- ═══ Apple Glassmorphism Module Launcher ═══ -->
 <main class="flex-1 overflow-x-hidden overflow-y-auto p-6 lg:p-8 relative z-10" style="background-color: var(--apple-bg);">
 
-    <!-- Glass Header -->
-    <div class="glass-header rounded-[32px] mb-8 flex flex-col md:flex-row justify-between md:items-center gap-4">
+    <!-- Glass Header (Sticky) -->
+    <div id="dashboardHeader" class="glass-header flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
             <h1 class="text-3xl font-bold text-gray-900"><?php echo $greeting; ?>, <span class="text-blue-600"><?php echo htmlspecialchars($teacherName); ?></span> 👨‍🏫</h1>
             <p class="text-sm text-gray-500 mt-1">Manage your classes, students, and curriculum.</p>

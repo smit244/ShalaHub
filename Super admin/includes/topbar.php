@@ -30,10 +30,12 @@ $adminName = $_SESSION['admin_name'] ?? 'Super Admin';
             </button>
             
             <!-- Theme Toggle -->
-            <button class="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--bg-panel)] hover:text-primary-500 transition-colors border border-transparent hover:border-[var(--border-color)]" title="Toggle Theme" onclick="toggleTheme()">
-                <i class="fa-solid fa-moon text-sm dark:hidden"></i>
-                <i class="fa-solid fa-sun text-sm hidden dark:block"></i>
-            </button>
+            <div class="switch-wrapper mx-2" title="Toggle Theme">
+              <label class="switch" for="switch-sun-moon">
+                <input type="checkbox" id="switch-sun-moon" onchange="toggleTheme(this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
 
             <!-- Notifications -->
             <button class="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--bg-panel)] hover:text-primary-500 transition-colors relative border border-transparent hover:border-[var(--border-color)]" title="Notifications">

@@ -21,6 +21,15 @@ if (isset($_GET['ref']) && strpos($_GET['ref'], 'PRT-') === 0) {
     } catch (PDOException $e) {}
 }
 
+$plans = [];
+$is_subscription = isset($_GET['type']) && $_GET['type'] === 'subscription';
+if ($is_subscription) {
+    try {
+        $stmt = $conn->query("SELECT * FROM plans WHERE status = 'active'");
+        $plans = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {}
+}
+
 $error = '';
 $success = '';
 
@@ -48,17 +57,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Generate unique school code
             $school_code = 'SCH' . rand(10000, 99999);
             
+            $school_status = $is_subscription ? 'inactive' : 'active';
+            
             // 2. Create School
             $stmtSchool = $conn->prepare("
                 INSERT INTO schools (partner_id, school_name, institution_type, school_code, email, phone, status, created_at)
-                VALUES (?, ?, 'school', ?, ?, ?, 'active', NOW())
+                VALUES (?, ?, 'school', ?, ?, ?, ?, NOW())
             ");
             $stmtSchool->execute([
                 $ref_partner_id ?: null,
                 $school_name,
                 $school_code,
                 $admin_email,
-                $admin_mobile
+                $admin_mobile,
+                $school_status
             ]);
             $school_id = $conn->lastInsertId();
 
@@ -66,24 +78,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
             $stmtUser = $conn->prepare("
                 INSERT INTO users (school_id, role, name, email, mobile, password, status, created_at)
-                VALUES (?, 'school_admin', ?, ?, ?, ?, 'active', NOW())
+                VALUES (?, 'school_admin', ?, ?, ?, ?, ?, NOW())
             ");
             $stmtUser->execute([
                 $school_id,
                 $admin_name,
                 $admin_email,
                 $admin_mobile,
-                $hashedPassword
+                $hashedPassword,
+                $school_status
             ]);
             $user_id = $conn->lastInsertId();
 
-            // 4. Create Trial Subscription
-            $stmtSub = $conn->prepare("
-                INSERT INTO subscriptions (school_id, plan_name, student_capacity, start_date, end_date, amount, status)
-                VALUES (?, 'Pro Plan (Trial)', 500, CURRENT_DATE, DATE_ADD(CURRENT_DATE, INTERVAL 14 DAY), 5000, 'active')
-            ");
-            $stmtSub->execute([$school_id]);
-            $subscription_id = $conn->lastInsertId();
+            // 4. Create Subscription
+            if ($is_subscription) {
+                $plan_id = $_POST['plan_id'] ?? null;
+                $stmtPlan = $conn->prepare("SELECT * FROM plans WHERE id = ?");
+                $stmtPlan->execute([$plan_id]);
+                $plan = $stmtPlan->fetch(PDO::FETCH_ASSOC);
+                
+                $amount = 0;
+                if ($plan) {
+                    $amount = $plan['yearly_price'] > 0 ? $plan['yearly_price'] : ($plan['monthly_price'] > 0 ? $plan['monthly_price'] : $plan['per_student_price']);
+                }
+
+                $stmtSub = $conn->prepare("
+                    INSERT INTO subscriptions (school_id, plan_name, student_capacity, start_date, end_date, amount, status)
+                    VALUES (?, ?, ?, NULL, NULL, ?, 'expired')
+                ");
+                $stmtSub->execute([$school_id, $plan ? $plan['plan_name'] : 'Selected Plan', 500, $amount]);
+                $subscription_id = $conn->lastInsertId();
+            } else {
+                $stmtSub = $conn->prepare("
+                    INSERT INTO subscriptions (school_id, plan_name, student_capacity, start_date, end_date, amount, status)
+                    VALUES (?, 'Pro Plan (Trial)', 500, CURRENT_DATE, DATE_ADD(CURRENT_DATE, INTERVAL 14 DAY), 5000, 'active')
+                ");
+                $stmtSub->execute([$school_id]);
+                $subscription_id = $conn->lastInsertId();
+            }
 
             // 5. Handle Partner Referral logic if present
             if ($ref_partner_id) {
@@ -102,12 +134,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmtSettings = $conn->query("SELECT * FROM partner_commission_settings LIMIT 1");
                 $settings = $stmtSettings->fetch(PDO::FETCH_ASSOC) ?: ['auto_approve' => 0, 'default_tds_percent' => 0.00];
 
-                $base_amount = 5000; // Simulated amount for signup bonus/commission
+                $base_amount = $is_subscription ? ($amount ?? 0) : 5000; // Use actual plan amount for subscription
                 $gross_amount = ($base_amount * $commission_percent) / 100;
                 $tax_amount = ($gross_amount * $settings['default_tds_percent']) / 100;
                 $net_amount = $gross_amount - $tax_amount;
                 
-                $commission_status = $settings['auto_approve'] ? 'Approved' : 'Pending';
+                $commission_status = $is_subscription ? 'Pending' : ($settings['auto_approve'] ? 'Approved' : 'Pending');
 
                 $stmtComm = $conn->prepare("
                     INSERT INTO partner_commissions (partner_id, school_id, subscription_id, commission_type, amount, commission_percent, tax_amount, net_amount, status, description)
@@ -163,10 +195,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $conn->commit();
-            $success = "Registration successful! You can now log in to your School Admin portal.";
             
-            // Redirect after 3s or display success
-            header("refresh:3;url=/schoolos/school-admin/login.php");
+            if ($is_subscription) {
+                // Redirect immediately to checkout for subscription
+                header("Location: /schoolos/checkout.php?school_id=" . $school_id);
+                exit;
+            } else {
+                $success = "Registration successful! You can now log in to your School Admin portal.";
+                // Redirect after 3s or display success
+                header("refresh:3;url=/schoolos/school-admin/login.php");
+            }
 
         } catch (Exception $e) {
             $conn->rollBack();
@@ -247,6 +285,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <input type="text" name="school_name" required class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white/50 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all" placeholder="e.g. Lincoln High School">
                 </div>
 
+                <?php if ($is_subscription): ?>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Select Pricing Plan</label>
+                    <select name="plan_id" required class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white/50 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all">
+                        <option value="">-- Choose a Plan --</option>
+                        <?php foreach ($plans as $plan): 
+                            $price = $plan['yearly_price'] > 0 ? $plan['yearly_price'] : ($plan['monthly_price'] > 0 ? $plan['monthly_price'] : $plan['per_student_price']);
+                            $billing = $plan['yearly_price'] > 0 ? '/year' : ($plan['monthly_price'] > 0 ? '/month' : '/student/year');
+                        ?>
+                            <option value="<?php echo $plan['id']; ?>"><?php echo htmlspecialchars($plan['plan_name']) . " (₹" . number_format($price, 2) . $billing . ")"; ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <?php endif; ?>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Admin Name</label>
@@ -269,7 +322,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
 
                 <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-3.5 px-4 rounded-xl hover:from-blue-700 hover:to-indigo-700 focus:ring-4 focus:ring-blue-500/20 transition-all shadow-lg shadow-blue-500/30">
-                    <?php echo (isset($_GET['type']) && $_GET['type'] == 'demo') ? 'Start 14-Day Free Demo' : 'Start 14-Day Free Trial'; ?>
+                    <?php 
+                    if ($is_subscription) {
+                        echo 'Proceed to Payment';
+                    } else {
+                        echo (isset($_GET['type']) && $_GET['type'] == 'demo') ? 'Start 14-Day Free Demo' : 'Start 14-Day Free Trial';
+                    }
+                    ?>
                 </button>
             </form>
 

@@ -24,20 +24,31 @@ class AuthController {
     }
 
     private function login() {
-        $email = $_POST['email'] ?? '';
+        $login_id = trim($_POST['admission_no_email'] ?? ($_POST['email'] ?? ''));
         $password = $_POST['password'] ?? '';
 
-        if (empty($email) || empty($password)) {
-            $_SESSION['error'] = "Email and Password are required.";
+        if (empty($login_id) || empty($password)) {
+            $_SESSION['error'] = "Login ID and Password are required.";
             header("Location: ../login.php");
             exit;
         }
 
         try {
-            // First authenticate from users table
-            $query = "SELECT id, name, password, school_id, status FROM users WHERE email = :email AND role = 'student' LIMIT 1";
+            // Check if login ID is an admission number in students table
+            $studentQuery = "SELECT email FROM students WHERE admission_no = :login_id1 OR email = :login_id2 LIMIT 1";
+            $studentStmt = $this->conn->prepare($studentQuery);
+            $studentStmt->bindParam(':login_id1', $login_id);
+            $studentStmt->bindParam(':login_id2', $login_id);
+            $studentStmt->execute();
+            $studentMatch = $studentStmt->fetch(PDO::FETCH_ASSOC);
+            
+            $email_to_check = ($studentMatch && !empty($studentMatch['email'])) ? $studentMatch['email'] : $login_id;
+
+            // Authenticate from users table
+            $query = "SELECT id, name, password, school_id, status FROM users WHERE (email = :email1 OR mobile = :email2) AND role = 'student' LIMIT 1";
             $stmt = $this->conn->prepare($query);
-            $stmt->bindParam(':email', $email);
+            $stmt->bindParam(':email1', $email_to_check);
+            $stmt->bindParam(':email2', $email_to_check);
             $stmt->execute();
             
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -69,7 +80,7 @@ class AuthController {
                                  LEFT JOIN sections sec ON s.section_id = sec.id
                                  WHERE s.email = :email LIMIT 1";
                 $studentStmt = $this->conn->prepare($studentQuery);
-                $studentStmt->bindParam(':email', $email);
+                $studentStmt->bindParam(':email', $email_to_check);
                 $studentStmt->execute();
                 $studentProfile = $studentStmt->fetch(PDO::FETCH_ASSOC);
  
@@ -98,7 +109,7 @@ class AuthController {
                 exit;
             }
 
-            $_SESSION['error'] = "Invalid Email or Password.";
+            $_SESSION['error'] = "Invalid Login ID or Password.";
             header("Location: ../login.php");
         } catch (PDOException $e) {
             $_SESSION['error'] = "System error during login.";

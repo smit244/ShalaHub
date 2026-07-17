@@ -53,6 +53,9 @@ class BulkTeacherService {
     }
 
     public function parseAndValidateFile($filePath) {
+        ini_set('memory_limit', '1024M');
+        set_time_limit(600);
+        
         $reader = IOFactory::createReaderForFile($filePath);
         $reader->setReadDataOnly(true);
         $spreadsheet = $reader->load($filePath);
@@ -164,6 +167,9 @@ class BulkTeacherService {
     }
 
     public function importValidRecords($records, $fileName, $adminId) {
+        ini_set('memory_limit', '1024M');
+        set_time_limit(600);
+        
         $startTime = microtime(true);
         $successCount = 0;
         

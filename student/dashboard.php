@@ -27,9 +27,9 @@ $active_banner = null;
 
 if ($conn) {
     try {
-        $stmtBanner = $conn->prepare("SELECT image_path FROM school_banners WHERE school_id = ? AND is_active = 1 LIMIT 1");
-        $stmtBanner->execute([$school_id]);
-        $active_banner = $stmtBanner->fetchColumn();
+            $stmtBanner = $conn->prepare("SELECT image_path FROM school_gallery WHERE school_id = ? ORDER BY created_at DESC LIMIT 10");
+            $stmtBanner->execute([$school_id]);
+            $active_banners = $stmtBanner->fetchAll(PDO::FETCH_COLUMN);
     } catch (Exception $e) {}
 
     try {
@@ -83,8 +83,8 @@ $studentName = $_SESSION['student_name'] ?? 'Student';
 <!-- ═══ Apple Glassmorphism Module Launcher ═══ -->
 <main class="flex-1 overflow-x-hidden overflow-y-auto p-6 lg:p-8 relative z-10" style="background-color: var(--apple-bg);">
 
-    <!-- Glass Header -->
-    <div class="glass-header rounded-[32px] mb-8 flex flex-col md:flex-row justify-between md:items-center gap-4">
+    <!-- Glass Header (Sticky) -->
+    <div id="dashboardHeader" class="glass-header flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
             <h1 class="text-3xl font-bold text-gray-900"><?php echo $greeting; ?>, <span class="text-blue-600"><?php echo htmlspecialchars($studentName); ?></span> 👨‍🎓</h1>
             <p class="text-sm text-gray-500 mt-1">Ready to learn today?</p>
@@ -99,6 +99,61 @@ $studentName = $_SESSION['student_name'] ?? 'Student';
             </div>
         </div>
     </div>
+
+    <!-- Active Banners Auto-Scrolling Slider -->
+    <?php if (!empty($active_banners)): ?>
+    <div class="mt-6 mb-6 overflow-hidden rounded-2xl w-full relative group bg-white shadow-sm border border-[var(--border-color)]">
+        <div class="flex transition-transform duration-500 ease-in-out w-full" id="bannerSlider" style="will-change: transform;">
+            <?php foreach($active_banners as $banner): ?>
+                <div class="w-full flex-shrink-0">
+                    <img src="/schoolos/uploads/school_<?php echo $school_id; ?>/gallery/<?php echo htmlspecialchars($banner); ?>" class="w-full h-56 sm:h-64 md:h-72 lg:h-80 object-contain rounded-2xl" alt="School Banner">
+                </div>
+            <?php endforeach; ?>
+        </div>
+        
+        <?php if (count($active_banners) > 1): ?>
+        <button onclick="moveBanner(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm z-10">
+            <i class="fa-solid fa-chevron-left text-sm"></i>
+        </button>
+        <button onclick="moveBanner(1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm z-10">
+            <i class="fa-solid fa-chevron-right text-sm"></i>
+        </button>
+        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10" id="bannerDots">
+            <?php foreach($active_banners as $index => $banner): ?>
+                <div class="w-2 h-2 rounded-full bg-white/50 transition-colors shadow-sm <?php echo $index === 0 ? 'bg-white scale-125' : ''; ?>"></div>
+            <?php endforeach; ?>
+        </div>
+        <script>
+            let currentBanner = 0;
+            const totalBanners = <?php echo count($active_banners); ?>;
+            const slider = document.getElementById('bannerSlider');
+            let bannerInterval;
+            
+            function updateBannerUI() {
+                if(!slider) return;
+                slider.style.transform = `translate3d(-${currentBanner * 100}%, 0, 0)`;
+                document.querySelectorAll('#bannerDots > div').forEach((dot, index) => {
+                    dot.className = 'w-2 h-2 rounded-full bg-white/50 transition-all shadow-sm';
+                    if(index === currentBanner) {
+                        dot.className = 'w-2 h-2 rounded-full bg-white transition-all shadow-sm scale-125';
+                    }
+                });
+            }
+            function moveBanner(dir) {
+                currentBanner = (currentBanner + dir + totalBanners) % totalBanners;
+                updateBannerUI();
+                resetBannerInterval();
+            }
+            function resetBannerInterval() {
+                clearInterval(bannerInterval);
+                bannerInterval = setInterval(() => moveBanner(1), 3500); // 3.5 seconds
+            }
+            resetBannerInterval();
+        </script>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+
 
     <!-- Quick Stats -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">

@@ -211,10 +211,10 @@ input.bg-transparent:focus, .search-box input:focus {
     color: #64748b;
 }
 
-/* Glass Header (Top Bar) */
+/* Glass Header (Sticky Welcome Bar) */
 .glass-header {
     background: rgba(255, 255, 255, 0.9) !important;
-    border-bottom: 1px solid var(--apple-glass-border) !important;
+    border: 1px solid var(--apple-glass-border) !important;
     position: sticky;
     top: 0;
     z-index: 50;
@@ -222,6 +222,58 @@ input.bg-transparent:focus, .search-box input:focus {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    box-shadow: none;
+    border-radius: 32px;
+    margin-bottom: 24px;
+}
+
+/* Scrolled compact state */
+.glass-header.scrolled {
+    padding: 10px 16px;
+    border-radius: 0 0 24px 24px;
+    margin-bottom: 16px;
+    margin-left: -12px;
+    margin-right: -12px;
+    top: 0;
+    background: rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.08), 
+                inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+}
+
+.glass-header.scrolled h1 {
+    font-size: 1.1rem !important;
+    transition: font-size 0.3s ease;
+}
+
+.glass-header.scrolled h1 + p,
+.glass-header.scrolled .text-sm.text-gray-500 {
+    display: none;
+}
+
+.glass-header.scrolled .w-10 {
+    width: 32px !important;
+    height: 32px !important;
+    transition: all 0.3s ease;
+}
+
+.glass-header.scrolled .gap-3 {
+    gap: 8px !important;
+}
+
+/* Desktop: reset scrolled overrides since topbar handles desktop */
+@media screen and (min-width: 768px) {
+    .glass-header.scrolled {
+        margin-left: 0;
+        margin-right: 0;
+        border-radius: 32px;
+        padding: 14px 20px;
+    }
 }
 
 /* Dark Mode Overrides */
@@ -245,8 +297,16 @@ input.bg-transparent:focus, .search-box input:focus {
 }
 
 .dark .glass-header {
-    background: rgba(30, 41, 59, 0.9) !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
+    background: rgba(15, 23, 42, 0.9) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+
+.dark .glass-header.scrolled {
+    background: rgba(15, 23, 42, 0.95) !important;
+    box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.3),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .dark input[type="text"], .dark input[type="email"], .dark input[type="password"], .dark input[type="number"], .dark input[type="date"], .dark select, .dark textarea {
@@ -264,4 +324,5 @@ input.bg-transparent:focus, .search-box input:focus {
 .dark .text-gray-900 {
     color: #f8fafc !important;
 }
+
 

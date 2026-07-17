@@ -80,6 +80,10 @@ try {
             } catch (Exception $mailEx) {
                 error_log("Failed to send credentials email to $email: " . $mailEx->getMessage());
             }
+        } else {
+            // Activate existing user
+            $stmtUpdate = $pdo->prepare("UPDATE users SET status = 'active' WHERE email = ? AND role = 'school_admin'");
+            $stmtUpdate->execute([$email]);
         }
     }
 

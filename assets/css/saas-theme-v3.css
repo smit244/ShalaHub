@@ -544,3 +544,156 @@ body::after {
     font-size: 11px;
     color: var(--text-muted);
 }
+
+/* ═══════════════════════════════════════════════════
+   MOBILE DASHBOARD UI ENHANCEMENTS
+   ═══════════════════════════════════════════════════ */
+
+/* Mobile-optimized Stats Cards */
+@media screen and (max-width: 767px) {
+    .glass-card.p-4 {
+        padding: 12px !important;
+        gap: 10px !important;
+    }
+    .glass-card .text-2xl {
+        font-size: 1.25rem !important;
+    }
+    .glass-card .w-12 {
+        width: 40px !important;
+        height: 40px !important;
+    }
+    .glass-card .text-xl {
+        font-size: 1rem !important;
+    }
+
+    /* Tighter module grid on mobile */
+    .module-grid {
+        gap: 10px !important;
+        margin-top: 16px !important;
+    }
+    .module-card {
+        padding: 18px 12px !important;
+        border-radius: 20px !important;
+    }
+    .module-icon {
+        width: 48px !important;
+        height: 48px !important;
+        border-radius: 14px !important;
+        font-size: 20px !important;
+        margin-bottom: 8px !important;
+    }
+    .module-title {
+        font-size: 12px !important;
+    }
+    .module-subtitle {
+        font-size: 10px !important;
+    }
+
+    /* Reduce section title size on mobile */
+    h2.text-xl {
+        font-size: 1rem !important;
+        margin-bottom: 8px !important;
+        padding-left: 4px !important;
+    }
+
+    /* Reduce main area padding for mobile */
+    main.flex-1 {
+        padding: 12px !important;
+        padding-bottom: 80px !important;
+    }
+
+    /* Compact stats grid gap */
+    .grid.grid-cols-2.gap-4 {
+        gap: 8px !important;
+    }
+}
+
+/* Staggered Module Card Entrance Animation */
+@keyframes moduleCardIn {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.module-card.animate-in {
+    animation: moduleCardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+}
+
+/* Staggered Stats Card Entrance */
+@keyframes statCardIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.glass-card.animate-in {
+    animation: statCardIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+}
+/* Theme Toggle Switch Custom */
+.switch-wrapper {
+   display: inline-flex;
+   align-items: center;
+}
+.switch-wrapper input[type="checkbox"] {
+   visibility: hidden;
+   display: none;
+}
+.switch-wrapper *,
+.switch-wrapper ::after,
+.switch-wrapper ::before {
+   box-sizing: border-box;
+}
+.switch-wrapper .switch {
+   --width-of-switch: 3.5em;
+   --height-of-switch: 2em;
+   --size-of-icon: 1.4em;
+   --slider-offset: 0.3em;
+   position: relative;
+   width: var(--width-of-switch);
+   height: var(--height-of-switch);
+   display: inline-block;
+   margin: 0;
+}
+.switch-wrapper .slider {
+   position: absolute;
+   cursor: pointer;
+   top: 0;
+   left: 0;
+   right: 0;
+   bottom: 0;
+   background-color: #f4f4f5;
+   transition: .4s;
+   border-radius: 30px;
+}
+.switch-wrapper .slider:before {
+   position: absolute;
+   content: " ";
+   height: var(--size-of-icon,1.4em);
+   width: var(--size-of-icon,1.4em);
+   border-radius: 20px;
+   left: var(--slider-offset,0.3em);
+   top: 50%;
+   transform: translateY(-50%);
+   background: linear-gradient(40deg,#ff6761,#ff9894 70%);
+   transition: .4s;
+}
+.switch-wrapper input:checked + .slider {
+   background-color: #303136;
+}
+.switch-wrapper input:checked + .slider:before {
+   left: calc(100% - (var(--size-of-icon,1.4em) + var(--slider-offset,0.3em)));
+   background: #303136;
+   box-shadow: inset -3px -2px 5px -2px #474bff, inset -10px -4px 0 0 #7a7dff;
+}

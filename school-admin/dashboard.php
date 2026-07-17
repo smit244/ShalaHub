@@ -83,8 +83,8 @@ $todayFormatted = date('l, F j, Y');
 <!-- ═══ Apple Glassmorphism Module Launcher ═══ -->
 <main class="flex-1 overflow-x-hidden overflow-y-auto p-6 lg:p-8 relative z-10" style="background-color: var(--apple-bg);">
 
-    <!-- Glass Header -->
-    <div class="glass-header rounded-[32px] mb-8 flex flex-col md:flex-row justify-between md:items-center gap-4">
+    <!-- Glass Header (Sticky) -->
+    <div id="dashboardHeader" class="glass-header flex flex-col md:flex-row justify-between md:items-center gap-4">
         <div>
             <h1 class="text-3xl font-bold text-gray-900"><?php echo $greeting; ?>, <span class="text-blue-600"><?php echo htmlspecialchars($adminName); ?></span></h1>
             <p class="text-sm text-gray-500 mt-1">Welcome to <?php echo htmlspecialchars($schoolName); ?> ERP</p>
@@ -220,7 +220,7 @@ $todayFormatted = date('l, F j, Y');
             <div class="module-subtitle">Analytics</div>
         </a>
 
-        <a href="settings/index.php" class="module-card">
+        <a href="settings/school-settings.php" class="module-card">
             <div class="module-icon" style="color: #334155; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);"><i class="fa-solid fa-gear"></i></div>
             <div class="module-title">Settings</div>
             <div class="module-subtitle">Configuration</div>

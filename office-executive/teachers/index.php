@@ -35,6 +35,9 @@ if ($conn) {
             <p class="text-sm text-gray-500 mt-1">Manage all teaching staff in your school.</p>
         </div>
         <div class="mt-4 md:mt-0 flex gap-3">
+            <a href="bulk-import.php" class="bg-white text-gray-700 px-4 py-2 rounded-lg font-medium border border-gray-200 hover:bg-gray-50 transition-colors shadow-sm flex items-center">
+                <i class="fa-solid fa-cloud-arrow-up mr-2 text-indigo-500"></i> Bulk Import
+            </a>
             <a href="attendance.php" class="bg-white text-gray-700 px-4 py-2 rounded-lg font-medium border border-gray-200 hover:bg-gray-50 transition-colors shadow-sm flex items-center">
                 <i class="fa-solid fa-clipboard-user mr-2 text-blue-500"></i> Attendance
             </a>
