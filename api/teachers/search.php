@@ -1,0 +1,71 @@
+<?php
+header("Access-Control-Allow-Origin: *");
+header("Content-Type: application/json; charset=UTF-8");
+header("Access-Control-Allow-Methods: GET, OPTIONS");
+header("Access-Control-Max-Age: 3600");
+header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit();
+}
+
+require_once '../config/database.php';
+require_once '../config/auth_middleware.php';
+require_once '../helpers/ApiResponse.php';
+require_once '../helpers/Pagination.php';
+require_once '../helpers/ErrorHandler.php';
+require_once '../helpers/Validator.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    ApiResponse::error("Method not allowed", [], 405);
+}
+
+$user = authenticate();
+$database = new Database();
+$db = $database->getConnection();
+
+$q = isset($_GET['q']) ? Validator::sanitize($_GET['q']) : '';
+$page = isset($_GET['page']) ? (int) $_GET['page'] : 1;
+$limit = isset($_GET['limit']) ? (int) $_GET['limit'] : 10;
+
+$pagination = Pagination::getParams($page, $limit);
+
+try {
+    $where = "1=1";
+    $params = [];
+    
+    if (!empty($q)) {
+        $where .= " AND (t.first_name LIKE :q OR t.last_name LIKE :q OR t.employee_id LIKE :q)";
+        $params[':q'] = "%$q%";
+    }
+    
+    // Get total
+    $countStmt = $db->prepare("SELECT COUNT(t.id) as total FROM teachers t WHERE $where");
+    $countStmt->execute($params);
+    $total = $countStmt->fetchColumn();
+    
+    // Get records
+    $query = "SELECT t.id, t.first_name, t.last_name, t.employee_id, t.phone, t.email, t.photo 
+              FROM teachers t 
+              WHERE $where 
+              ORDER BY t.first_name ASC 
+              LIMIT :limit OFFSET :offset";
+              
+    $stmt = $db->prepare($query);
+    foreach ($params as $key => $val) {
+        $stmt->bindValue($key, $val);
+    }
+    $stmt->bindValue(':limit', $pagination['limit'], PDO::PARAM_INT);
+    $stmt->bindValue(':offset', $pagination['offset'], PDO::PARAM_INT);
+    
+    $stmt->execute();
+    $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+    $meta = Pagination::getMeta($total, $pagination['limit'], $pagination['page']);
+    
+    ApiResponse::success("Search results retrieved", ["items" => $data, "meta" => $meta]);
+} catch (Exception $e) {
+    ApiResponse::error("Failed to search teachers: " . $e->getMessage(), [], 500);
+}
+?>

@@ -11,42 +11,61 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 require_once '../config/auth_middleware.php';
+require_once '../helpers/ApiResponse.php';
+require_once '../helpers/UploadHelper.php';
+require_once '../helpers/Validator.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    ApiResponse::error("Method not allowed", [], 405);
+}
 
 $user = authenticate();
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    Response::json(["success" => false, "message" => "Only POST method is allowed"], 405);
+if (!isset($_FILES['file']) || !isset($_POST['type'])) {
+    ApiResponse::error("file and type parameters are required", [], 400);
 }
 
-if (!isset($_FILES['file'])) {
-    Response::json(["success" => false, "message" => "No file part in the request"], 400);
-}
-
+$type = Validator::sanitize($_POST['type']); // 'student_photo', 'teacher_photo', 'homework', 'document'
 $file = $_FILES['file'];
-$uploadDir = '../../uploads/api/';
 
-if (!is_dir($uploadDir)) {
-    mkdir($uploadDir, 0755, true);
+$result = [];
+
+switch ($type) {
+    case 'student_photo':
+        if ($user['role'] !== 'admin' && $user['role'] !== 'school_admin' && $user['role'] !== 'office_executive' && $user['role'] !== 'student' && $user['role'] !== 'super_admin') {
+            ApiResponse::error("Unauthorized", [], 403);
+        }
+        $result = UploadHelper::uploadFile($file, 'students', 'image');
+        break;
+        
+    case 'teacher_photo':
+        if ($user['role'] !== 'admin' && $user['role'] !== 'school_admin' && $user['role'] !== 'teacher' && $user['role'] !== 'super_admin') {
+            ApiResponse::error("Unauthorized", [], 403);
+        }
+        $result = UploadHelper::uploadFile($file, 'teachers', 'image');
+        break;
+        
+    case 'homework':
+        if ($user['role'] !== 'teacher' && $user['role'] !== 'student' && $user['role'] !== 'admin' && $user['role'] !== 'super_admin') {
+            ApiResponse::error("Unauthorized", [], 403);
+        }
+        $result = UploadHelper::uploadFile($file, 'homework', 'document');
+        break;
+        
+    case 'document':
+        $result = UploadHelper::uploadFile($file, 'documents', 'document');
+        break;
+        
+    default:
+        ApiResponse::error("Invalid upload type", [], 400);
 }
 
-if ($file['size'] > 5000000) { // 5MB limit
-    Response::json(["success" => false, "message" => "File is too large (max 5MB)"], 400);
-}
-
-$fileName = time() . '_' . preg_replace("/[^a-zA-Z0-9.-]/", "_", basename($file['name']));
-$targetPath = $uploadDir . $fileName;
-
-if (move_uploaded_file($file['tmp_name'], $targetPath)) {
-    $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? "https" : "http";
-    $host = $_SERVER['HTTP_HOST'];
-    $publicUrl = $protocol . "://" . $host . "/SchoolOS/uploads/api/" . $fileName;
-    
-    Response::json([
-        "success" => true,
-        "message" => "File uploaded successfully",
-        "url" => $publicUrl
-    ], 200);
+if ($result['success']) {
+    ApiResponse::success("File uploaded successfully", [
+        "file_url" => $result['file_path'],
+        "file_name" => $result['file_name']
+    ], 201);
 } else {
-    Response::json(["success" => false, "message" => "Failed to upload file"], 500);
+    ApiResponse::error($result['message'], [], 400);
 }
 ?>
