@@ -226,6 +226,12 @@ $todayFormatted = date('l, F j, Y');
             <div class="module-subtitle">Configuration</div>
         </a>
 
+        <a href="subscription/index.php" class="module-card">
+            <div class="module-icon" style="color: #4f46e5; background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);"><i class="fa-solid fa-crown"></i></div>
+            <div class="module-title">Subscription</div>
+            <div class="module-subtitle">Manage Plan</div>
+        </a>
+
     </div>
 
 </main>

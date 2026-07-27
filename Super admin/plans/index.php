@@ -135,14 +135,17 @@ require_once __DIR__ . '/../includes/topbar.php';
                                 </ul>
                                 
                                 <div class="flex space-x-2 pt-4 border-t border-gray-100">
-                                    <a href="edit.php?id=<?php echo $plan['id']; ?>" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-lg text-center transition-colors">
+                                    <a href="edit.php?id=<?php echo $plan['id']; ?>" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2 px-2 rounded-lg text-center transition-colors text-sm">
                                         <i class="fa-solid fa-pen-to-square mr-1"></i> Edit
                                     </a>
                                     <?php if ($plan['status'] == 'active'): ?>
-                                    <a href="delete.php?id=<?php echo $plan['id']; ?>" class="flex-1 bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-2 px-4 rounded-lg text-center transition-colors" onclick="return confirm('Are you sure you want to deactivate this plan?');">
+                                    <a href="delete.php?id=<?php echo $plan['id']; ?>" class="flex-1 bg-orange-50 hover:bg-orange-100 text-orange-600 font-semibold py-2 px-2 rounded-lg text-center transition-colors text-sm" onclick="return confirm('Are you sure you want to deactivate this plan?');">
                                         <i class="fa-solid fa-power-off mr-1"></i> Disable
                                     </a>
                                     <?php endif; ?>
+                                    <a href="destroy.php?id=<?php echo $plan['id']; ?>" class="flex-1 bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-2 px-2 rounded-lg text-center transition-colors text-sm" onclick="return confirm('Are you sure you want to permanently delete this plan?');">
+                                        <i class="fa-solid fa-trash mr-1"></i> Delete
+                                    </a>
                                 </div>
                             </div>
                         </div>
