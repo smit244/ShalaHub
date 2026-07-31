@@ -160,11 +160,16 @@ $theme_color = '#0ea5e9'; // Partner portal theme (Sky Blue)
             </button>
         </form>
 
-        <div class="mt-8 text-center text-[15px] space-y-3 flex flex-col">
-            <a href="forgot-password.php" class="text-gray-500 hover:text-[var(--theme-color)] font-medium transition-colors">Forgot Password?</a>
-            <div class="h-px w-full bg-gray-200/50 my-2"></div>
-            <p class="text-gray-500">Want to become a partner?</p>
-            <a href="../partner-register.php" class="text-[var(--theme-color)] font-semibold transition-colors">Apply Now</a>
+        <div class="mt-6 text-center text-xs font-medium space-y-3 flex flex-col">
+            <div class="flex items-center justify-between">
+                <a href="forgot-password.php" class="text-gray-500 hover:text-[var(--theme-color)] transition-colors">Forgot Password?</a>
+                <a href="/schoolos/portals.php" class="text-purple-600 hover:text-purple-800 font-semibold flex items-center space-x-1">
+                    <i class="fa-solid fa-arrows-rotate mr-1"></i>
+                    <span>Switch Portal</span>
+                </a>
+            </div>
+            <div class="h-px w-full bg-gray-200/50 my-1"></div>
+            <p class="text-gray-500">Want to become a partner? <a href="../partner-register.php" class="text-[var(--theme-color)] font-semibold transition-colors ml-1">Apply Now</a></p>
         </div>
     </div>
     

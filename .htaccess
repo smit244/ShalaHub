@@ -4,6 +4,10 @@
     # Map manifest.json to dynamic manifest.php
     RewriteRule ^manifest\.json$ manifest.php [L]
 
+    # Map /login or /login.php to portals.php
+    RewriteRule ^login$ portals.php [L]
+    RewriteRule ^login\.php$ portals.php [L]
+
     # Optional: Force HTTPS
     # RewriteCond %{HTTPS} off
     # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

@@ -38,6 +38,8 @@ if ($school_id) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Login - <?php echo htmlspecialchars($_SESSION['school_name'] ?? 'SchoolOS'); ?></title>
+    <link rel="icon" type="image/png" href="/schoolos/assets/images/default-logo.png">
+    <link rel="shortcut icon" href="/schoolos/favicon.ico">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -175,9 +177,12 @@ if ($school_id) {
             </button>
         </form>
 
-        <div class="mt-8 text-center text-[15px] space-y-3 flex flex-col">
-            <a href="#" onclick="openContactModal(); return false;" class="text-gray-500 hover:text-[var(--theme-color)] font-medium transition-colors">Forgot Admission Number?</a>
-            <a href="../forgot-password.php" class="text-gray-500 hover:text-[var(--theme-color)] font-medium transition-colors">Forgot Password?</a>
+        <div class="mt-6 pt-4 border-t border-gray-200/50 text-center flex items-center justify-between text-xs font-medium text-gray-500">
+            <a href="../forgot-password.php" class="hover:text-[var(--theme-color)] transition-colors">Forgot Password?</a>
+            <a href="/schoolos/portals.php" class="text-indigo-600 hover:text-indigo-800 font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-arrows-rotate mr-1"></i>
+                <span>Switch Portal</span>
+            </a>
         </div>
     </div>
 
